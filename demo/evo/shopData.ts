@@ -3,14 +3,33 @@ type New = [name: string, says: string, art: string]
 
 export const EP = 30, MAX = 5, MORE = 'More open on later Evolutions', LATER = 'Opens on a later Evolution'
 
-export const GEN: Up[] = [
-  ['Head Start', 'Begin each run with lifeblood', 'Greed', 5],
-  ['Skip Ahead', 'Start runs past the early stages', 'Migration', 15],
-  ['Inheritance', 'Keep some lifeblood between runs', 'Scavenger', 10],
-  ['Another Dragonfly', 'One more Dragonfly joins the swarm', 'Dragonfly', 20],
-  ['Salvage', 'Lifeblood back when the swarm dies', 'Spare Egg', 8],
-  ['Long Memory', 'More EP from each Evolution', 'Compound Eyes', 40],
+export const GROUPS: Up[][] = [
+  [
+    ['Head Start', 'Begin each run with lifeblood', 'Greed', 5],
+    ['Base Damage', '+1 base damage', 'Sharp Jaws', 5],
+    ['Base Health', '+1 base health', 'Strong Heart', 5],
+    ['Inheritance', 'Keep some lifeblood between runs', 'Scavenger', 10],
+    ['Salvage', 'Lifeblood back when the swarm dies', 'Spare Egg', 8],
+    ['Base Speed', '+25% of the starting speed', 'Long Wings', 12],
+  ],
+  [
+    ['Skip Ahead', 'Start runs past the early stages', 'Migration', 60],
+    ['Another Dragonfly', 'One more Dragonfly joins the swarm', 'Dragonfly', 80],
+    ['Base Stamina', '+50% of the starting stamina', 'Efficient Lungs', 60],
+    ['Base Turning', 'Turning +50 degrees a second', 'Formation', 70],
+    ['Long Reach', 'Catches prey from 100% farther', 'Auto Target', 90],
+    ['Quick Hatch', 'Fallen Dragonflies return sooner', 'Clean Molt', 100],
+  ],
+  [
+    ['Long Memory', 'More EP from each Evolution', 'Compound Eyes', 300],
+    ['Open Sky', 'Room for more than five Dragonflies', 'Pack Hunt', 450],
+    ['Auto Hunt', 'Dragonflies hunt on their own', 'Auto Dart', 600],
+    ['Fury', 'x2 damage', 'Sharper Jaws', 750],
+    ['Vigor', 'x2 health', 'Stronger Heart', 750],
+    ['Feast', 'x2 lifeblood', 'Golden Blood', 1000],
+  ],
 ]
+export const GEN = GROUPS.flat()
 
 export const PILLARS: { name: string; art: string; change: string; adds: Record<string, New[]> }[] = [
   {
@@ -54,6 +73,7 @@ export const PILLARS: { name: string; art: string; change: string; adds: Record<
         ['Glide', '-15% stamina use in flight', 'Efficient Lungs'],
         ['Still Air', '+25% of base rest speed', 'Fast Recovery'],
         ['Shimmer', '8% chance to dodge', 'Evasion'],
+        ['Light Frame', '+20 deg/s turning', 'Long Wings'],
       ],
       Instinct: [
         ['Swoop', 'Dart reaches 50% farther', 'Dart'],
@@ -86,6 +106,7 @@ export const PILLARS: { name: string; art: string; change: string; adds: Record<
         ['Serrated Jaws', '+60% of base damage', 'Sharper Jaws'],
         ['Hard Mandibles', '+2 damage (Flat)', 'Sharp Jaws'],
         ['Fast Jaws', '+20% attack speed', 'Frenzy'],
+        ['Iron Bite', 'Bites ignore 1 armor', 'Hard Shell'],
       ],
       Instinct: [
         ['Venom', 'Bites poison for 3 seconds', 'Bleed'],

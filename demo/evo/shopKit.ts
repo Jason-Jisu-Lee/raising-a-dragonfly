@@ -10,11 +10,11 @@ import { text, width } from '../../ui/text/text'
 import { place } from '../../world/place/place'
 import { EP, GEN, LATER, MAX, PILLARS, type Up } from './shopData'
 
-export type State = { open: number[]; page: number; ep: number; lv: Record<string, number>; jig: string; at: number }
+export type State = { open: number[]; ep: number; lv: Record<string, number>; jig: string; at: number; top: number }
 type Zone = [id: string, x: number, y: number, w: number, h: number]
 
 let zones: Zone[] = [], last: Zone[] = []
-export const fresh = (k: number): State => ({ open: k ? [0] : [], page: k === 1 ? 0 : -1, ep: EP, lv: {}, jig: '', at: -9 })
+export const fresh = (k: number): State => ({ open: k ? [0] : [], ep: EP, lv: {}, jig: '', at: -9, top: 0 })
 export const now = () => performance.now() / 1000
 export const zone = (id: string, x: number, y: number, w: number, h: number) => void zones.push([id, x, y, w, h])
 export const hit = (x: number, y: number) => last.filter(([, a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h).pop()?.[0] ?? ''
@@ -25,10 +25,8 @@ const jolt = (s: State, id: string) => s.jig === id ? shake(now() - s.at, .24) :
 
 export function press(s: State, id: string) {
   const [k, v] = id.split(':'), up = GEN.find(u => u[0] === v)
-  if (k === 'pick') Object.assign(s, { open: [+v], page: +v })
-  else if (k === 'page') s.page = s.page === +v ? -1 : +v
-  else if (k === 'buy' && up && cost(s, up)) s.ep -= up[3], s.lv[v] = (s.lv[v] ?? 0) + 1
-  else if (k) Object.assign(s, { jig: id, at: now() })
+  if (k === 'buy' && up && cost(s, up)) s.ep -= up[3], s.lv[v] = (s.lv[v] ?? 0) + 1
+  else if (k === 'buy' || k === 'go') Object.assign(s, { jig: id, at: now() })
 }
 
 export function rim(g: Ctx, x: number, y: number, w: number, h: number, edge: string, fill: string = UI.night) {
@@ -76,7 +74,7 @@ export function row(g: Ctx, s: State, up: Up, x: number, y: number, w: number, h
 export function card(g: Ctx, s: State, p: number, x: number, y: number, w: number, hot: string) {
   const id = act(s, p), lock = !s.open.includes(p), lit = hot === id && !id.startsWith('later'),{ name, art, change } = PILLARS[p], dx = jolt(s, id)
   zone(id, x, y, w, 34)
-  rim(g, x, y, w, 34, lit ? UI.gold : s.page === p ? UI.rare : UI.line)
+  rim(g, x, y, w, 34, lit ? UI.gold : UI.line)
   g.globalAlpha = lock ? .4 : 1
   badge(g, art, x + 6, y + 4)
   g.globalAlpha = 1
