@@ -1,4 +1,5 @@
 import { clock } from '../../core/math/clock'
+import { short } from '../../core/math/num'
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
@@ -14,6 +15,6 @@ export function statistics(g: Ctx, left: number, right: number, top: number) {
   ]
   rows.forEach(([name, n], i) => {
     text(g, name, left + (i > 4 ? 8 : 0), top + i * 11, i > 4 ? UI.dim : UI.text)
-    text(g, String(n), right, top + i * 11, UI.accent, 'r')
+    text(g, typeof n === 'number' ? short(n) : n, right, top + i * 11, UI.accent, 'r')
   })
 }

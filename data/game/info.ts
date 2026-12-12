@@ -3,7 +3,7 @@ import { BASE } from '../dragonfly/stats'
 import { FOREST, UI } from '../look/palette'
 import { GHOST } from './ghost'
 
-export type Block = [head: string, lines: string[], ink?: string]
+type Block =[head: string, lines: string[], ink?: string]
 export type Page = [cat: string, sub: string, blocks: Block[], table?: boolean]
 
 export const TINT: Record<string, string> = { g: UI.gold, r: UI.foe, o: UI.rare }

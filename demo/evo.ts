@@ -1,10 +1,10 @@
 import { ctx } from '../core/screen/canvas'
 import { H, W } from '../data/look/screen'
-import { STYLES } from './evo/shopCards'
 import { back, flip, fresh, hit, now, press, tips } from './evo/shopKit'
 import { PILLARS } from './evo/shopData'
 import { FULL, inList, ring } from './evo/shopRing'
 import { unlocks } from './evo/shopUnlocks'
+import { STYLES } from './evo/shopWays'
 
 const c = document.querySelector('canvas')!, g = ctx(c), nav = document.querySelector('nav')!
 let s = fresh(), mx = -1, my = -1

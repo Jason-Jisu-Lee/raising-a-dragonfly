@@ -17,6 +17,7 @@ function art(scale: number) {
 }
 
 export function pointer(scale: number, dots: number) {
+  if (!scale) return
   const el = document.documentElement.style
   el.cursor = `url(${art(scale)}), auto`
   if (dots !== 1) el.cursor = `image-set(url("${art(scale * dots)}") ${dots}x), auto`

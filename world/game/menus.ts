@@ -31,7 +31,7 @@ export const story = intro(() => {
   enter()
   G.start = 0
 }, () => mood(true))
-export const saves = slotPick(i => {
+const saves = slotPick(i => {
   if (i !== save.slot) load(i)
   if (save.started) herald(begin, true)
   else story.begin()
@@ -60,7 +60,7 @@ export const ui = hud(() => {
   run.paused = !run.paused
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
-  if (barred(w) || lacks(w) && afford(fee(w))) return void (sound('tired'), ui.balk())
+  if (barred(w) || lacks(w) || !afford(fee(w))) return void (sound('tired'), ui.balk())
   grow()
 }, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), () => (run.sim.truce(), molt.open()), info.open, info.shown, evolve)
 

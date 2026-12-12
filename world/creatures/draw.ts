@@ -18,7 +18,7 @@ type Pose = { x: number; y: number; h: number; ang: number; flash: number; seed:
 const gilded: Record<string, string> = {}
 const gilt = (col: string) => gilded[col] ??= rgb(col).reduce((a, b) => a + b) < 300 ? C.husk : C.yellow
 
-export const cells = (p: Prey) => PREY[p.kind].power ? PREY[p.kind].len : Math.max(1, Math.ceil(PREY[p.kind].len * p.hp / top(p)))
+const cells =(p: Prey) => PREY[p.kind].power ? PREY[p.kind].len : Math.max(1, Math.ceil(PREY[p.kind].len * p.hp / top(p)))
 export const reach = (p: Prey) => (PREY[p.kind].power && MOVES[PREY[p.kind].shape]?.front || cells(p) / 2) * size(p)
 export const under = (p: Prey) => MOVES[PREY[p.kind].shape]?.attack === 'lift' && (p.swing ?? 1) < SWING.hit
 

@@ -15,7 +15,7 @@ export function unknown(warn: () => void) {
   let phase = 0, x = 0, y = 0, ang = 0, t = 0, was = 0, lead = 0, still = 0
   const fx = slash(), due = () => save.quest > QUESTS.findIndex(q => q.kind === U.after)
   return {
-    step(crew: Member[], dt: number, lap: number) {
+    step(crew: Member[], dt: number, lap: number, safe: boolean) {
       t += dt
       fx.step(dt)
       if (!lead || lap < was) lead = U.warn[0] + Math.random() * (U.warn[1] - U.warn[0])
@@ -34,7 +34,7 @@ export function unknown(warn: () => void) {
       x += Math.cos(ang) * U.speed * dt
       y += Math.sin(ang) * U.speed * dt
       if (phase === 3 && (x < -R * 2 || x > W + R * 2 || y < -R * 2 || y > H + R * 2)) phase = 4
-      if (!prey || Math.hypot(spot(prey)[0] - x, spot(prey)[1] - y) > U.bite) return
+      if (safe || !prey || Math.hypot(spot(prey)[0] - x, spot(prey)[1] - y) > U.bite) return
       fx.cut(spot(prey)[0], spot(prey)[1], ang, wear(save.color)(prey.fly.heading, prey.fly.frame)[0])
       prey.die()
     },

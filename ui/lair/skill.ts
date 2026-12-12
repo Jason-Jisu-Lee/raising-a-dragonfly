@@ -124,7 +124,7 @@ function frame(act: Act, t: number) {
 
 export function skill(g: Ctx, name = '') {
   const now = performance.now() / 1000
-  if (ACTS[name] && name !== playing) [playing, from] = [name, now]
+  if (name !== playing) [playing, from] = [name, now]
   const act = ACTS[playing], run = act?.run ?? RUN, t = (now - from) % (run + FADE + WAIT), stop = act?.jolt ? DART.freeze : 0
   if (!act || t > run + FADE) return
   dissolve(g, frame(act, t < act.hit ? t : Math.max(act.hit, t - stop)), X, Y, Math.min(1, t / EDGE, (run + FADE - t) / FADE))

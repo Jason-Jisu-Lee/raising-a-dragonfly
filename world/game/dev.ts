@@ -43,6 +43,4 @@ if (import.meta.env.DEV) {
     last = t
     return at
   }
-  Object.assign(globalThis, { peek: () => run.sim })
-  for (const k of Object.keys(localStorage)) if (k.endsWith('-objectives')) localStorage.removeItem(k)
-}
+  Object.assign(globalThis, { peek: () => run.sim })}

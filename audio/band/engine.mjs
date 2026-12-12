@@ -6,7 +6,7 @@ let seed = 7
 const rand = () => (seed = seed * 1664525 + 1013904223 >>> 0) / 4294967296
 const white = () => rand() * 2 - 1
 
-export function biquad(type, f, q = .707, db = 0) {
+function biquad(type, f, q = .707, db = 0) {
   const w = TAU * f / SR, c = Math.cos(w), al = Math.sin(w) / (2 * q), A = 10 ** (db / 40)
   let b0, b1, b2, a0, a1, a2
   if (type === 'lp') [b0, b1, b2, a0, a1, a2] = [(1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al]
@@ -226,7 +226,7 @@ function kit({ m, vel }) {
   throw Error('no drum ' + m)
 }
 
-export const INST = {
+const INST = {
   ep,
   nylon: n => pluck(n),
   harp: n => pluck(n, { sustain: 4.5, bright: .62, ring: 2.4, pos: .36 }),

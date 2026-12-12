@@ -43,15 +43,17 @@ export function skills() {
       aim = false
       return was
     },
-    hover(x: number, y: number) {
+    hover(x: number, y: number, shown: boolean) {
       const was = hot
-      ;[mx, my, hot] = [x, y, at(x, y)]
+      ;[mx, my, hot] = [x, y, shown ? at(x, y) : -1]
       if (hot >= 0 && hot !== was) sound('tap')
-      return hot >= 0
     },
-    click(x: number, y: number, b: number) {
+    click(x: number, y: number) {
       const i = at(x, y)
-      if (i >= 0) return cast(i), true
+      if (i >= 0) cast(i)
+      return i >= 0
+    },
+    place(x: number, y: number, b: number) {
       if (!aim) return false
       aim = false
       if (b === 2) return true
@@ -66,7 +68,7 @@ export function skills() {
       ;[x0, y0] = [x + 6, y + 6]
       if (any()) for (let i = 0; i < SLOTS; i++) {
         const sx = x0 + i * STEP + shake(clock() - (no[i] ?? -9), JIG), on = owns(i), part = on ? cool[i]() : 0
-        box(g, sx, y0, SIZE, SIZE, i && aim ? UI.gold : !on ? UI.line : hot === i ? UI.text : UI.border, UI.panel)
+        box(g, sx, y0, SIZE, SIZE, i === 1 && aim ? UI.gold : !on ? UI.line : hot === i ? UI.text : UI.border, UI.panel)
         if (on) {
           g.globalAlpha = part ? .45 : 1
           badge(g, NAMES[i], sx + 2, y0 + 2, 2)

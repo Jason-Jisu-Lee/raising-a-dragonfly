@@ -20,7 +20,8 @@ function read(key = KEY, none = '{}') {
   }
 }
 
-export const SLOTS = KEY + '-slots', slots: (Record<string, any> | null)[] = Array.from({ length: 5 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
+const SLOTS = KEY + '-slots'
+export const slots:(Record<string, any> | null)[] = Array.from({ length: 5 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
 
 const { morph: was, strain: kin, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
@@ -73,7 +74,7 @@ export function store() {
 }
 
 export function adopt(kept: Partial<typeof save> = {}) {
-  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap })
+  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, all: save.all })
   grow()
   store()
 }

@@ -49,6 +49,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
     if (k === 'm') return toggle(), true
     if (G.fade > 0) return title.key(k)
     if (G.spot && G.spun >= 0 && k !== '1') return true
+    if (run.paused && (k === 's' || k >= '1' && k <= '9')) return true
     if (k >= '1' && k <= '9') return ui.cast(+k - 1), true
     if (k === 'a') return attack(G.hot), false
     if (k === 's') return run.sim.dart(), false

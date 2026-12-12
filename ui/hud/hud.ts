@@ -2,6 +2,7 @@ import { silent, toggle } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import { short } from '../../core/math/num'
 import type { Ctx } from '../../core/screen/canvas'
+import { instore } from '../../core/save/armed'
 import { save } from '../../core/save/save'
 import { DEMO } from '../../data/game/demo'
 import { QUESTS, REVEAL } from '../../data/game/quests'
@@ -36,7 +37,7 @@ const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, molt: () => void, about: () => void, reading: () => boolean, evolve: () => void) {
   const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopBar(buy, learned), fill = meter(molt), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, fill, cd], change = gain()
   let exact = false, out = false
-  const live = (p: typeof parts[number]) => p === home ? age() >= 0 : p === evo ? evo.on() : p !== demo || demo.on()
+  const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p === evo ? evo.on() : p !== demo || demo.on()
   return {
     balk: shop.balk,
     roll: shop.roll,
@@ -53,7 +54,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       if (levels.open()) songs.shut()
       return on || held
     },
-    click: (x: number, y: number, b = 0) => dev.click(x, y) || shop.click(x, y, b) || parts.some(p => live(p) && p.click(x, y)),
+    click: (x: number, y: number, b = 0) => dev.click(x, y) || shop.click(x, y) || parts.some(p => live(p) && p.click(x, y)) || shop.place(x, y, b),
     lift: () => (dev.lift(), home.lift()),
     draw(g: Ctx, paused: boolean, sim?: Sim, born = 9) {
       const u = age()
@@ -68,7 +69,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       fill.draw(g)
       bar.draw(g, paused, silent(), reading())
       now(g, TRACK)
-      if (out) veil(g, to => pop(to, u, home.draw, SPOT))
+      if (out && !instore()) veil(g, to => pop(to, u, home.draw, SPOT))
       if (demo.on()) demo.draw(g)
       if (evo.on()) evo.draw(g)
       songs.draw(g)

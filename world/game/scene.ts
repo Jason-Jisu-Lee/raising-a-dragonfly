@@ -6,12 +6,13 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
 import { adapt } from '../../core/save/adapt'
 import { molting, shed } from '../../core/save/molt'
+import { instore } from '../../core/save/armed'
 import { level, own, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
-import { CLAMP, DART, FIGHT } from '../../data/dragonfly/fight'
+import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { NEWS, SPOT, TIPS } from '../../data/game/hints'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
@@ -76,7 +77,7 @@ export const stage1: Scene = {
     }
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(real, G.clock += real)
-    thing.step(sim.crew, dt, save.lap)
+    thing.step(sim.crew, dt, save.lap, sim.herd.safe)
     const want = QUESTS[save.quest]?.kind ?? ''
     if (!peek) {
       watch(sim, dt)
@@ -106,7 +107,7 @@ export const stage1: Scene = {
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
     if (sim.herd.lost) sound('fall')
-    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(["You've lost a Dragonfly", '', own('egg') ? 'Fallen Dragonflies return on the next run unless they can be revived' : 'Fallen Dragonflies always return on the next run', `If all of your Dragonflies fall, you will lose ${FIGHT.loss}% of your lifeblood`], [['Got it', () => {}]])
+    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(["You've lost a Dragonfly", '', instore() ? `Fallen Dragonflies respawn in ${LIFE.egg} seconds` : 'Fallen Dragonflies always return on the next run', `If all of your Dragonflies fall, you will lose ${FIGHT.loss}% of your lifeblood`], [['Got it', () => {}]])
     if (sim.herd.fell) mourn()
     sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)

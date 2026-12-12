@@ -36,17 +36,18 @@ export function coming() {
 }
 
 export function preyRow(buy: () => void, top: number) {
-  let hot = -1, seen = 0, open = false, left = 0, mx = -1, my = -1, pane = [0, 0, 0, 0], no = -9, x0 = 0, y0 = 0
+  let hot = -1, seen = 0, open = false, left = 0, mx = -1, my = -1, pane = [0, 0, 0, 0], x0 = 0, y0 = 0
+  const no: number[] = [], balk = (i = 0) => void (no[i] = performance.now() / 1000)
   const can = () => afford(fee(coming()[0])) && !barred(coming()[0])
   const spot = (i: number) => coming().slice(0, i).reduce((x, w, j) => x + size(w, j) + GAP, x0)
-  const at = (x: number, y: number) => y >= y0 && y < y0 + TALL ? coming().slice(0, 2).findIndex((w, i) => x >= spot(i) && x < spot(i) + size(w, i)) : -1
+  const at = (x: number, y: number, n?: number) => y >= y0 && y < y0 + TALL ? coming().slice(0, n).findIndex((w, i) => x >= spot(i) && x < spot(i) + size(w, i)) : -1
   const inside = (x: number, y: number) => open && x >= pane[0] - REACH && x < pane[0] + pane[3] + REACH && y >= pane[1] - REACH && y < pane[1] + pane[2] + REACH
   return {
     wide: () => coming().reduce((n, w, i) => n + size(w, i) + GAP, 8 - GAP),
-    balk: () => void (no = performance.now() / 1000),
+    balk,
     hover(x: number, y: number) {
       const was = hot
-      ;[mx, my, hot] = [x, y, at(x, y)]
+      ;[mx, my, hot] = [x, y, at(x, y, 2)]
       if (hot >= 0 && hot !== was) sound('tap')
       if (hot >= 0) [seen, open, left] = [hot, !!coming()[hot]?.kind, 0]
       else if (inside(x, y)) left = 0
@@ -56,12 +57,13 @@ export function preyRow(buy: () => void, top: number) {
     click(x: number, y: number) {
       const i = at(x, y)
       if (!i) buy()
+      else if (i > 0) balk(i), sound('tired')
       return i >= 0 || inside(x, y)
     },
     draw(g: Ctx, x: number, y: number) {
       ;[x0, y0] = [x + 4, y + 6]
       coming().forEach((w, i) => {
-        const cx = spot(i) + (i ? 0 : shake(performance.now() / 1000 - no, .24)), cw = size(w, i), on = !i && can(), lit = i === hot || open && seen === i, p = cost(w)
+        const cx = spot(i) + shake(performance.now() / 1000 - (no[i] ?? -9), .24), cw = size(w, i), on = !i && can(), lit = i === hot || open && seen === i, p = cost(w)
         box(g, cx, y0, cw, TALL, on ? lit ? UI.text : UI.gold : lit ? UI.border : UI.line, UI.panel)
         if (i > 1) return icon(g, 'lock', cx + 7, y0 + 11, UI.faint)
         if (w.kind) g.drawImage(critter(w.kind), cx + PAD, y0 + (TALL - critter(w.kind).height >> 1))
@@ -72,12 +74,12 @@ export function preyRow(buy: () => void, top: number) {
       })
     },
     over(g: Ctx) {
-      const w = coming()[seen], first = coming()[0], since = performance.now() / 1000 - no, k = owed(w)
+      const w = coming()[seen], first = coming()[0], since = performance.now() / 1000 - (no[0] ?? -9), k = owed(w)
       if (left && performance.now() - left > GRACE || !w?.kind) open = false
       if (open) pane = details(g, foe(w.kind!), (t, w) => [Math.max(4, Math.min(W - w - 4, spot(seen))), top - 6 - t], mx, my)
       if (open && !seen && barred(w)) demand(g, BAR, pane[0], pane[1] - 21)
       if (open && k) demand(g, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
-      if (since >= FADE || !first || !lacks(first) || open && !seen && k) return
+      if (since >= FADE || !first || !lacks(first) || !afford(fee(first)) || open && !seen && k) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
       text(g, lacking(first), open && !seen ? pane[0] + 5 : x0, open && !seen ? pane[1] - 9 : top - 6, UI.foe, undefined, UI.panel)
       g.globalAlpha = 1

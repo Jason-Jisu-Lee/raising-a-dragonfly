@@ -1,4 +1,5 @@
 import { turn } from '../../core/math/angle'
+import { instore } from '../../core/save/armed'
 import { fall, own } from '../../core/save/save'
 import { roster } from '../../core/save/wild'
 import { DF } from '../../data/dragonfly/body'
@@ -95,7 +96,7 @@ export function sim(lead?: Base) {
     die() {
       h.drop()
       ;[s.mark, s.herd.lost] = [null, true]
-      if (crew.length > 1) return void (own('egg') && s.herd.eggs.push(LIFE.egg), crew.splice(crew.findIndex(m => m.fly === fly), 1))
+      if (crew.length > 1) return void (instore() && s.herd.eggs.push(LIFE.egg), crew.splice(crew.findIndex(m => m.fly === fly), 1))
       s.herd.fell = true
       fall()
     },

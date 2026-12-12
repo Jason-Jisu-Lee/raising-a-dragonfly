@@ -1,6 +1,7 @@
 import { short } from '../../core/math/num'
 import { level } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { COUNT } from '../../data/lair/open'
 import { levels } from '../../data/lair/upgrades'
 import { UI } from '../../data/look/palette'
 import { W } from '../../data/look/screen'
@@ -24,7 +25,8 @@ export function upgradeCard(g: Ctx, it: Item, table: boolean, mid: number, low: 
   let at = y + 27
   panel(g, x, y, WIDE, tall, UI.faint, UI.panel)
   text(g, it.name, x + IN, y + 14, it.off ? UI.soon : UI.gold)
-  if (n && of > 1) text(g, isFinite(of) ? `${n}/${of}` : String(n), x + IN + 5 + width(it.name), y + 14, UI.dim)
+  if (n && COUNT.includes(it.name)) text(g, String(n + 1), x + IN + 5 + width(it.name), y + 14, UI.dim)
+  else if (n && of > 1) text(g, isFinite(of) ? `${n}/${of}` : String(n), x + IN + 5 + width(it.name), y + 14, UI.dim)
   else if (n) text(g, '(Owned)', x + IN + 4 + width(it.name), y + 14, UI.accent)
   if (cost) text(g, p, x + WIDE - IN, y + 14, ok ? UI.text : UI.dim, 'r'), orb(g, x + WIDE - IN - 5 - width(p), y + 10, ok ? '' : UI.dim)
   if (hand) text(g, 'Manual', x + IN, at, UI.ally), at += 12
