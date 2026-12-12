@@ -16,7 +16,7 @@ export function body({ S, body: solid, put }: Raster, T: Place, col: Look, a: nu
       put([x, y], l > .45 ? col.thoraxHi : l < -.5 ? col.thoraxDk : col.thorax, 2, 1)
     } else if (by >= B.from && by <= B.to) {
       const hw = by < B.from + 1.6 ? B.baseWidth : B.width, off = bx - bow(by), u = (by - B.from) / (B.to - B.from)
-      if (Math.abs(off) > hw) continue
+      if (Math.abs(off) > Math.max(hw, 1 / K)) continue
       put([x, y], u > .88 ? col.tip : (by - B.from) % B.band / B.band < .28 ? col.abdDk : off * side / hw > .35 ? col.thoraxHi : col.abd, 2, 1)
     }
   }
