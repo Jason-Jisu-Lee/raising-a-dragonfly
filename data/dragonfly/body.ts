@@ -1,5 +1,5 @@
 export const DF = {
-  scale: 2.208,
+  scale: 1.987,
   headings: 32,
   flapFrames: 8,
   amp: 1,
