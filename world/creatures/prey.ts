@@ -3,7 +3,7 @@ import type { Rare } from '../../data/game/rare'
 import { H, W } from '../../data/look/screen'
 import { place } from '../place/place'
 
-export type Prey = { kind: Kind; x: number; y: number; h: number; ang: number; hp: number; mend: number; calm: number; fights: boolean; struck: boolean; wings: boolean; gold: boolean; flash: number; seed: number; age: number; gx: number; gy: number; wait: number; fear: number; tired: number; free: number; bleed: number; vx: number; vy: number; stray?: boolean; mist?: boolean; swing?: number; side?: number; rise?: number; spent?: boolean; ghost?: { left: number }; rare?: Rare }
+export type Prey = { kind: Kind; x: number; y: number; h: number; ang: number; hp: number; mend: number; calm: number; fights: boolean; struck: boolean; wings: boolean; gold: boolean; flash: number; seed: number; age: number; gx: number; gy: number; wait: number; fear: number; tired: number; free: number; bleed: number; vx: number; vy: number; stray?: boolean; pass?: boolean; mist?: boolean; swing?: number; side?: number; rise?: number; spent?: boolean; ghost?: { left: number }; rare?: Rare }
 
 const R = Math.random
 
@@ -23,4 +23,7 @@ export function errand(p: Prey) {
     p.gx = x + (R() - .5) * 2 * r
     p.gy = y + (R() - .5) * 2 * r
   }
+  if (k.leg && p.x > 0) [p.gx, p.gy] = [p.x + (p.gx - p.x) * k.leg, p.y + (p.gy - p.y) * k.leg]
+  p.pass = R() >= k.land
+  p.wait = 0
 }

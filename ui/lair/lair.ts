@@ -144,7 +144,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
         if (!shows(i)) return
         const shut = known(it) && short(it.name).length > 0
         row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
-        if (!side && known(it) && !it.off && !shut && !level(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
+        if (!side && known(it) && !it.off && !shut && !level(it.name) && can(i)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (room()) {
         const span = ROWS * PY - PY + CH, size = Math.round(span * ROWS / items().length)

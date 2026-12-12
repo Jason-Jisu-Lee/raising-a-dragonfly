@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const FIELDS = ['stage', 'tier', 'many', 'hp', 'power', 'strike', 'sting', 'odds', 'blood', 'unlock', 'count', 'roam', 'back', 'stay', 'zone', 'h', 'speed', 'fast', 'flee', 'wind', 'tire', 'dodge', 'turn', 'jink', 'sit', 'land', 'cover', 'grip', 'shape', 'len', 'wide', 'wing', 'chord', 'beat', 'body', 'band', 'eye', 'tint', 'rim']
+const FIELDS = ['stage', 'tier', 'many', 'hp', 'power', 'strike', 'sting', 'odds', 'blood', 'unlock', 'count', 'roam', 'back', 'stay', 'zone', 'h', 'speed', 'fast', 'flee', 'wind', 'tire', 'dodge', 'turn', 'jink', 'leg', 'sit', 'rest', 'crawl', 'spot', 'land', 'cover', 'grip', 'shape', 'len', 'wide', 'wing', 'chord', 'beat', 'body', 'band', 'eye', 'tint', 'rim']
 const WORDS = ['tier', 'many', 'zone', 'shape', 'body', 'band', 'eye', 'tint', 'rim']
 const COLS = { 'Health': 'hp', 'Damage': 'power', 'Attack speed': 'pace', 'LB': 'blood', 'Card': 'unlock', 'On screen': 'count', 'Returns after': 'back', 'Breaks free after': 'grip' }
 const PACE = [[/^(\d*\.?\d+)\/s$/, 'strike', m => 1 / +m[1]], [/^once at (\d+) health$/, 'sting', m => +m[1]], [/^(\d+) in (\d+)$/, 'odds', m => +m[1] / +m[2]]]

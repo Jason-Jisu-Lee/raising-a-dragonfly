@@ -1,6 +1,6 @@
 import { own, save } from '../../core/save/save'
 import { PREY, type Kind } from '../../data/enemies/enemies'
-import { CARRY, SWARM } from '../../data/game/map'
+import { CARRY } from '../../data/game/map'
 import { GHOST } from '../../data/game/ghost'
 import { MIST } from '../../data/game/mist'
 import { RARE, type Rare } from '../../data/game/rare'
@@ -38,7 +38,7 @@ export function swarm(kinds: Kind[]) {
   const bring = (kind: Kind, edge: boolean) => {
     have.add(kind)
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
-    else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count) + (PREY[kind].zone === 'swarm' ? own('nest') * SWARM.flies : +(PREY[kind].stage < 2) * own('flock')); i++) add(kind, edge)
+    else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count); i++) add(kind, edge)
   }
   kinds.forEach(k => have.add(k))
   for (const kind of kinds) bring(kind, false)

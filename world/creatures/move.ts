@@ -25,15 +25,15 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
     return false
   }
   if (k.stay && p.age > k.stay) [p.gx, p.gy] = [p.x < W / 2 ? -60 : W + 60, p.y]
-  const dx = p.x - tx, dy = p.y - ty, near = Math.hypot(dx, dy), gd = Math.hypot(p.gx - p.x, p.gy - p.y), sat = p.wait > 0 && gd < 4
-  if (near < k.flee * (sat && k.land ? .7 : 1) && p.tired <= 0) {
+  const free = p.stray || p.pass, sit = free ? 0 : k.sit, land = !free
+  const dx = p.x - tx, dy = p.y - ty, near = Math.hypot(dx, dy), gd = Math.hypot(p.gx - p.x, p.gy - p.y), sat = !!sit && p.wait > 0 && gd < 4 + k.spot
+  if (near < k.flee * (sat ? .7 : 1) && p.tired <= 0) {
     const a = Math.atan2(dy, dx) + (R() < .5 ? 1 : -1) * (1 + R() * .6)
     p.fear = k.wind
     p.tired = k.wind + k.tire * (.5 + R())
     p.wait = 0
     if (k.dodge) [p.gx, p.gy, p.ang] = [clamp(p.x + Math.cos(a) * k.dodge, 12, W - 12), clamp(p.y + Math.sin(a) * k.dodge, 24, H - 8), a]
   }
-  const sit = p.stray ? 0 : k.sit, land = !!k.land && !p.stray
   let want = Math.atan2(p.gy - p.y, p.gx - p.x), sp = k.speed * (sit ? Math.min(1, .25 + gd / 24) : 1), low = false
   if (!k.dodge && (p.fear > 0 || near < k.flee * 1.5)) {
     let reach = k.cover
@@ -46,11 +46,12 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
     if (k.cover && reach < 5) return true
   } else if (p.fear > 0) sp = k.fast
   else if (sat) {
-    sp = 0
+    sp = k.crawl
     low = land
+    if (gd < k.spot) want += Math.PI / 2
     if ((p.wait -= dt) <= 0) errand(p)
   } else if (gd < (sit ? 4 : 16)) {
-    if (sit) p.wait = sit * (.5 + R())
+    if (sit) p.wait = k.rest ? sit + R() * k.rest : sit * (.5 + R())
     else errand(p)
   } else if (walk && land && gd < SWING.near && !place().wet(p.x, p.y)) [low, sp] = [true, walk]
   else low = land && gd < 16

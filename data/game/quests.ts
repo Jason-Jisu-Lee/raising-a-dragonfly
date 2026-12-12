@@ -5,7 +5,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'auto' |
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 Fruit Flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View Fruit Fly details by clicking it' },
   { kind: 'self', n: 1, blood: 8, text: 'View Dragonfly details' },
-  { kind: 'lair', n: 1, blood: 15, text: 'Visit the Lair', hint: '(Hold the Lair button)' },
+  { kind: 'lair', n: 1, blood: 20, text: 'Visit the Lair', hint: '(Hold the Lair button)' },
   { kind: 'dart', n: 3, blood: 20, text: 'Catch a prey using Dart' },
   { kind: 'buy moth', n: 1, blood: 20, text: 'Unlock Moth' },
   { kind: 'moth', n: 3, blood: 50, text: 'Kill 3 Moths' },

@@ -126,7 +126,7 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
         if (done) icon(g, 'tick', sx + 5, BY + 26, UI.accent)
         else if (shut) icon(g, 'lock', sx + 5, BY + 25, UI.faint)
         else if (c) text(g, brief(c), sx + 9, BY + 33, from + j === hot ? UI.gold : ok ? UI.text : UI.dim, 'c')
-        if (!shut && !level(it.name)) dot(g, sx + 14, BY + 3)
+        if (ok && !shut && !level(it.name)) dot(g, sx + 14, BY + 3)
       })
       if (tab() !== PREY && from > 0) tri(g, X + 4, BY + 10, -1)
       if (tab() !== PREY && from + FIT < list.length) tri(g, X + w - 7, BY + 10, 1)

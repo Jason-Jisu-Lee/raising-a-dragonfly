@@ -10,7 +10,7 @@ const ROWS: [string, string, string[]][] = [
   ['quest', 'An objective is completed', ['Casual level unlock jingle', 'Puzzle success chime', 'Harp glissando, sped up']],
   ['flight', 'The Dragonflies leave for the Lair', ['Insect taking off', 'Cormorants taking off', 'Soft airy whoosh']],
   ['fall', 'The swarm is lost, a Dragonfly falls', ['Small sad voice sliding down', 'Soft shudder, reversed', 'Game over jingle']],
-  ['cry', 'A bird passes over the pond', ['Eagle calls at a distance', 'Crow call, close', 'Flamingos']],
+  ['cry', 'A bird passes over the pond', ['Old synth bird cry', 'Crow call, close', 'Flamingos', 'Eagle calls at a distance']],
   ['mist', 'Nectar Mist cast', ['Wind chime over an aerosol spray', 'Ice spell buff', 'Aerosol spray alone']],
 ]
 
@@ -41,5 +41,5 @@ for (const [name, where, labels] of ROWS) {
   button(btns, 1, labels[0] + ' (now)', now[`../assets/audio/effects/${name}.wav`])
   button(btns, 2, labels[1], alt[`./sounds/${name}-2.wav`])
   button(btns, 3, labels[2], alt[`./sounds/${name}-3.wav`])
-  button(btns, 4, 'Old synth sound', alt[`./sounds/${name}-4.wav`])
+  button(btns, 4, labels[3] ?? 'Old synth sound', alt[`./sounds/${name}-4.wav`])
 }
