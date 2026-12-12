@@ -8,9 +8,10 @@ import hover from '../../assets/audio/effects/hover.wav'
 import sparkle from '../../assets/audio/effects/mist.wav'
 import quest from '../../assets/audio/effects/quest.wav'
 import tap from '../../assets/audio/effects/tap.wav'
+import tired from '../../assets/audio/effects/tired.wav'
 import { save } from '../../core/save/save'
 
-const LOUD = .6, FILES = { buy: new Audio(bought), cork: new Audio(cork), crunch: new Audio(crunch), cry: new Audio(cry), fall: new Audio(fall), quest: new Audio(quest), flight: new Audio(flight), hover: new Audio(hover), tap: new Audio(tap), mist: new Audio(sparkle) }, MANY = ['hover', 'tap', 'buy']
+const LOUD = .6, FILES = { buy: new Audio(bought), cork: new Audio(cork), crunch: new Audio(crunch), cry: new Audio(cry), fall: new Audio(fall), tired: new Audio(tired), quest: new Audio(quest), flight: new Audio(flight), hover: new Audio(hover), tap: new Audio(tap), mist: new Audio(sparkle) }, MANY = ['hover', 'tap', 'buy']
 
 export function sound(name: keyof typeof FILES) {
   if (save.mute || !save.fx) return

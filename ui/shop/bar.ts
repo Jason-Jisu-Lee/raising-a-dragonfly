@@ -86,8 +86,8 @@ export function shopBar(buy: () => void, learned: (name: string) => void) {
       if (tab() === PREY) return prey.click(x, y)
       if (!it) return inY(y, BY, BODY) && x >= X && x < X + body()
       const c = bill(it.name), rare = SPECIAL.includes(it.name)
-      if (short(it.name).length) [nudged, nudge] = [it.name, clock()]
-      else if (c && afford(c)) rare && (rite.start(left() + (hot - from) * STEP + 13, BY + 12), hot = -1), learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
+      if (short(it.name).length || !c || !afford(c)) [nudged, nudge] = [it.name, clock()], sound('tired')
+      else rare && (rite.start(left() + (hot - from) * STEP + 13, BY + 12), hot = -1), learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
       return true
     },
     draw(g: Ctx, sim: Sim) {

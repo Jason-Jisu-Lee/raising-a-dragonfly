@@ -1,4 +1,6 @@
+import { sound } from '../../audio/player/sound'
 import { short } from '../../core/math/num'
+import { shake } from '../../core/math/shake'
 import { molting, need, ready } from '../../core/save/molt'
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
@@ -6,10 +8,10 @@ import { ORB, UI } from '../../data/look/palette'
 import { gauge } from '../parts/bar'
 import { note } from '../parts/note'
 
-const X = 14, Y = 31, WIDE = 64, BEAT = 250
+const X = 14, Y = 31, WIDE = 64, BEAT = 250, JIG = .24, now = () => performance.now() / 1000
 
 export function meter(open: () => void) {
-  let hot = false
+  let hot = false, no = -9
   return {
     hover(x: number, y: number) {
       hot = molting() && x >= X - 2 && x < X + WIDE + 2 && y >= Y - 3 && y < Y + 7
@@ -18,11 +20,12 @@ export function meter(open: () => void) {
     click() {
       if (!hot) return false
       if (ready()) open()
+      else no = now(), sound('tired')
       return true
     },
     draw(g: Ctx) {
       if (!molting()) return
-      gauge(g, X, Y, WIDE, save.blood / need(), ORB['#'])
+      gauge(g, X + shake(now() - no, JIG), Y, WIDE, save.blood / need(), ORB['#'])
       if (ready()) {
         g.globalAlpha = .6 + .4 * Math.sin(performance.now() / BEAT)
         g.fillStyle = UI.gold

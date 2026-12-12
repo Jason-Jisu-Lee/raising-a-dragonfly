@@ -1,5 +1,6 @@
 import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
+import { shake } from '../../core/math/shake'
 import { own, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { CLAMP } from '../../data/dragonfly/fight'
@@ -14,18 +15,19 @@ import { box } from '../parts/panel'
 import { tiny } from '../text/tiny'
 import { upgradeCard } from './card'
 
-const NAMES = ['Clamp', 'Nectar Mist'], SLOTS = 4, SIZE = 30, STEP = 34, ITEMS = NAMES.map(n => TABS.flatMap(t => t.items).find(i => i.name === n)!)
+const NAMES = ['Clamp', 'Nectar Mist'], SLOTS = 4, SIZE = 30, STEP = 34, JIG = .24, ITEMS = NAMES.map(n => TABS.flatMap(t => t.items).find(i => i.name === n)!)
 
 export function skills() {
   let sim: Sim | null = null, aim = false, hot = -1, mx = -1, my = -1, x0 = -99, y0 = 0
+  const no = [-9, -9], clock = () => performance.now() / 1000, balk = (i: number) => void (no[i] = clock(), sound('tired'))
   const has = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray')]
   const cool = [() => clamp(Math.min(...sim!.crew.map(m => m.pinch)) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
   const owns = (i: number) => !!sim && !!has[i]?.(), any = () => NAMES.some((_, i) => owns(i))
   const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE && x >= x0 && (x - x0) % STEP < SIZE && owns((x - x0) / STEP | 0) ? (x - x0) / STEP | 0 : -1
   const cast = (i: number) => {
     if (!owns(i) || sim!.away) return
-    if (!i) return void (sim!.chomp() && (save.tips.includes('clamp') || (save.tips.push('clamp'), store())))
-    if (cool[1]()) return
+    if (!i) return void (sim!.chomp() ? save.tips.includes('clamp') || (save.tips.push('clamp'), store()) : balk(0))
+    if (cool[1]()) return balk(1)
     aim = !aim
     sound('tap')
   }
@@ -62,7 +64,7 @@ export function skills() {
       if (!has[1]()) aim = false
       ;[x0, y0] = [x + 6, y + 6]
       if (any()) for (let i = 0; i < SLOTS; i++) {
-        const sx = x0 + i * STEP, on = owns(i), part = on ? cool[i]() : 0
+        const sx = x0 + i * STEP + shake(clock() - (no[i] ?? -9), JIG), on = owns(i), part = on ? cool[i]() : 0
         box(g, sx, y0, SIZE, SIZE, i && aim ? UI.gold : !on ? UI.line : hot === i ? UI.text : UI.border, UI.panel)
         if (on) {
           g.globalAlpha = part ? .45 : 1

@@ -22,6 +22,6 @@ export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: n
   if (n && COUNT.includes(it.name)) text(g, String(n + 1), x + NAME + 5 + width(it.name), y + 12, UI.dim)
   else if (n && of > 1) text(g, isFinite(of) ? `${n}/${of}` : String(n), x + NAME + 5 + width(it.name), y + 12, UI.dim)
   if (!c) return
-  text(g, p, x + CW - 7, y + 12, ok ? UI.text : UI.dim, 'r')
-  orb(g, x + CW - 12 - width(p), y + 8, ok ? '' : UI.dim)
+  text(g, p, x + CW - 7 + jig, y + 12, ok ? UI.text : UI.dim, 'r')
+  orb(g, x + CW - 12 - width(p) + jig, y + 8, ok ? '' : UI.dim)
 }
