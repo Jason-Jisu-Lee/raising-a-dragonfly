@@ -16,15 +16,15 @@ import { place, where } from '../place/place'
 
 const STEP = 1 / 60
 
-export type Member = { fly: Flight; cool: number; wind: number; pinch: number; jaw: number; snap: boolean; mine: boolean; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; home(): void; die(): void }
-type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; mists: number; fell: boolean; lost: boolean; onward: boolean; safe: boolean; crunch: boolean; eggs: number[] } }
+export type Member = { fly: Flight; cool: number; wind: number; jaw: number; snap: boolean; mine: boolean; steps: number; held: Prey | null; mark: Prey | null; took: number; rest: Perch | null; away: boolean; stamina: number; health: number; cap: number; hurt: number; bite: number; act(dt: number, t: number): void; home(): void; die(): void }
+type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; crew: Member[]; herd: { mark: Prey | null; kills: number; mists: number; clamp: number; fell: boolean; lost: boolean; onward: boolean; safe: boolean; crunch: boolean; eggs: number[] } }
 
 export function sim(lead?: Base) {
   const fly = flight(HOME.x, HOME.y), crew = lead?.crew ?? []
   const s = {
-    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, mists: 0, fell: false, lost: false, onward: false, safe: false, crunch: false, eggs: [] as number[] }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
+    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, mists: 0, clamp: 0, fell: false, lost: false, onward: false, safe: false, crunch: false, eggs: [] as number[] }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0,
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0, plus: 0, hold: 0, strike: 0, hurt: 0, away: false, heal: 0,
-    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, keen: false, miss: 9, boost: 0, cool: 0, pinch: 0, jaw: 9, snap: false, tight: 0, clip: 0, steps: 0, lull: 0, riled: false, rage: 0, mine: false, had: null as Prey | null, lift: null as { r: Perch; d: number; h: number } | null,
+    aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, keen: false, miss: 9, boost: 0, cool: 0, jaw: 9, snap: false, tight: 0, clip: 0, steps: 0, lull: 0, riled: false, rage: 0, mine: false, had: null as Prey | null, lift: null as { r: Perch; d: number; h: number } | null,
   }
   const others = () => crew.filter(m => m.fly !== fly)
   const full = (p: Prey) => {
@@ -47,7 +47,7 @@ export function sim(lead?: Base) {
     }
     return false
   }
-  const ripe = () => crew.filter(m => m.held && (own('auto') ? m.held === s.herd.mark : m.mine) && m.pinch <= 0)
+  const ripe = () => s.herd.clamp > s.prey.now ? [] : crew.filter(m => m.held && (own('auto') ? m.held === s.herd.mark : m.mine))
   const toward = (p: Prey) => Math.atan2(p.y - fly.y, p.x - fly.x), behind = (p: Prey) => Math.cos(p.ang - toward(p)) >= Math.cos(AMBUSH.cone * (1 + own('eyes')) * Math.PI / 180)
   const h = Object.assign(s, {
     gap, ahead, span, fit, behind, toward,
@@ -76,9 +76,11 @@ export function sim(lead?: Base) {
     },
     ripe,
     chomp() {
-      const hit = ripe()
-      hit.forEach(m => Object.assign(m, { jaw: 0, pinch: CLAMP.cool }))
-      return hit.length > 0
+      const one = ripe().sort((a, b) => a.took - b.took)[0]
+      if (!one) return false
+      one.jaw = 0
+      s.herd.clamp = s.prey.now + CLAMP.cool
+      return true
     },
     drop() {
       const p = s.held

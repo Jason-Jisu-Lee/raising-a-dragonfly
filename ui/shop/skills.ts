@@ -22,7 +22,7 @@ export function skills() {
   let sim: Sim | null = null, aim = false, hot = -1, mx = -1, my = -1, x0 = -99, y0 = 0
   const no = [-9, -9], clock = () => performance.now() / 1000, balk = (i: number) => void (no[i] = clock(), sound('tired'))
   const has = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray')]
-  const cool = [() => clamp(Math.max(...sim!.crew.map(m => m.pinch)) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
+  const cool = [() => clamp((sim!.herd.clamp - sim!.prey.now) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
   const owns = (i: number) => !!sim && !!has[i]?.(), any = () => NAMES.some((_, i) => owns(i))
   const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE && x >= x0 && (x - x0) % STEP < SIZE && owns((x - x0) / STEP | 0) ? (x - x0) / STEP | 0 : -1
   const cast = (i: number) => {

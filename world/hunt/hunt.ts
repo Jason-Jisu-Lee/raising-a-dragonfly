@@ -40,7 +40,6 @@ export function hunt(lead?: Sim) {
     s.hurt -= dt
     s.boost -= dt
     s.cool -= dt
-    s.pinch -= dt
     s.wind -= dt
     s.lull -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
