@@ -4,10 +4,10 @@ import { text } from '../../ui/text/text'
 import { wrap } from '../../ui/text/wrap'
 import { GROUPS, MORE } from './shopData'
 import { fly, shape } from './shopFly'
-import { card, row, zone, type State } from './shopKit'
+import { card, CH, row, zone, type State } from './shopKit'
 import { unlocks } from './shopUnlocks'
 
-const X = 434, Y = 180, CW = 112, MY = 158, RX = 504, SPOT = [[X - CW / 2, 254], [RX, MY - 17], [X - CW / 2, 62]]
+const X = 434, Y = 180, CW = 84, MY = 158, RX = 512, SPOT = [[X - CW / 2, 254], [RX, MY - CH / 2], [X - CW / 2, 96 - CH]]
 const LX = 24, LY = 60, LW = 212, LH = 286, PITCH = 34, GAP = 9
 export const FULL = GROUPS.reduce((h, list) => h + list.length * PITCH, 0) + (GROUPS.length - 1) * GAP - (PITCH - 30)
 export const inList = (x: number, y: number) => x >= LX && x < LX + LW + 6 && y >= LY && y < LY + LH
@@ -28,7 +28,7 @@ export function ring(g: Ctx, s: State, hot: string, t: number) {
   list(g, s, hot)
   if (s.open.length) return
   text(g, 'Pick one', 307, MY - 2, UI.rare, 'c', undefined, 2)
-  wrap(MORE, CW).forEach((l, i) => text(g, l, 307, MY + 14 + i * 11, UI.dim, 'c'))
+  wrap(MORE, 112).forEach((l, i) => text(g, l, 307, MY + 14 + i * 11, UI.dim, 'c'))
 }
 
 function list(g: Ctx, s: State, hot: string) {

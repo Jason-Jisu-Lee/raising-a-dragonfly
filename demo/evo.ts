@@ -6,17 +6,18 @@ import { FULL, inList, ring } from './evo/shopRing'
 import { unlocks } from './evo/shopUnlocks'
 
 const c = document.querySelector('canvas')!, g = ctx(c)
-let s = fresh(0), mx = -1, my = -1, cur = 0
+let s = fresh(), mx = -1, my = -1
 c.width = W
 c.height = H
 PILLARS.forEach((_, p) => unlocks(g, p))
 
-const states = ['First visit', 'Body picked'].map((name, k) => {
+const states = ['First visit', ...PILLARS.map(p => p.name)].map((name, k) => {
   const b = document.querySelector('nav')!.appendChild(document.createElement('button'))
   b.textContent = name
-  b.onclick = () => [s, cur] = [fresh(k), k]
+  b.onclick = () => void (k ? s.open = s.open.includes(k - 1) ? s.open.filter(p => p !== k - 1) : [...s.open, k - 1] : s = fresh())
   return b
 })
+const lit = (k: number) => k ? s.open.includes(k - 1) : !s.open.length
 
 c.onmousemove = e => {
   const r = c.getBoundingClientRect()
@@ -36,7 +37,7 @@ requestAnimationFrame(function loop() {
   ring(g, s, hot, now())
   tips(g, hot, mx, my)
   flip()
-  states.forEach((b, i) => b.classList.toggle('on', i === cur))
+  states.forEach((b, i) => b.classList.toggle('on', lit(i)))
   c.style.cursor = /^(buy|go)/.test(hot) ? 'pointer' : 'default'
   requestAnimationFrame(loop)
 })

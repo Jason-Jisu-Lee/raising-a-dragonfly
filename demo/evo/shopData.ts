@@ -31,9 +31,9 @@ export const GROUPS: Up[][] = [
 ]
 export const GEN = GROUPS.flat()
 
-export const PILLARS: { name: string; art: string; change: string; adds: Record<string, New[]> }[] = [
+export const PILLARS: { name: string; art: string; adds: Record<string, New[]> }[] = [
   {
-    name: 'Body', art: 'Thick Skin', change: 'Grows 15% bigger', adds: {
+    name: 'Body', art: 'Thick Skin', adds: {
       Anatomy: [
         ['Great Heart', '+40% of base health', 'Stronger Heart'],
         ['Deep Lungs', '+30% of base stamina', 'More Efficient Lungs'],
@@ -67,7 +67,7 @@ export const PILLARS: { name: string; art: string; change: string; adds: Record<
     },
   },
   {
-    name: 'Wings', art: 'Long Wings', change: 'Changes your wings', adds: {
+    name: 'Wings', art: 'Long Wings', adds: {
       Anatomy: [
         ['Lace Wings', '+30% of base speed', 'Longer Wings'],
         ['Glide', '-15% stamina use in flight', 'Efficient Lungs'],
@@ -101,7 +101,7 @@ export const PILLARS: { name: string; art: string; change: string; adds: Record<
     },
   },
   {
-    name: 'Fangs', art: 'Sharp Jaws', change: 'Changes your fangs', adds: {
+    name: 'Fangs', art: 'Sharp Jaws', adds: {
       Anatomy: [
         ['Serrated Jaws', '+60% of base damage', 'Sharper Jaws'],
         ['Hard Mandibles', '+2 damage (Flat)', 'Sharp Jaws'],

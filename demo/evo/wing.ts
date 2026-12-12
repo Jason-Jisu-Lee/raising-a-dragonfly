@@ -6,7 +6,7 @@ import type { Look } from '../../world/dragonfly/sprite/look'
 import { gap, mix, type Place, type Pt, type Raster } from '../../world/dragonfly/sprite/raster'
 
 type Pair = [fill: string, vein: string]
-export type Style = { lace?: Pair, root?: Pair, tip?: Pair, shine?: Pair, hawk?: string }
+export type Style = { lace?: Pair, cell?: number, root?: Pair, tip?: Pair, shine?: Pair, hawk?: string }
 
 export function wing({ S, p: px, put, line }: Raster, T: Place, col: Look, phF: number, phH: number, still: boolean, st: Style, sweep: number, grow = 1) {
   const [fill, vein] = st.lace || [col.fill, col.vein], under = (p: Pt) => px.u[Math.floor(p[1]) * S + Math.floor(p[0])]
@@ -40,7 +40,7 @@ export function wing({ S, p: px, put, line }: Raster, T: Place, col: Look, phF: 
     }
     const fade = (p: Pt, level: number) => dither(Math.floor(p[0]), Math.floor(p[1]), level)
     const R = fore ? .26 : .42, glint = sweep - (fore ? 0 : .1)
-    each((_, u, v) => u < .1 || st.lace && (u * L + (v > .42 ? .5 : 0)) % 1 < .3 || still && v > .5 && u * L * .7 % 1 < .2 ? vein : fill)
+    each((_, u, v) => u < .1 || st.lace && (u * L / (st.cell ?? 1) + (v > .42 ? .5 : 0)) % 1 < .3 || still && v > .5 && u * L * .7 % 1 < .2 ? vein : fill)
     line(lead.map((q, k) => mix(q, trail[k], .42)), vein, 1)
     line(trail, vein, 1)
     each((p, u) => {

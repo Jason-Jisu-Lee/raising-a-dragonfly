@@ -1,5 +1,4 @@
 import { short } from '../../core/math/num'
-import { shake } from '../../core/math/shake'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
@@ -14,14 +13,14 @@ export type State = { open: number[]; ep: number; lv: Record<string, number>; ji
 type Zone = [id: string, x: number, y: number, w: number, h: number]
 
 let zones: Zone[] = [], last: Zone[] = []
-export const fresh = (k: number): State => ({ open: k ? [0] : [], ep: EP, lv: {}, jig: '', at: -9, top: 0 })
+export const fresh = (): State => ({ open: [], ep: EP, lv: {}, jig: '', at: -9, top: 0 })
 export const now = () => performance.now() / 1000
 export const zone = (id: string, x: number, y: number, w: number, h: number) => void zones.push([id, x, y, w, h])
 export const hit = (x: number, y: number) => last.filter(([, a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h).pop()?.[0] ?? ''
 export const flip = () => void ([last, zones] = [zones, []])
 export const act = (s: State, p: number) => s.open.includes(p) ? `page:${p}` : s.open.length ? `later:${p}` : `pick:${p}`
 const cost = (s: State, [name, , , c]: Up) => (s.lv[name] ?? 0) < MAX && s.ep >= c
-const jolt = (s: State, id: string) => s.jig === id ? shake(now() - s.at, .24) : 0
+export const CH = 22
 
 export function press(s: State, id: string) {
   const [k, v] = id.split(':'), up = GEN.find(u => u[0] === v)
@@ -72,13 +71,12 @@ export function row(g: Ctx, s: State, up: Up, x: number, y: number, w: number, h
 }
 
 export function card(g: Ctx, s: State, p: number, x: number, y: number, w: number, hot: string) {
-  const id = act(s, p), lock = !s.open.includes(p), lit = hot === id && !id.startsWith('later'),{ name, art, change } = PILLARS[p], dx = jolt(s, id)
-  zone(id, x, y, w, 34)
-  rim(g, x, y, w, 34, lit ? UI.gold : UI.line)
+  const id = act(s, p), lock = !s.open.includes(p), lit = hot === id && !id.startsWith('later'), { name, art } = PILLARS[p]
+  zone(id, x, y, w, CH)
+  rim(g, x, y, w, CH, lit ? UI.gold : UI.line)
   g.globalAlpha = lock ? .4 : 1
   badge(g, art, x + 6, y + 4)
   g.globalAlpha = 1
   text(g, name, x + 25, y + 14, lit ? UI.gold : !lock ? UI.rare : s.open.length ? UI.dim : UI.text)
-  text(g, change, x + 6, y + 28, lock && s.open.length ? UI.faint : UI.dim)
-  if (lock) icon(g, 'lock', x + w - 13 + dx, y + 6, dx ? UI.text : UI.faint)
+  if (lock) icon(g, 'lock', x + w - 13, y + 6, UI.faint)
 }
