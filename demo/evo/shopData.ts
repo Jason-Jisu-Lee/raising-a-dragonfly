@@ -1,7 +1,7 @@
 export type Up = [name: string, says: string, art: string, cost: number]
 type New = [name: string, says: string, art: string]
 
-export const EP = 30, MAX = 5, MORE = 'More open on later Evolutions', LATER = 'Opens on a later Evolution'
+export const EP = 30, MAX = 5, PRICE = 10
 
 export const GROUPS: Up[][] = [
   [

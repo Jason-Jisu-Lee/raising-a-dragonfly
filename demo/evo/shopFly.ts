@@ -2,7 +2,7 @@ import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { DF } from '../../data/dragonfly/body'
 import { FLY } from '../../data/dragonfly/flight'
-import { dragon, PICK, ZOOM } from './looks'
+import { dragon, ZOOM } from './looks'
 
 const Z = 3, MID = 3.65, made = new Map<string, ReturnType<typeof dragon>>()
 
@@ -13,7 +13,7 @@ export function shape(x: number, y: number, big: boolean, t: number) {
 
 export function fly(g: Ctx, { cx, cy, up }: ReturnType<typeof shape>, tr: { body: boolean; wings: boolean; fangs: boolean }, t: number) {
   const key = [tr.wings, tr.fangs].join(), n = DF.flapFrames, z = Z * (tr.body ? ZOOM : 1)
-  if (!made.has(key)) made.set(key, dragon(save.color, { wings: tr.wings ? PICK : 0, fangs: tr.fangs }))
+  if (!made.has(key)) made.set(key, dragon(save.color, { wings: tr.wings, fangs: tr.fangs }))
   const [spr, sh] = made.get(key)!(0, Math.floor(t * FLY.beat * n) % n), S = Math.round(spr.width * z)
   g.imageSmoothingEnabled = false
   const x = cx - (S >> 1), y = cy - (S >> 1)

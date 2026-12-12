@@ -3,24 +3,22 @@ import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { badge } from '../../ui/parts/badge'
-import { gem, icon } from '../../ui/parts/icons'
+import { gem } from '../../ui/parts/icons'
 import { note } from '../../ui/parts/note'
 import { text, width } from '../../ui/text/text'
 import { place } from '../../world/place/place'
-import { EP, GEN, LATER, MAX, PILLARS, type Up } from './shopData'
+import { EP, GEN, MAX, type Up } from './shopData'
 
-export type State = { open: number[]; ep: number; lv: Record<string, number>; jig: string; at: number; top: number }
+export type State = { open: number[]; ep: number; lv: Record<string, number>; jig: string; at: number; top: number; style: number }
 type Zone = [id: string, x: number, y: number, w: number, h: number]
 
 let zones: Zone[] = [], last: Zone[] = []
-export const fresh = (): State => ({ open: [], ep: EP, lv: {}, jig: '', at: -9, top: 0 })
+export const fresh = (style = 0): State => ({ open: [], ep: EP, lv: {}, jig: '', at: -9, top: 0, style })
 export const now = () => performance.now() / 1000
 export const zone = (id: string, x: number, y: number, w: number, h: number) => void zones.push([id, x, y, w, h])
 export const hit = (x: number, y: number) => last.filter(([, a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h).pop()?.[0] ?? ''
 export const flip = () => void ([last, zones] = [zones, []])
-export const act = (s: State, p: number) => s.open.includes(p) ? `page:${p}` : s.open.length ? `later:${p}` : `pick:${p}`
 const cost = (s: State, [name, , , c]: Up) => (s.lv[name] ?? 0) < MAX && s.ep >= c
-export const CH = 22
 
 export function press(s: State, id: string) {
   const [k, v] = id.split(':'), up = GEN.find(u => u[0] === v)
@@ -53,8 +51,8 @@ export function back(g: Ctx, s: State, hot: string) {
 }
 
 export function tips(g: Ctx, hot: string, mx: number, my: number) {
-  const k = hot.split(':')[0], say = k === 'ep' ? 'Evolution Points' : k === 'later' ? LATER : ''
-  if (say) note(g, [say], Math.min(mx + 8, W - width(say) - 14), my + 14)
+  const say = 'Evolution Points'
+  if (hot === 'ep') note(g, [say], Math.min(mx + 8, W - width(say) - 14), my + 14)
 }
 
 export function row(g: Ctx, s: State, up: Up, x: number, y: number, w: number, hot: string) {
@@ -68,15 +66,4 @@ export function row(g: Ctx, s: State, up: Up, x: number, y: number, w: number, h
   if (n >= MAX) return
   text(g, p, x + w - 7, y + 13, s.ep >= c ? UI.text : UI.dim, 'r')
   gem(g, x + w - 12 - width(p), y + 9, s.ep >= c ? UI.rare : UI.dim)
-}
-
-export function card(g: Ctx, s: State, p: number, x: number, y: number, w: number, hot: string) {
-  const id = act(s, p), lock = !s.open.includes(p), lit = hot === id && !id.startsWith('later'), { name, art } = PILLARS[p]
-  zone(id, x, y, w, CH)
-  rim(g, x, y, w, CH, lit ? UI.gold : UI.line)
-  g.globalAlpha = lock ? .4 : 1
-  badge(g, art, x + 6, y + 4)
-  g.globalAlpha = 1
-  text(g, name, x + 25, y + 14, lit ? UI.gold : !lock ? UI.rare : s.open.length ? UI.dim : UI.text)
-  if (lock) icon(g, 'lock', x + w - 13, y + 6, UI.faint)
 }

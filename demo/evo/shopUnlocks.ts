@@ -1,17 +1,18 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { badge } from '../../ui/parts/badge'
+import { gem } from '../../ui/parts/icons'
 import { text } from '../../ui/text/text'
-import { PILLARS } from './shopData'
+import { PILLARS, PRICE } from './shopData'
 import { rim } from './shopKit'
 
 const L = 24, T = 48, PW = 340, PH = 296, COL = 166, TOP = T + 22
 
-export function unlocks(g: Ctx, p: number) {
-  const { name, adds } = PILLARS[p], all = Object.entries(adds)
+export function unlocks(g: Ctx, p: number, own: boolean, ep: number) {
+  const all = Object.entries(PILLARS[p].adds)
   let y = TOP
   rim(g, L, T, PW, PH, UI.line, UI.panel)
-  text(g, `${name} opens ${all.flatMap(([, l]) => l).length} new upgrades in the Lair`, L + 8, T + 15, UI.rare)
+  if (!own) gem(g, L + 9, T + 11, ep >= PRICE ? UI.rare : UI.dim), text(g, String(PRICE), L + 15, T + 15, ep >= PRICE ? UI.text : UI.dim)
   all.forEach(([cat, list], i) => {
     const x = L + 8 + (i < 2 ? 0 : COL)
     if (i === 2) y = TOP
