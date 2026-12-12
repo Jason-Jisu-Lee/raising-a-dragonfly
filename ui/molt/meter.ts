@@ -1,4 +1,3 @@
-import { sound } from '../../audio/player/sound'
 import { short } from '../../core/math/num'
 import { molting, need, ready } from '../../core/save/molt'
 import { save } from '../../core/save/save'
@@ -19,7 +18,6 @@ export function meter(open: () => void) {
     click() {
       if (!hot) return false
       if (ready()) open()
-      else sound('tired')
       return true
     },
     draw(g: Ctx) {

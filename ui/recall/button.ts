@@ -27,7 +27,7 @@ export function recallButton(press: () => void, drop: () => void) {
       return hot = on(x, y)
     },
     click(x: number, y: number) {
-      if (on(x, y) && tied()) no = now(), sound('tired')
+      if (on(x, y) && tied()) no = now()
       else if (on(x, y)) press()
       return on(x, y)
     },

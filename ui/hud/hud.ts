@@ -20,6 +20,7 @@ import { meter } from '../molt/meter'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
 import { ribbon } from '../parts/ribbon'
+import { veil } from '../parts/veil'
 import { soundBox } from '../nav/sound'
 import { pop } from '../quest/pop'
 import { bonus } from '../rare/bonus'
@@ -63,11 +64,11 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       change(g, shown, edge + 6 + room, 19)
       life(g, edge)
       quest(g, born)
-      if (sim) shop.draw(g, sim)
+      if (sim) veil(g, to => shop.draw(to, sim))
       fill.draw(g)
       bar.draw(g, paused, silent(), reading())
       now(g, TRACK)
-      if (out) pop(g, u, home.draw, SPOT)
+      if (out) veil(g, to => pop(to, u, home.draw, SPOT))
       if (demo.on()) demo.draw(g)
       if (evo.on()) evo.draw(g)
       songs.draw(g)

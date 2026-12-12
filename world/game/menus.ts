@@ -60,8 +60,8 @@ export const ui = hud(() => {
   run.paused = !run.paused
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
-  if (barred(w)) return void sound('tired')
-  if (lacks(w) && afford(fee(w))) return void (sound('tired'), ui.balk())
+  if (barred(w)) return
+  if (lacks(w) && afford(fee(w))) return void ui.balk()
   grow()
 }, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), () => (run.sim.truce(), molt.open()), info.open, info.shown, evolve)
 

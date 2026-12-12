@@ -26,7 +26,7 @@ export function demoButton(done: () => void) {
     },
     click(x: number, y: number) {
       if (!on(x, y)) return false
-      if (!afford(DEMO.cost)) return no = now(), sound('tired'), true
+      if (!afford(DEMO.cost)) return no = now(), true
       spend(DEMO.cost)
       save.ended = true
       sound('buy')

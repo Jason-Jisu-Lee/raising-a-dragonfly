@@ -14,18 +14,18 @@ import { box } from '../parts/panel'
 import { tiny } from '../text/tiny'
 import { upgradeCard } from './card'
 
-const NAMES = ['Clamp', 'Nectar Mist'], SIZE = 17, STEP = 21, ITEMS = NAMES.map(n => TABS.flatMap(t => t.items).find(i => i.name === n)!)
+const NAMES = ['Clamp', 'Nectar Mist'], SLOTS = 4, SIZE = 30, STEP = 34, ITEMS = NAMES.map(n => TABS.flatMap(t => t.items).find(i => i.name === n)!)
 
 export function skills() {
   let sim: Sim | null = null, aim = false, hot = -1, mx = -1, my = -1, x0 = -99, y0 = 0
   const has = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray')]
   const cool = [() => clamp(Math.min(...sim!.crew.map(m => m.pinch)) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
-  const shown = () => sim ? NAMES.map((_, i) => i).filter(i => has[i]()) : []
-  const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE ? shown().find((_, j) => x >= x0 + j * STEP && x < x0 + j * STEP + SIZE) ?? -1 : -1
+  const owns = (i: number) => !!sim && !!has[i]?.(), any = () => NAMES.some((_, i) => owns(i))
+  const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE && x >= x0 && (x - x0) % STEP < SIZE && owns((x - x0) / STEP | 0) ? (x - x0) / STEP | 0 : -1
   const cast = (i: number) => {
-    if (!shown().includes(i) || sim!.away) return
-    if (!i) return void (sim!.chomp() ? save.tips.includes('clamp') || (save.tips.push('clamp'), store()) : sound('tired'))
-    if (cool[1]()) return void sound('tired')
+    if (!owns(i) || sim!.away) return
+    if (!i) return void (sim!.chomp() && (save.tips.includes('clamp') || (save.tips.push('clamp'), store())))
+    if (cool[1]()) return
     aim = !aim
     sound('tap')
   }
@@ -33,8 +33,8 @@ export function skills() {
   return {
     cast,
     watch,
-    spot: () => [x0 + 8, y0 + 11],
-    wide: () => shown().length && shown().length * STEP + SIZE + 12 - STEP,
+    spot: () => [x0 + SIZE / 2, y0 + SIZE / 2],
+    wide: () => any() ? SLOTS * STEP - STEP + SIZE + 12 : 0,
     cancel() {
       const was = aim
       aim = false
@@ -61,19 +61,23 @@ export function skills() {
       watch(now)
       if (!has[1]()) aim = false
       ;[x0, y0] = [x + 6, y + 6]
-      shown().forEach((i, j) => {
-        const sx = x0 + j * STEP, part = cool[i]()
-        box(g, sx, y0, SIZE, SIZE, i && aim ? UI.gold : hot === i ? UI.border : UI.line, UI.panel)
-        g.globalAlpha = part ? .45 : 1
-        badge(g, NAMES[i], sx + 2, y0 + 2)
-        g.globalAlpha = 1
-        if (part) sweep(g, sx + 8, y0 + 8, 7, 1, UI.text, 1 - part, false)
-        tiny(g, String(i + 1), sx + 7, y0 + 21, part ? UI.dim : UI.text)
-      })
+      if (any()) for (let i = 0; i < SLOTS; i++) {
+        const sx = x0 + i * STEP, on = owns(i), part = on ? cool[i]() : 0
+        box(g, sx, y0, SIZE, SIZE, i && aim ? UI.gold : !on ? UI.line : hot === i ? UI.text : UI.border, UI.panel)
+        if (on) {
+          g.globalAlpha = part ? .45 : 1
+          badge(g, NAMES[i], sx + 2, y0 + 2, 2)
+          g.globalAlpha = 1
+          if (part) sweep(g, sx + SIZE / 2, y0 + SIZE / 2, SIZE / 2 - 1, 1, UI.text, 1 - part, false)
+        }
+        g.fillStyle = UI.night
+        g.fillRect(sx + 1, y0 + 1, 6, 8)
+        tiny(g, String(i + 1), sx + 2, y0 + 2, on && !part ? UI.text : UI.dim)
+      }
     },
     over(g: Ctx) {
       if (aim) ring(g, mx, my, performance.now() / 1000, MIST.reach)
-      else if (hot >= 0) upgradeCard(g, ITEMS[hot], false, x0 + shown().indexOf(hot) * STEP + 8, y0 - 6, undefined, true, '')
+      else if (hot >= 0) upgradeCard(g, ITEMS[hot], false, x0 + hot * STEP + SIZE / 2, y0 - 6, undefined, true, '')
     },
   }
 }

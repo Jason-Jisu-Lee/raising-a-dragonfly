@@ -99,7 +99,6 @@ export const stage1: Scene = {
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]
     if (sim.spent) {
       sim.spent = false
-      sound('tired')
       if (!save.tired) [save.tired, G.weary] = [true, 0]
     }
     if (sim.herd.crunch) sim.herd.crunch = false, sound('crunch')

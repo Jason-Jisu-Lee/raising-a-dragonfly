@@ -3,7 +3,7 @@ import { BADGES, INK } from '../../data/look/badges'
 
 const made = new Map<string, HTMLCanvasElement>()
 
-export function badge(g: Ctx, name: string, x: number, y: number) {
+export function badge(g: Ctx, name: string, x: number, y: number, k = 1) {
   const art = BADGES[name]
   if (!art) return
   let c = made.get(name)
@@ -16,5 +16,6 @@ export function badge(g: Ctx, name: string, x: number, y: number) {
       to.fillRect(i, j, 1, 1)
     }))
   }
-  g.drawImage(c, x, y)
+  g.imageSmoothingEnabled = false
+  g.drawImage(c, x, y, 13 * k, 13 * k)
 }

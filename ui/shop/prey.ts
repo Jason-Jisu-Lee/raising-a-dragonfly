@@ -14,12 +14,14 @@ import { foe } from '../enemy/card'
 import { demand } from '../parts/demand'
 import { details } from '../parts/details'
 import { icon, orb } from '../parts/icons'
+import { critter } from '../parts/critter'
 import { box } from '../parts/panel'
 import { NO } from '../recall/button'
 import { text, width } from '../text/text'
 
-const TALL = 30, GAP = 2, LOCK = 20, REACH = 6, GRACE = 280, BAR = 'Requires a second Dragonfly', FREE = 'Free', STAY = 1.5, FADE = 3
-const label = (w: Wild) => w.kind ? w.name : 'Expansion: ' + w.name, size = (w: Wild, i: number) => i < 2 ? Math.max(62, width(label(w)) + 10) : LOCK
+const TALL = 30, GAP = 2, LOCK = 20, REACH = 6, GRACE = 280, BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3, PAD = 5
+const label = (w: Wild) => 'Expansion: ' + w.name, cost = (w: Wild) => free(w) ? '' : short(w.cost)
+const size = (w: Wild, i: number) => i > 1 ? LOCK : !w.kind ? Math.max(62, width(label(w)) + 10) : critter(w.kind).width + PAD * 2 + (cost(w) ? width(cost(w)) + 11 : 0)
 const quota = (w: Wild, k = owed(w)) => k && `Requires ${QUOTA} ${PREY[k].name} kills`
 const lacking = (w: Wild) => early(w) ? NO[0] : quota(w) || `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
 
@@ -59,12 +61,14 @@ export function preyRow(buy: () => void, top: number) {
     draw(g: Ctx, x: number, y: number) {
       ;[x0, y0] = [x + 4, y + 6]
       coming().forEach((w, i) => {
-        const cx = spot(i) + (i ? 0 : shake(performance.now() / 1000 - no, .24)), cw = size(w, i), on = !i && can(), lit = i === hot || open && seen === i, p = free(w) ? FREE : short(w.cost)
+        const cx = spot(i) + (i ? 0 : shake(performance.now() / 1000 - no, .24)), cw = size(w, i), on = !i && can(), lit = i === hot || open && seen === i, p = cost(w)
         box(g, cx, y0, cw, TALL, on ? lit ? UI.text : UI.gold : lit ? UI.border : UI.line, UI.panel)
         if (i > 1) return icon(g, 'lock', cx + 7, y0 + 11, UI.faint)
-        text(g, label(w), cx + 5, y0 + 11, on ? UI.gold : i ? UI.dim : UI.text)
-        text(g, p, cx + cw - 5, y0 + 25, on ? UI.text : UI.dim, 'r')
-        if (p !== FREE) orb(g, cx + cw - 10 - width(p), y0 + 21, on ? '' : UI.dim)
+        if (w.kind) g.drawImage(critter(w.kind), cx + PAD, y0 + (TALL - critter(w.kind).height >> 1))
+        else text(g, label(w), cx + 5, y0 + 11, on ? UI.gold : i ? UI.dim : UI.text)
+        if (!p) return
+        text(g, p, cx + cw - 5, w.kind ? y0 + 19 : y0 + 25, on ? UI.text : UI.dim, 'r')
+        orb(g, cx + cw - 10 - width(p), w.kind ? y0 + 15 : y0 + 21, on ? '' : UI.dim)
       })
     },
     over(g: Ctx) {
