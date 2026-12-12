@@ -8,17 +8,17 @@ import { gap, mix, type Place, type Pt, type Raster } from '../../world/dragonfl
 type Pair = [fill: string, vein: string]
 export type Style = { lace?: Pair, root?: Pair, tip?: Pair, shine?: Pair, hawk?: string }
 
-export function wing({ S, p: px, put, line }: Raster, T: Place, col: Look, phF: number, phH: number, still: boolean, st: Style, sweep: number) {
+export function wing({ S, p: px, put, line }: Raster, T: Place, col: Look, phF: number, phH: number, still: boolean, st: Style, sweep: number, grow = 1) {
   const [fill, vein] = st.lace || [col.fill, col.vein], under = (p: Pt) => px.u[Math.floor(p[1]) * S + Math.floor(p[0])]
   for (const kind of ['hind', 'fore'] as const) for (const s of [-1, 1]) {
-    const w = DF[kind], L = w.L, fore = kind === 'fore', ph = fore ? phF : phH
+    const w = DF[kind], L = w.L * grow, chord = w.chord * grow, fore = kind === 'fore', ph = fore ? phF : phH
     const dx = s * Math.cos(w.sweep), dy = Math.sin(w.sweep), flip = dx > 0 ? -1 : 1, nx = -dy * flip, ny = dx * flip
     const span = Math.cos(ph), rise = Math.sin(ph), lead: Pt[] = [], trail: Pt[] = []
     for (let k = 0; k <= 8; k++) {
       const u = k / 8, bx = s * .7 + dx * L * u * span, by = w.ry + dy * L * u * span, z = L * u * rise
       const cw = fore
-        ? w.chord * Math.pow(Math.sin(Math.PI * (.08 + .92 * u)), .55) + .2
-        : w.chord * Math.pow(Math.sin(Math.PI * (.3 + .7 * u)), .6) * (1 - .25 * u) + .2
+        ? chord * Math.pow(Math.sin(Math.PI * (.08 + .92 * u)), .55) + .2
+        : chord * Math.pow(Math.sin(Math.PI * (.3 + .7 * u)), .6) * (1 - .25 * u) + .2
       lead.push(T(bx + nx * cw * .3, by + ny * cw * .3, z))
       trail.push(T(bx - nx * cw * .7, by - ny * cw * .7, z))
     }

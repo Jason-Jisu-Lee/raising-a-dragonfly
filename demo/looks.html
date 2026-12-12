@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Evolution looks</title>
+<link rel="icon" href="data:,">
+<script>Storage.prototype.setItem = () => {}</script>
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:15px/1.4 ui-monospace,Consolas,monospace}
+main{max-width:1224px;margin:0 auto;padding:10px 8px 30px}
+h1{font-size:18px;color:#c9a45c;margin:0 0 2px}
+p{margin:0;color:#c9c0b2}
+section{display:flex;gap:12px;margin-top:14px}
+section div{width:404px;display:flex;flex-direction:column}
+section div canvas{margin-top:auto}
+h2{font-size:16px;margin:0}
+h2 b{color:#c9a45c;margin-right:10px}
+canvas{display:block;image-rendering:pixelated;border:2px solid #33403c}
+</style>
+<main>
+<h1>Evolution looks</h1>
+<p>Your dragonfly over the pond: hovering facing up, flying facing right, biting facing down-left.</p>
+<p>Small picture: game size as the player sees it. Big picture: the same, 4x closer.</p>
+</main>
+<script type="module" src="./looks.ts"></script>

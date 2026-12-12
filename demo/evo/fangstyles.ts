@@ -2,7 +2,8 @@ import { u32 } from '../../core/screen/canvas'
 import { JAW, WING } from '../../data/dragonfly/colors'
 import { FOREST as F } from '../../data/look/palette'
 import type { Place, Pt, Raster } from '../../world/dragonfly/sprite/raster'
-import type { Fang } from './fangsheet'
+
+export type Fang = (r: Raster, T: Place, grab: number) => void
 
 const RING = u32(WING.outline), POSE = [[.4, 2], [.4, 0], [.8, 4]], SIDES = [-1, 1]
 
