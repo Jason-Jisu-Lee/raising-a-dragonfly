@@ -5,23 +5,24 @@ import { own, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { CLAMP } from '../../data/dragonfly/fight'
 import { MIST } from '../../data/game/mist'
-import TABS from '../../data/lair/list.json'
 import { UI } from '../../data/look/palette'
 import { ring } from '../../world/creatures/mist'
 import type { Sim } from '../../world/hunt/sim'
 import { badge } from '../parts/badge'
 import { sweep } from '../parts/disc'
+import { note } from '../parts/note'
 import { box } from '../parts/panel'
 import { tiny } from '../text/tiny'
-import { upgradeCard } from './card'
+import { width } from '../text/text'
 
-const NAMES = ['Clamp', 'Nectar Mist'], SLOTS = 4, SIZE = 30, STEP = 34, JIG = .24, ITEMS = NAMES.map(n => TABS.flatMap(t => t.items).find(i => i.name === n)!)
+const NAMES = ['Clamp', 'Nectar Mist'], SLOTS = 4, SIZE = 30, STEP = 34, JIG = .24
+const SAYS = [[NAMES[0], 'Inflicts x2 damage', `${CLAMP.cool} seconds cooldown`], [NAMES[1], 'A prey with mist gives x2 LB', `${MIST.cool} seconds cooldown`]]
 
 export function skills() {
   let sim: Sim | null = null, aim = false, hot = -1, mx = -1, my = -1, x0 = -99, y0 = 0
   const no = [-9, -9], clock = () => performance.now() / 1000, balk = (i: number) => void (no[i] = clock(), sound('tired'))
   const has = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray')]
-  const cool = [() => clamp(Math.min(...sim!.crew.map(m => m.pinch)) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
+  const cool = [() => clamp(Math.max(...sim!.crew.map(m => m.pinch)) / CLAMP.cool), () => Math.max(0, sim!.herd.mists - sim!.prey.now) / MIST.cool]
   const owns = (i: number) => !!sim && !!has[i]?.(), any = () => NAMES.some((_, i) => owns(i))
   const at = (x: number, y: number) => y >= y0 && y < y0 + SIZE && x >= x0 && (x - x0) % STEP < SIZE && owns((x - x0) / STEP | 0) ? (x - x0) / STEP | 0 : -1
   const cast = (i: number) => {
@@ -79,7 +80,7 @@ export function skills() {
     },
     over(g: Ctx) {
       if (aim) ring(g, mx, my, performance.now() / 1000, MIST.reach)
-      else if (hot >= 0) upgradeCard(g, ITEMS[hot], false, x0 + hot * STEP + SIZE / 2, y0 - 6, undefined, true, '')
+      else if (hot >= 0) note(g, SAYS[hot], x0 + hot * STEP + (SIZE - Math.max(...SAYS[hot].map(width)) - 10) / 2, y0 - 4, false, true)
     },
   }
 }
