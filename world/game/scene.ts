@@ -107,7 +107,7 @@ export const stage1: Scene = {
     G.back += dt
     if (G.weary >= 0 && ((G.weary += dt), !sim.rest)) G.weary = -1
     if (sim.herd.lost) sound('fall')
-    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(["You've lost a Dragonfly", '', instore() ? `Fallen Dragonflies respawn in ${LIFE.egg} seconds` : 'Fallen Dragonflies always return on the next run', `If all of your Dragonflies fall, you will lose ${FIGHT.loss}% of your lifeblood`], [['Got it', () => {}]])
+    if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(["You've lost a Dragonfly", '', instore() ? `Fallen Dragonflies respawn in ${LIFE.egg - own('egg')} seconds` : 'Fallen Dragonflies always return on the next run', `If all of your Dragonflies fall, you will lose ${FIGHT.loss}% of your lifeblood`], [['Got it', () => {}]])
     if (sim.herd.fell) mourn()
     sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)

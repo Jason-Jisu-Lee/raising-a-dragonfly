@@ -1,4 +1,5 @@
 import { hush } from '../../audio/player/music'
+import { instore } from '../../core/save/armed'
 import { shed } from '../../core/save/molt'
 import { own, progress, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
@@ -36,7 +37,7 @@ export const fate = story([['All of your Dragonflies have fallen', .8, `You have
   run.sim.away = true
   G.dusk = 1
   shed()
-  lair.open(0, () => herald(() => restart(true)))
+  instore() ? restart(true) : lair.open(0, () => herald(() => restart(true)))
 }, 0, 0, 5)
 
 export function mourn() {

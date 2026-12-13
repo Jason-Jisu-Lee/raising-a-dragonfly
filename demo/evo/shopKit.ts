@@ -9,11 +9,11 @@ import { text, width } from '../../ui/text/text'
 import { place } from '../../world/place/place'
 import { EP, GEN, MAX, type Up } from './shopData'
 
-export type State = { open: number[]; ep: number; lv: Record<string, number>; jig: string; at: number; top: number; style: number }
+export type State = { open: number[]; ep: number; lv: Record<string, number>; jig: string; at: number; top: number; icon: number[] }
 type Zone = [id: string, x: number, y: number, w: number, h: number]
 
 let zones: Zone[] = [], last: Zone[] = []
-export const fresh = (style = 0): State => ({ open: [], ep: EP, lv: {}, jig: '', at: -9, top: 0, style })
+export const fresh = (icon = [0, 0, 0]): State => ({ open: [], ep: EP, lv: {}, jig: '', at: -9, top: 0, icon })
 export const now = () => performance.now() / 1000
 export const zone = (id: string, x: number, y: number, w: number, h: number) => void zones.push([id, x, y, w, h])
 export const hit = (x: number, y: number) => last.filter(([, a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h).pop()?.[0] ?? ''

@@ -1,3 +1,4 @@
+import { instore } from '../../core/save/armed'
 import type { Ctx } from '../../core/screen/canvas'
 import type { Page } from '../../data/game/info'
 import { RARE } from '../../data/game/rare'
@@ -16,7 +17,10 @@ export function page(g: Ctx | null, [, , blocks, table]: Page, x: number, y: num
   for (const [head, lines, ink = UI.gold] of blocks) {
     const dx = head ? SIDE : 0
     if (g && head) text(g, head, x, y, ink)
-    for (const l of lines) y = rich(g, l, x + dx, y, WIDE - dx)
+    for (const l of lines) {
+      const say = typeof l === 'string' ? l : l[+instore()]
+      if (say) y = rich(g, say, x + dx, y, WIDE - dx)
+    }
     y += 5
   }
   return y - 5

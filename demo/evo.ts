@@ -3,8 +3,8 @@ import { H, W } from '../data/look/screen'
 import { back, flip, fresh, hit, now, press, tips } from './evo/shopKit'
 import { PILLARS } from './evo/shopData'
 import { FULL, inList, ring } from './evo/shopRing'
+import { ICONS } from './evo/shopIcons'
 import { unlocks } from './evo/shopUnlocks'
-import { STYLES } from './evo/shopWays'
 
 const c = document.querySelector('canvas')!, g = ctx(c), nav = document.querySelector('nav')!
 let s = fresh(), mx = -1, my = -1
@@ -18,9 +18,9 @@ const add = (name: string, go: () => void) => {
   b.onclick = go
   return b
 }
-const looks = STYLES.map((name, i) => add(`${i + 1} ${name}`, () => s.style = i))
+const looks = ICONS.map((set, k) => (nav.appendChild(document.createElement('b')).textContent = `${PILLARS[k].name} icon`, set.map((_, i) => add(`${i + 1}`, () => s.icon[k] = i))))
 nav.appendChild(document.createElement('span'))
-const states = ['First visit', ...PILLARS.map(p => p.name)].map((name, k) => add(name, () => void (k ? s.open = s.open.includes(k - 1) ? s.open.filter(p => p !== k - 1) : [...s.open, k - 1] : s = fresh(s.style))))
+const states = ['First visit', ...PILLARS.map(p => p.name)].map((name, k) => add(name, () => void (k ? s.open = s.open.includes(k - 1) ? s.open.filter(p => p !== k - 1) : [...s.open, k - 1] : s = fresh(s.icon))))
 const lit = (k: number) => k ? s.open.includes(k - 1) : !s.open.length
 
 c.onmousemove = e => {
@@ -41,7 +41,7 @@ requestAnimationFrame(function loop() {
   ring(g, s, hot, now())
   tips(g, hot, mx, my)
   flip()
-  looks.forEach((b, i) => b.classList.toggle('on', i === s.style))
+  looks.forEach((set, k) => set.forEach((b, i) => b.classList.toggle('on', i === s.icon[k])))
   states.forEach((b, i) => b.classList.toggle('on', lit(i)))
   c.style.cursor = /^(buy|go)/.test(hot) ? 'pointer' : 'default'
   requestAnimationFrame(loop)

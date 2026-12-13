@@ -18,9 +18,8 @@ import { ease } from '../creatures/blow'
 import { reach } from '../creatures/draw'
 import { top } from '../creatures/ghost'
 import type { Prey } from '../creatures/prey'
+import { biters, hold } from './line'
 import type { Sim } from './sim'
-
-const SIDES = [0, 2.1, -2.1, Math.PI, 1.05, -1.05, .5]
 
 export const ring = (s: Sim, h: Prey) => 1 + +(s.crew.filter(m => m.held === h).length >= EXTRA.pack) * own('ring') * EXTRA.ring
 
@@ -67,13 +66,13 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   }
   const up = ease(h.rise ?? 1), wind = SWING.hit * SWING.time
   fly.seek(fly.x, fly.y, 0, dt, SWING.low + (FLY.height - SWING.low) * up)
-  const pack = crew.filter(m => m.held === h).sort((a, b) => a.took - b.took), j = pack.findIndex(m => m.fly === fly), off = Math.hypot(mx - fly.x, my - fly.y)
+  const pack = biters(s, h), j = pack.findIndex(m => m.fly === fly)
   if (j < 1) {
     const sy = fly.y - fly.h * .7, pull = Math.min(1, dt * ROOM.pull)
     fly.x += (clamp(fly.x, ROOM.side, W - ROOM.side) - fly.x) * pull
     fly.y += (clamp(sy, ROOM.top, H - ROOM.low) - sy) * pull
     Object.assign(h, { x: mx, y: my, vx: Math.cos(fly.ang) * fly.speed, vy: Math.sin(fly.ang) * fly.speed, h: fly.h * up, ang: fly.ang + (k.power ? Math.PI : 0), rise: Math.min(1, (h.rise ?? 1) + dt / SWING.rise), swing: Math.min(1, (h.swing ?? 1) + dt / SWING.time) })
-  } else fly.ang = pack[0].fly.ang + SIDES[j % SIDES.length], [fly.x, fly.y] = [h.x - Math.cos(fly.ang) * off, h.y - Math.sin(fly.ang) * off]
+  } else hold(s, h, pack[0], dt, t)
   if (j < 1 && k.power && h.fights && up >= 1) {
     if (k.sting ? h.struck && !h.spent && h.swing! >= SWING.hit : (s.strike -= dt) <= 0) {
       [s.strike, h.spent] = [k.strike * between(FIGHT.jitter), true]

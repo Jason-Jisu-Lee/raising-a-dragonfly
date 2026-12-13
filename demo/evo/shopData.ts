@@ -9,7 +9,7 @@ export const GROUPS: Up[][] = [
     ['Base Damage', '+1 base damage', 'Sharp Jaws', 5],
     ['Base Health', '+1 base health', 'Strong Heart', 5],
     ['Inheritance', 'Keep some lifeblood between runs', 'Scavenger', 10],
-    ['Salvage', 'Lifeblood back when the swarm dies', 'Spare Egg', 8],
+    ['Salvage', 'Lifeblood back when the swarm dies', 'Quick Hatch', 8],
     ['Base Speed', '+25% of the starting speed', 'Long Wings', 12],
   ],
   [
@@ -31,9 +31,9 @@ export const GROUPS: Up[][] = [
 ]
 export const GEN = GROUPS.flat()
 
-export const PILLARS: { name: string; art: string; adds: Record<string, New[]> }[] = [
+export const PILLARS: { name: string; adds: Record<string, New[]> }[] = [
   {
-    name: 'Body', art: 'Thick Skin', adds: {
+    name: 'Body', adds: {
       Anatomy: [
         ['Great Heart', '+40% of base health', 'Stronger Heart'],
         ['Deep Lungs', '+30% of base stamina', 'More Efficient Lungs'],
@@ -50,7 +50,7 @@ export const PILLARS: { name: string; art: string; adds: Record<string, New[]> }
       ],
       Swarm: [
         ['Brood Mother', 'New Dragonflies hatch bigger', 'Dragonfly'],
-        ['Warm Nest', 'Eggs hatch 10 seconds sooner', 'Spare Egg'],
+        ['Warm Nest', 'Eggs hatch 10 seconds sooner', 'Quick Hatch'],
         ['Shield Wall', '+1 armor in a group of 3', 'Formation'],
         ['Big Pack', '5 Dragonflies bite one prey', 'Pack Hunt'],
       ],
@@ -67,7 +67,7 @@ export const PILLARS: { name: string; art: string; adds: Record<string, New[]> }
     },
   },
   {
-    name: 'Wings', art: 'Long Wings', adds: {
+    name: 'Wings', adds: {
       Anatomy: [
         ['Lace Wings', '+30% of base speed', 'Longer Wings'],
         ['Glide', '-15% stamina use in flight', 'Efficient Lungs'],
@@ -101,7 +101,7 @@ export const PILLARS: { name: string; art: string; adds: Record<string, New[]> }
     },
   },
   {
-    name: 'Fangs', art: 'Sharp Jaws', adds: {
+    name: 'Fangs', adds: {
       Anatomy: [
         ['Serrated Jaws', '+60% of base damage', 'Sharper Jaws'],
         ['Hard Mandibles', '+2 damage (Flat)', 'Sharp Jaws'],

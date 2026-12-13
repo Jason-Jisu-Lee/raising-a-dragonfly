@@ -3,20 +3,21 @@ import { UI } from '../../data/look/palette'
 import { crest } from './shopCrest'
 import { GEN } from './shopData'
 import { fly, shape } from './shopFly'
+import { ICONS } from './shopIcons'
 import { row, zone, type State } from './shopKit'
 import { link } from './shopLink'
 import { unlocks } from './shopUnlocks'
 import { WAYS, X } from './shopWays'
 
-const LX = 24, LY = 60, LW = 335, LH = 286, PITCH = 34
+const LX = 24, LY = 60, LW = 212, LH = 286, PITCH = 34
 export const FULL = GEN.length * PITCH - (PITCH - 30)
 export const inList = (x: number, y: number) => x >= LX && x < LX + LW + 6 && y >= LY && y < LY + LH
 
 export function ring(g: Ctx, s: State, hot: string, t: number) {
-  const [k, v] = hot.split(':'), see = k === 'pillar' ? +v : -1, ways = WAYS[s.style]
+  const [k, v] = hot.split(':'), see = k === 'pillar' ? +v : -1
   const own = (p: number) => s.open.includes(p), on = (p: number) => own(p) || see === p
-  fly(g, shape(X, 180, on(0), t), { body: on(0), wings: on(1), fangs: on(2) }, t, () => ways.forEach(({ path, knots }, p) => link(g, path, knots, see === p ? UI.gold : own(p) ? UI.rare : UI.faint, on(p), t)))
-  ways.forEach(({ at: [x, y], up }, p) => crest(g, p, x, y, own(p), see === p, up))
+  fly(g, shape(X, 180, on(0), t), { body: on(0), wings: on(1), fangs: on(2) }, t, () => WAYS.forEach(({ way, path }, p) => link(g, way, path, see === p ? UI.gold : own(p) ? UI.rare : UI.faint, on(p), t)))
+  WAYS.forEach(({ at: [x, y], up }, p) => crest(g, p, x, y, own(p), see === p, up, ICONS[p][s.icon[p]]))
   if (see >= 0) return unlocks(g, see, own(see), s.ep)
   list(g, s, hot)
 }

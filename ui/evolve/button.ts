@@ -6,7 +6,7 @@ import { UI } from '../../data/look/palette'
 import { disc } from '../parts/disc'
 import { SPOT } from '../recall/button'
 
-const R = 16, CX = SPOT[0] + R * 2 + 6, CY = SPOT[1]
+const R = 16, [CX, CY] = SPOT
 
 export function evolveButton(go: () => void) {
   let hot = false

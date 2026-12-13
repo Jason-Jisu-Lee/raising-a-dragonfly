@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<script>Storage.prototype.setItem = () => {}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Objective sounds</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#0a1312;color:#e9e2d4;font:15px/1.4 ui-monospace,Consolas,monospace}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(260px,30%),1fr));gap:10px;width:min(1280px,100%);box-sizing:border-box;margin:0 auto;padding:16px}
+button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:136px;border:2px solid #33403c;background:#100d0b;color:#8f877b;font:inherit;font-size:20px;text-align:left;padding:12px 16px;cursor:pointer;outline:none}
+button:hover{color:#e9e2d4}
+button.on{border-color:#c9a45c;color:#c9a45c}
+b{font-size:30px;line-height:1.1;color:#c9a45c}
+small{margin-top:auto;font-size:12px;color:#8f877b;overflow-wrap:anywhere}
+</style>
+<main>
+<button><b>0</b>Now<small>quest.wav<br>0.63 s</small><audio preload="auto" src="../assets/audio/effects/quest.wav"></audio></button>
+<button><b>1</b>Harp rise<small>Sounds Visual, 33 FX3184 Ascending Harp Glissando.wav<br>1.20 s</small><audio preload="auto" src="sounds/quest-1.wav"></audio></button>
+<button><b>2</b>Mallet chord<small>Chris Logsdon, Success 2a.wav<br>1.20 s</small><audio preload="auto" src="sounds/quest-2.wav"></audio></button>
+<button><b>3</b>Marimba note<small>3maze UI FX, marimba_tone_007.wav<br>0.43 s</small><audio preload="auto" src="sounds/quest-3.wav"></audio></button>
+<button><b>4</b>Marimba phrase<small>3maze UI FX, marimba_tone_007.wav at 4 pitches<br>0.86 s</small><audio preload="auto" src="sounds/quest-4.wav"></audio></button>
+<button><b>5</b>Bubbles<small>Glitchedtones, User Interface Notification Bubbles 04.wav<br>0.75 s</small><audio preload="auto" src="sounds/quest-5.wav"></audio></button>
+<button><b>6</b>Water spell<small>David Dumais Audio, Magic_Spells_CastShort_Water_General07.wav<br>1.20 s</small><audio preload="auto" src="sounds/quest-6.wav"></audio></button>
+<button><b>7</b>Ice sparkle<small>Sound Spark LLC, Ice_Spell_Ice_Spell_Buff_Positive_02.wav<br>1.10 s</small><audio preload="auto" src="sounds/quest-7.wav"></audio></button>
+<button><b>8</b>Wind chime keys<small>MatiasMacSD, TextureWindChimeKeys_003.wav<br>0.80 s</small><audio preload="auto" src="sounds/quest-8.wav"></audio></button>
+</main>
+<script type="module">
+const all = [...document.querySelectorAll('button')]
+const play = b => {
+  for (const o of all) o.classList.toggle('on', o === b), o.querySelector('audio').pause()
+  const a = b.querySelector('audio')
+  a.currentTime = 0
+  a.play()
+}
+all.forEach(b => b.onclick = () => play(b))
+onkeydown = e => !e.repeat && /^\d$/.test(e.key) && all[e.key] && play(all[e.key])
+</script>

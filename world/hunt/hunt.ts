@@ -9,11 +9,12 @@ import { PREY } from '../../data/enemies/enemies'
 import { MOVES } from '../../data/enemies/moves'
 import { HOME } from '../../data/game/map'
 import { MOLT } from '../../data/game/molts'
-import { H, W } from '../../data/look/screen'
+import { W } from '../../data/look/screen'
 import { place } from '../place/place'
 import { scout } from './auto'
 import { bleed } from './bleed'
 import { eat } from './eat'
+import { approach, lined } from './line'
 import { perch } from './perch'
 import { sim, type Sim } from './sim'
 
@@ -22,14 +23,14 @@ export function hunt(lead?: Sim) {
   function grab(t: number) {
     const [hx, hy] = s.ahead(DF.headAt), p = s.mark
     if (!p || p.free > 0 || s.gripped(p)) return
-    const [px, py] = s.crew.some(m => m.held === p) ? [clamp(p.x, 0, W), clamp(p.y, fly.h * .7, H + fly.h * .7)] : [p.x, p.y]
-    if (Math.hypot(px - hx, py - hy) >= FLY.catch * own('reach')) return
+    const join = s.crew.some(m => m.held === p)
+    if (join ? !lined(s, p) : Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
     ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch'), +behind * own('prowl') + +s.primed * own('lash')]
     ;[p.rise, p.swing] = [MOVES[PREY[p.kind].shape]?.walk && p.h < 6 ? 0 : 1, 1]
-    fly.speed = Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
+    fly.speed = +!join * Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
     s.mine = s.hand
-    ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took] = [s.primed, s.primed, false, false, 0, false, false, t]
+    ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took, s.side] = [s.primed, s.primed, false, false, 0, false, false, t, join ? s.side : 0]
     if (s.jolt) eat(s, p, 0, t)
     if (s.jolt && !s.held && own('again')) s.cool = 0
   }
@@ -44,6 +45,7 @@ export function hunt(lead?: Sim) {
     s.lull -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
     if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
+    if (s.had && !s.held) s.side = -1
     s.had = s.held
     const open = s.jaw < CLAMP.shut
     s.jaw += dt
@@ -63,7 +65,7 @@ export function hunt(lead?: Sim) {
     if (!s.mark) s.hand = false
     const auto = robot && !s.hand && !s.away && !s.rest && (!wait || !s.held && s.lull <= 0)
     if (auto && !s.primed) s.mark = scout(s)
-    if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready] = [s.mark, false, false, false]
+    if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready, s.side] = [s.mark, false, false, false, s.held ? s.side : -1]
     const shared = !!s.mark && s.gripped(s.mark)
     s.ready = !s.held && !s.rest && !s.away && !shared && s.cool <= 0 && s.fit()
     if (own('autodart') && !s.used && s.ready && fly.reach(...fly.aim(s.mark!)) >= top * DART.speed) s.dart()
@@ -73,7 +75,7 @@ export function hunt(lead?: Sim) {
     }
     else if (s.held) eat(s, s.held, dt, t)
     else if (s.rest) perch(s, s.rest, dt)
-    else if (s.mark && !shared) fly.chase(s.mark, top * (s.boost > 0 ? DART.speed : 1), dt)
+    else if (s.mark && !shared) approach(s, s.mark, top * (s.boost > 0 ? DART.speed : 1), dt)
     else s.roam(dt)
     fly.step(dt, t)
     if (fly.out && !s.away && fly.x >= 0) fly.out = false

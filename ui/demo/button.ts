@@ -12,7 +12,7 @@ import { note } from '../parts/note'
 import { SPOT } from '../recall/button'
 import { text, width } from '../text/text'
 
-const TIP = ['Complete Demo', ''], BOX = width(TIP[0]) + 10 | 1, R = 16, CX = SPOT[0] + R * 2 + 4, CY = SPOT[1], LEFT = CX - (BOX >> 1), LOW = CY - R - 10
+const TIP = ['Complete Demo', ''], BOX = width(TIP[0]) + 10 | 1, R = 16, [CX, CY] = SPOT, LEFT = 8, LOW = CY - R - 10
 
 export function demoButton(done: () => void) {
   let hot = false, no = -9

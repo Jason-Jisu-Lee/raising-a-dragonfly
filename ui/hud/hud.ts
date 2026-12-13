@@ -29,13 +29,13 @@ import { flash, life, owing } from '../hint/life'
 import { lit, owed, quest, since } from '../quest/quest'
 import { text, width } from '../text/text'
 import { picker } from '../track/picker'
-import { shopBar } from '../shop/bar'
+import { shopRail } from '../shop/shop'
 import { now } from '../track/track'
 
 const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, molt: () => void, about: () => void, reading: () => boolean, evolve: () => void) {
-  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopBar(buy, learned), fill = meter(molt), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, fill, cd], change = gain()
+  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), fill = meter(molt), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, fill, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p === evo ? evo.on() : p !== demo || demo.on()
   return {
@@ -65,7 +65,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       change(g, shown, edge + 6 + room, 19)
       life(g, edge)
       quest(g, born)
-      if (sim) veil(g, to => shop.draw(to, sim))
+      if (sim) shop.draw(g, sim)
       fill.draw(g)
       bar.draw(g, paused, silent(), reading())
       now(g, TRACK)
