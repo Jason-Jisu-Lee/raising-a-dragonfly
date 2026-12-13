@@ -2,7 +2,7 @@ import { toggle } from '../../audio/player/music'
 import type { Scene } from '../../core/loop/scene'
 import { progress } from '../../core/save/save'
 import { rise } from './evolve'
-import { opts, story, title, top, ui } from './menus'
+import { opts, story, sure, title, top, ui } from './menus'
 import { attack, fate, inspect, lair, omen, self } from './notices'
 import { bound, skip } from './opening'
 import { run } from './run'
@@ -12,7 +12,7 @@ const DEV = import.meta.env.DEV
 const onFly = (x: number, y: number) => [run.sim, ...run.sim.crew].find(m => Math.hypot(x - m.fly.x, y - m.fly.y + m.fly.h * .7) < 13) ?? null
 
 export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'roll'> = {
-  lift: () => ui.lift(),
+  lift: () => (ui.lift(), sure.lift()),
   roll: d => top() ? top() === lair && lair.roll(d) : G.fade <= 0 && ui.roll(d),
   hover(x, y) {
     const was = G.hot

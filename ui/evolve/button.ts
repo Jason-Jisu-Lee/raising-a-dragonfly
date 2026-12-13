@@ -31,7 +31,7 @@ export function evolveButton(go: () => boolean) {
     click(x: number, y: number) {
       if (!on(x, y)) return false
       if (!afford(E.cost) || !go()) return no = now(), sound('tired'), true
-      save.blood -= E.cost
+      hot = false
       return true
     },
     draw(g: Ctx) {

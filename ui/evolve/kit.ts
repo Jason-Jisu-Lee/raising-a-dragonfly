@@ -1,12 +1,12 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
-import { badge } from '../../ui/parts/badge'
-import { pearl } from '../../ui/parts/icons'
-import { box } from '../../ui/parts/panel'
-import { text } from '../../ui/text/text'
+import { badge } from '../parts/badge'
+import { pearl } from '../parts/icons'
+import { box } from '../parts/panel'
+import { text } from '../text/text'
 
 export type Rect = [x: number, y: number, w: number, h: number]
-export type State = { hot: number; down: number }
+export type State = { hot: number; down: number; jolt: number }
 export type Mark = 'orb' | 'jaws' | 'fly'
 
 const LIT = '#ffb35c', DEEP = '#a54d03', BLOOD = '#3a120c', RIGHT = ['....#..', '....##.', '#######', '....##.', '....#..']

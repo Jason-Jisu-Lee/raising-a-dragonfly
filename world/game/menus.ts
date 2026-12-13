@@ -7,6 +7,7 @@ import { WILD } from '../../data/game/wild'
 import { front } from '../../ui/front/front'
 import { intro } from '../../ui/front/intro'
 import { slotPick } from '../../ui/front/slots'
+import { evolveBox } from '../../ui/evolve/box'
 import { hud } from '../../ui/hud/hud'
 import { infoBox } from '../../ui/info/box'
 import { rite } from '../../ui/lair/molting/moment'
@@ -51,7 +52,13 @@ export const opts = settings(leave, () => {
   run.paused = false
 })
 export const info = infoBox((x, y) => ui.icon(x, y) === 1)
-export const layers = [rite, ask, rare, saves, lair, card, self, info, opts], top = () => layers.find(l => l.shown())
+export const sure = evolveBox(() => {
+  run.paused = false
+  G.cast = -1
+  run.sim.herd.safe = true
+  rise.begin()
+})
+export const layers = [rite, ask, sure, rare, saves, lair, card, self, info, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
 export const depart = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 export const ui = hud(() => {
@@ -64,11 +71,7 @@ export const ui = hud(() => {
 
 function evolve() {
   if (run.sim.away) return false
-  for (const l of [card, self, info]) l.close()
-  run.paused = false
-  G.cast = -1
-  run.sim.herd.safe = true
-  rise.begin()
+  sure.open()
   return true
 }
 
