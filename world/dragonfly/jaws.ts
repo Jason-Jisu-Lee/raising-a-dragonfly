@@ -89,7 +89,7 @@ later(function warm(d?: IdleDeadline) {
 })
 
 export function jaws(g: Ctx, x: number, y: number, head: number, time: number) {
-  const age = Math.floor(time * J.fps)
+  const f = Math.floor(time * J.fps), age = f < HIT ? f : HIT + Math.floor((f - HIT) / J.slow)
   if (age < 0 || age >= J.frames.length) return
   const a = head * 2 * Math.PI / DF.headings - Math.PI / 2, b = baked.get(head * 64 + age) ?? bake(head, age)
   g.globalAlpha = fade(age)

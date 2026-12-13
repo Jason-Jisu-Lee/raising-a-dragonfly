@@ -24,7 +24,7 @@ import { sorter } from './sort'
 import { stats, WIDE } from './stats'
 
 const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE = RULES[1] + 16, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], BAR = LX + CW + 6, SY = 14
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 6, SY = 14
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
 export function lairScreen(peek = import.meta.env.DEV) {
@@ -33,11 +33,11 @@ export function lairScreen(peek = import.meta.env.DEV) {
     let at = -1, v: T
     return () => at === pass ? v : (at = pass, v = make())
   }
-  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
+  const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY, 'thrift'), body = () => tabs()[tab].name === 'Anatomy', born = () => tabs()[tab].name === 'Instinct'
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
   const bill = (it?: { name: string; tier: number }) => it && known(it) && !short(it.name).length ? price(it.name) : undefined
   const rank = () => [true, false].flatMap(k => tabs()[tab].items.filter(it => known(it) === k && (k || peek) && (save.all || !full(it.name)))
-    .sort((a, b) => save.cheap && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || 0))
+    .sort((a, b) => save.thrift && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || 0))
   let list: ReturnType<typeof rank> = []
   const items = () => list, arrange = () => void (pass++, list = rank())
   const room = () => Math.max(0, items().length - ROWS)
@@ -90,6 +90,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (hot !== was) [eyed, aim] = [clock(), px - trail[0] > Math.abs(py - trail[1]) * LEAN]
       settle()
       if (hot >= 0 && hot !== was) sound('tap')
+      if (hot >= 0 && !side && clock() - eyed >= LOOK) noted(items()[hot].name)
       pin = hot >= 0 && inside(x, y, cell(hot)[0] + CW - 15, cell(hot)[1] + 3, 11, 11)
       const [tabbed, gone, turned] = [over, go, knob]
       over = tabs().findIndex((_, i) => inside(x, y, ...slot(i) as [number, number, number, number]))
@@ -106,7 +107,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()], sound('tired')
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && ([nudged, nudge] = [hot, clock()], sound('tired'))
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || spot(), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store(), SPECIAL.includes(items()[hot].name) && (rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1)
+      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store(), SPECIAL.includes(items()[hot].name) && (rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1)
       else if (go) shut()
       else if (must()) miss = clock()
     },
@@ -144,7 +145,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
         if (!shows(i)) return
         const shut = known(it) && short(it.name).length > 0
         row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
-        if (!side && known(it) && !it.off && !shut && !level(it.name) && can(i)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
+        if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (room()) {
         const span = ROWS * PY - PY + CH, size = Math.round(span * ROWS / items().length)

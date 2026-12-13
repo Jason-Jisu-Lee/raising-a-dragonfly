@@ -4,9 +4,9 @@ export const X = 471
 const A: P = [X, 157]
 
 const TABLE: [at: P, up: boolean, way: P[]][] = [
-  [[X + 70, 270], false, [[X + 39, 270], [X, 270], A]],
-  [[X + 100, 90], true, [[X + 100, 121], [X + 100, 157], A]],
-  [[X - 70, 90], true, [[X - 39, 90], [X, 90], A]],
+  [[X - 70, 270], false, [[X - 39, 270], [X, 270], A]],
+  [[X + 100, 84], true, [[X + 100, 121], [X + 100, 157], A]],
+  [[X - 70, 84], true, [[X - 39, 84], [X, 84], A]],
 ]
 
 const step = ([x, y]: P, [u, v]: P) => Array.from({ length: Math.abs(u - x) + Math.abs(v - y) }, (_, i): P => [x + Math.sign(u - x) * (i + 1), y + Math.sign(v - y) * (i + 1)])

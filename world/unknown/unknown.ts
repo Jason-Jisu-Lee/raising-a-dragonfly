@@ -13,7 +13,7 @@ const spot = (m: Member) => [m.fly.x, m.fly.y - m.fly.h * .7]
 
 export function unknown(warn: () => void) {
   let phase = 0, x = 0, y = 0, ang = 0, t = 0, was = 0, lead = 0, still = 0
-  const fx = slash(), due = () => save.quest > QUESTS.findIndex(q => q.kind === U.after)
+  const fx = slash(), due = () => !U.off && save.quest > QUESTS.findIndex(q => q.kind === U.after)
   return {
     step(crew: Member[], dt: number, lap: number, safe: boolean) {
       t += dt

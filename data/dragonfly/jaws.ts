@@ -1,5 +1,5 @@
 export const JAWS = {
-  fps: 60, size: .75, open: 50, cross: 2, shift: .11, rake: .9, hold: 3, out: 4,
+  fps: 60, size: .9, slow: 2, open: 50, cross: 2, shift: .11, rake: .9, hold: 3, out: 4,
   inner: [[-1, -1.5], [6, -.4], [15, 0]], outer: [[-2.5, -6], [5, -16], [15, 0]], teeth: [[.3, 2.8], [.55, 2.6], [.78, 2.2]],
   frames: [[.45, .35], [.75, .8], [1, 1.05], [1, 1.12], [1, 1.12], [1, .35], [1, -1], [1, -1], [1, 0], [1, .07], [1, .35], [.7, .45], [.4, .35]],
   spark: [
@@ -9,5 +9,5 @@ export const JAWS = {
     [[-4, -5, .6], [5, -5, .6], [-4, 4, .6], [5, 4, .6]],
   ],
   ink: ['#3a3b40', '#5c5e64', '#7a7c83', '#9a9ca3', '#bcbec4', '#dcdde1', '#ffffff'], lit: '#8a8c92', tip: '#b8433f', glow: '#e8e8ea',
-  see: { mouth: .2, rest: .5, reach: 1 / 3 },
+  see: { mouth: .1, rest: .25, reach: 1 / 3 },
 }

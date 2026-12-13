@@ -5,7 +5,7 @@ import { PILLARS } from './shopData'
 import { icon } from './shopIcons'
 import { zone } from './shopKit'
 
-const R = 29
+const R = 35
 
 function diamond(g: Ctx, cx: number, cy: number, r: number, col: string) {
   g.fillStyle = col

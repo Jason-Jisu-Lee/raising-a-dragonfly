@@ -7,22 +7,22 @@ import { text, width } from '../text/text'
 
 const SAY = 'Sort', WAYS = ['Order', 'Cost'], HIDE = 'Hide Completed', H = 13, PAD = 5, BOX = 11, GAP = 4
 
-export function sorter(x: number, r: number, y: number) {
+export function sorter(x: number, r: number, y: number, k: 'cheap' | 'thrift' = 'cheap') {
   const ws = WAYS.map(w => width(w) + PAD * 2), sx = x + width(SAY) + GAP + 1, cx = r - width(HIDE) - GAP - BOX
   const spots = [[sx, ws[0]], [sx + ws[0] - 1, ws[1]], [cx, r - cx]]
   const at = (px: number, py: number) => py >= y && py < y + H ? spots.findIndex(([bx, w]) => px >= bx && px < bx + w) : -1
   return {
     at,
-    live: (i: number) => i === 2 || i >= 0 && +save.cheap !== i,
+    live: (i: number) => i === 2 || i >= 0 && +save[k] !== i,
     flip(i: number) {
       if (i === 2) save.all = !save.all
-      else save.cheap = !!i
+      else save[k] = !!i
       store()
     },
     draw(g: Ctx, hot: number) {
       text(g, SAY, x, y + 10, UI.dim)
       WAYS.forEach((w, i) => {
-        const [bx] = spots[i], on = +save.cheap === i
+        const [bx] = spots[i], on = +save[k] === i
         frame(g, bx, y, ws[i], H, false)
         g.fillStyle = UI.line
         if (on) g.fillRect(bx + 1, y + 1, ws[i] - 2, H - 2)

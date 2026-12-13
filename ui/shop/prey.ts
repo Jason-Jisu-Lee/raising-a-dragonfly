@@ -62,12 +62,12 @@ export function preyCards(buy: () => void) {
     over(g: Ctx, x: number, at: (i: number) => number, mx: number, my: number) {
       const w = coming()[seen], first = coming()[0], since = now() - (no[0] ?? -9), k = owed(w)
       if (left && performance.now() - left > GRACE || !w?.kind) open = false
-      if (open) pane = details(g, foe(w.kind!), t => [x, clamp(at(seen) - 2, 4, H - t - 4)], mx, my)
+      if (open) pane = details(g, foe(w.kind!), (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my)
       if (open && !seen && barred(w)) demand(g, BAR, pane[0], pane[1] - 21)
       if (open && k) demand(g, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
       if (since >= FADE || !first || !lacks(first) || !afford(fee(first)) || open && !seen && k) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
-      text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 15, UI.foe, undefined, UI.panel)
+      text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 15, UI.foe, open && !seen ? undefined : 'r', UI.panel)
       g.globalAlpha = 1
     },
   }

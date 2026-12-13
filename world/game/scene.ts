@@ -5,11 +5,10 @@ import type { Scene } from '../../core/loop/scene'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
 import { adapt } from '../../core/save/adapt'
-import { molting, shed } from '../../core/save/molt'
+import { shed } from '../../core/save/shed'
 import { instore } from '../../core/save/armed'
 import { level, own, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
-import { MOLT } from '../../data/game/molts'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
@@ -82,7 +81,6 @@ export const stage1: Scene = {
     if (!peek) {
       watch(sim, dt)
       summon(dt)
-      if (molting() && !save.molted && G.dusk <= 0) save.molted = true, ask.open(MOLT.box, [['Got it', () => {}]])
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => save.caught[h.kind] && !save.tips.includes(h.kind))
       if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]

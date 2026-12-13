@@ -1,5 +1,5 @@
 import { clamp } from '../../core/math/clamp'
-import { shed } from '../../core/save/molt'
+import { shed } from '../../core/save/shed'
 import { progress } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { EVOLVE as E } from '../../data/game/evolve'

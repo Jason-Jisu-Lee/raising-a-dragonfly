@@ -1,5 +1,5 @@
-import { morph, shed } from '../../core/save/molt'
-import { adopt, keep, save, slots, strain } from '../../core/save/save'
+import { shed } from '../../core/save/shed'
+import { adopt, keep, morph, save, slots } from '../../core/save/save'
 import { skip } from '../../ui/quest/quest'
 import { settle } from '../place/place'
 import { restart } from './run'
@@ -14,10 +14,9 @@ export function snap() {
 }
 
 export function load(i: number) {
-  const { got = 0, morph: grown, strain: adds, ...kept } = structuredClone(slots[i]?.started ? slots[i]! : {})
+  const { got = 0, morph: grown, ...kept } = structuredClone(slots[i]?.started ? slots[i]! : {})
   shed()
   Object.assign(morph, grown)
-  Object.assign(strain, adds)
   adopt({ ...kept, slot: last = i })
   skip()
   save.got = got

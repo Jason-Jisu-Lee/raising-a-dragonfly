@@ -8,7 +8,6 @@ import { CM, FLY, PACE, STAMINA } from '../../data/dragonfly/flight'
 import { PREY } from '../../data/enemies/enemies'
 import { MOVES } from '../../data/enemies/moves'
 import { HOME } from '../../data/game/map'
-import { MOLT } from '../../data/game/molts'
 import { W } from '../../data/look/screen'
 import { place } from '../place/place'
 import { scout } from './auto'
@@ -26,7 +25,7 @@ export function hunt(lead?: Sim) {
     const join = s.crew.some(m => m.held === p)
     if (join ? !lined(s, p) : Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
-    ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra, s.plus] = [p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch'), +behind * own('prowl') + +s.primed * own('lash')]
+    ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra] =[p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch')]
     ;[p.rise, p.swing] = [MOVES[PREY[p.kind].shape]?.walk && p.h < 6 ? 0 : 1, 1]
     fly.speed = +!join * Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
     s.mine = s.hand
@@ -118,14 +117,6 @@ export function hunt(lead?: Sim) {
       fx.step(dt)
     },
     flock: () => s.crew.forEach(m => m.home()),
-    truce() {
-      s.herd.mark = null
-      for (const m of s.crew) {
-        if (m.held) Object.assign(m.held, { free: 0, bleed: 0, fear: 0 })
-        Object.assign(m, { held: null, mark: null, hand: false, led: false })
-      }
-    },
-    renew: () => s.crew.forEach(m => Object.assign(m, { health: Math.min(m.cap, m.health + own('health') * MOLT.renew * own('renew')), stamina: Math.min(100, m.stamina + 100 * MOLT.renew * own('renew')) })),
     gone: () => s.crew.every(m => s.herd.onward ? m.fly.x >= W + FLY.gone : m.fly.x <= -FLY.gone),
   })
   s.crew.push(h)

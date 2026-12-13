@@ -14,7 +14,7 @@ import { wing, type Style } from './wing'
 
 export type Traits = { body?: boolean; wings?: number; fangs?: boolean }
 
-export const ZOOM = 1.15, WIDES = [1.2, 1.25, 1.3], BROWN = '#8a5a2c'
+export const ZOOM = 1.15, WIDE = 1.2, BROWN = '#8a5a2c'
 const LACE: Style = { lace: [WING.fill, '#5f9694'] }
 const n = DF.flapFrames, K = DF.scale, HELD = [0, REST.tilt, -REST.tilt, VARY.dihedral], tips = STYLES.find(s => s[0] === 'Gold points')![2]
 

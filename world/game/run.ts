@@ -1,5 +1,5 @@
 import { reshuffle } from '../../audio/player/music'
-import { shed } from '../../core/save/molt'
+import { shed } from '../../core/save/shed'
 import { claim, own, save, store } from '../../core/save/save'
 import { hunt } from '../hunt/hunt'
 import { rotate, settle } from '../place/place'

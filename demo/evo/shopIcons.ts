@@ -1,28 +1,15 @@
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
-import { COLORS, JAW, WING } from '../../data/dragonfly/colors'
+import { WING } from '../../data/dragonfly/colors'
 import { BADGES } from '../../data/look/badges'
-import { FOREST, ORB, UI } from '../../data/look/palette'
-import { BROWN } from './looks'
+import { ORB, UI } from '../../data/look/palette'
 
-const INK: Record<string, string> = { c: '#5f9694', v: WING.vein, w: WING.fill, s: WING.costa, b: COLORS.azure, t: '#4f9bb8', r: ORB['#'], d: ORB.d, p: ORB.o, o: UI.dim, g: JAW, n: BROWN, m: FOREST.t0 }
+const INK: Record<string, string> = { c: '#5f9694', v: WING.vein, w: WING.fill, s: WING.costa, r: ORB['#'], p: ORB.o, o: UI.dim, A: '#72bfda', B: '#253e49', C: '#cfe6e4', D: '#62a4bc', E: '#dabc7b', F: '#437080', G: '#1f3640', H: '#a2854b', I: '#735e33', J: '#345662', K: '#c9a45c', L: '#f4e6b8', M: '#cf5b41', N: '#9e3524' }
 const made = new Map<string[], HTMLCanvasElement>()
-const FLY = ['...........sssss...................', '..........sbbbbbs..................', '..ssss...sbbbbttbs.................', '.sbbbbs.sbbbbttbbbssssssssssss.....', 'sbbbbbbsbbbbttbbbbbbtbbtbbtbbtssss.', 'sbbbbbbbbbbbttbbbbbbtbbtbbtbbtbbbbs', 'sbbbbbbbbbbttbbbbbbbtbbtbbtbbtbbbbs', '.sbbbbssbbbttbbbbsbbtbbtbbtbbtssss.', '.sttts..sbbttbbbs.ssssssssssss.....', '..sss....sbbbbbs...................', '.........tsstst....................', '........t..t..t....................', '.......t..t...t....................']
 
-export const ICONS: string[][][] = [
-  [
-    BADGES['Thick Skin'].flatMap(r => Array(2).fill(r.replace(/./g, '$&$&'))),
-    ['....dddddd......dddddd....', '..ddrrrrrrdd..ddrrrrrrdd..', '.drrrrrrrrrrddrrrrrrrrrrd.', 'drrrrpprrrrrddrrrrrrrrrrrd', 'drrrprrrrrrrrrrrrrrrrrrrrd', 'drrrprrrrrrrrrrrrrrrrrrrrd', 'drrrrrrrrrrrrrrrrrrrrrrrrd', 'drrrrrrrrrrrrrrrrrrrrrrrrd', '.drrrrrrrrrrrrrrrrrrrrrrd.', '.drrrrrrrrrrrrrrrrrrrrrrd.', '..drrrrrrrrrrrrrrrrrrrrd..', '..drrrrrrrrrrrrrrrrrrrrd..', '...drrrrrrrrrrrrrrrrrrd...', '....drrrrrrrrrrrrrrrrd....', '.....drrrrrrrrrrrrrrd.....', '......drrrrrrrrrrrrd......', '.......drrrrrrrrrrd.......', '........drrrrrrrrd........', '.........drrrrrrd.........', '..........drrrrd..........', '...........drrd...........', '............dd............'],
-    FLY,
-    FLY.map((r, j) => j > 2 && j < 8 ? r.slice(0, 10) + ['bdbdt', 'drdrd', 'drrrd', 'bdrdb', 'btdbb'][j - 3] + r.slice(15) : r),
-  ],
-  [
-    ['.......................ccccccccc.', '................cccccccwwcssscccc', '...........cccccwwcccccccwssscccv', '........cccwwcccccwwvwwwvccccwwv.', '......cccccccvvwwvwwcccccvwwvvv..', '....ccccwwvwwwvcccccwvwwwvwwvv...', '..cccwwvwccccccwwwvwwwvwwvvv.....', 'vvvccccccwwvwwwvwwvwwwvvv........', '...vvvwwvwwvwwwvwwwvvvv..........', '......vvvwwwvvvvvvv..............', '........vvvvv....................'],
-  ],
-  [
-    ['....mmm............mmm....', '...mgggm..........mgggm...', '..mgggggm........mgggggm..', '.mgggggm..........mgggggm.', 'mgggggm............mgggggm', 'mggggm..............mggggm', 'mgggggmm..........mmgggggm', 'mgggggggm........mgggggggm', 'mgggggmm..........mmgggggm', 'mggggm..............mggggm', 'mggggmm............mmggggm', 'mggggggmm........mmggggggm', 'mggggggggm......mggggggggm', '.mgggggmm........mmgggggm.', '.mggggm............mggggm.', '.mgggggmm........mmgggggm.', '..mggggggm......mggggggm..', '..mgggggm........mgggggm..', '...mnnnnnm......mnnnnnm...', '....mnnnnnmm..mmnnnnnm....', '.....mnnnnnnmmnnnnnnm.....', '......mmnnmmnnnnnnmm......', '........mmnnnnnmmm........', '..........mmmmmm..........'],
-    ['........mmm......mmm........', '......mmnnnm....mnnnmm......', '....mmnnnnnm....mnnnnnmm....', '...mnnnnnmm......mmnnnnnm...', '..mnnnnmm..........mmnnnnm..', '.mggggm..............mggggm.', '.mgggm................mgggm.', 'mggggmmm............mmmggggm', 'mgggggggmm........mmgggggggm', 'mgggggggggm......mgggggggggm', 'mggggggmmm........mmmggggggm', 'mggggmm..............mmggggm', 'mggggmm..............mmggggm', 'mggggggm............mggggggm', 'mgggggm..............mgggggm', 'mggggm................mggggm', '.mggggm..............mggggm.', '.mgggggm............mgggggm.', '..mgggggm..........mgggggm..', '..mggggggm........mggggggm..', '...mggggggm......mggggggm...', '....mggggggm....mggggggm....', '.....mgggggm....mgggggm.....', '......mmmmm......mmmmm......'],
-    ['...mmmm...........', '..mggggmm.........', '.mgggggggmm.......', '..mggggggggm......', '..mgggggggggm.....', '...mggggggggmm....', '...mmmggggggggm...', '.mmgggggggggggm...', 'mggggggggggggggm..', '.mmmgggggggggggm..', '....mmmgggggggggm.', '......mmggggggggm.', '...mmmgggggggggggm', '..mgggggggggggggm.', '...mmgggggggggggm.', '.....mmmgggggggggm', '......mmggggggggm.', '...mmmgggggggggggm', '..mgggggggggggggm.', '...mmmgggggggggggm', '......mgggggggggm.', '.....mmgggggggggm.', '....mnnnnnnnnnnm..', '...mnnnnnnnnnnm...', '.mmnnnnnnnnnmm....', 'mnnnnnnnnmmm......', '.mmmmmmmm.........'],
-  ],
+export const ICONS: string[][] = [
+  BADGES['Thick Skin'].flatMap(r => Array(2).fill(r.replace(/./g, '$&$&'))),
+  ['.......................ccccccccc.', '................cccccccwwcssscccc', '...........cccccwwcccccccwssscccv', '........cccwwcccccwwvwwwvccccwwv.', '......cccccccvvwwvwwcccccvwwvvv..', '....ccccwwvwwwvcccccwvwwwvwwvv...', '..cccwwvwccccccwwwvwwwvwwvvv.....', 'vvvccccccwwvwwwvwwvwwwvvv........', '...vvvwwvwwvwwwvwwwvvvv..........', '......vvvwwwvvvvvvv..............', '........vvvvv....................'],
+  ['................................', '........AAAA.........AAA........', '......AAAAAAAA.....AAAAAAA......', '.....AAAAAAAAAABB.AAAAAAAAA.....', '....ACCAAAAAAAABBAACCAAAAAAA....', '....ACCCAAAAAAABBACCCAAAAAAA....', '...AACCAAAAAAAABBAACCAAAAAAAA...', '...AAAAAAAAAAAADAAAAAAAAAAAADD..', '..AAAAAAAAAAAAAAAAAAAAAAAAAAAA..', '..AAAAAAAAAAADAAAAAAAAAAAADAAD..', '..AAAAAAAAAAAAEEEEAAAAAAAAAAAFF.', '..AAAAAAAAAADEEEEEEAAAAAADADDFF.', '..AAAAAAAAAGGHHHHIIGGAAAAAAAFFF.', '..AAAAAAADAGGEEEEEEGGADADADFFJB.', '...AAAAAAAAAEEEEEEEEAAAAAAAFFF..', '...DDDAADADEEEEEEEEEEDADADJFFB..', '...AAAAAAAAHHHHHHIIIIAAAFFFFGB..', '....AAAAAAFFEEEEEEEEAAAFFFFFB...', '.....ADJFFJJEEEEEEEEJFFJJFGG....', '......FFJJFKEEEEEEEEKJJFFGG.....', '.......KKKKKKEEEEEELKKKHH.......', '.......HKKKKHHEEEELLKKKII.......', '........KKKKHH....LLKKII........', '.........KKKHH....LLKII.........', '.........KKKHH....LLKII.........', '..........KKKH....LKII..........', '..........KKKKH..LLKII..........', '...........LLEM..LLMM...........', '............LEM..LMM............', '............EME..MMM............', '............NNN..NNN............', '.............N....N.............'],
 ]
 
 export function icon(g: Ctx, art: string[], cx: number, cy: number) {

@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<img id="i" src="shots/bake.png">
+<script>
+window.rows = new Promise(done => {
+  const i = document.getElementById('i')
+  i.onload = () => {
+    const c = document.createElement('canvas')
+    c.width = i.width
+    c.height = i.height
+    const g = c.getContext('2d')
+    g.drawImage(i, 0, 0)
+    const d = g.getImageData(0, 0, c.width, c.height).data, hex = [], out = []
+    for (let y = 0; y < c.height; y++) {
+      let r = ''
+      for (let x = 0; x < c.width; x++) {
+        const k = (y * c.width + x) * 4, h = '#' + [d[k], d[k + 1], d[k + 2]].map(v => v.toString(16).padStart(2, '0')).join('')
+        if (h === '#000000') { r += '.'; continue }
+        let n = hex.indexOf(h)
+        if (n < 0) n = hex.push(h) - 1
+        r += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n] ?? '?'
+      }
+      out.push(r)
+    }
+    done({ out, hex })
+  }
+})
+</script>

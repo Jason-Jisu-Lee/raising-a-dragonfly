@@ -17,7 +17,6 @@ import { demoButton } from '../demo/button'
 import { evolveButton } from '../evolve/button'
 import { devConsole, type Tool } from '../dev/console'
 import { recallButton, SPOT } from '../recall/button'
-import { meter } from '../molt/meter'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
 import { ribbon } from '../parts/ribbon'
@@ -34,8 +33,8 @@ import { now } from '../track/track'
 
 const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, molt: () => void, about: () => void, reading: () => boolean, evolve: () => void) {
-  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), fill = meter(molt), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, fill, cd], change = gain()
+export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, about: () => void, reading: () => boolean, evolve: () => void) {
+  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), demo = demoButton(end.begin), evo = evolveButton(evolve), parts = [levels, songs, bar, home, demo, evo, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p === evo ? evo.on() : p !== demo || demo.on()
   return {
@@ -49,12 +48,12 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
-      const on = [...parts.map(p => live(p) && p.hover(x, y)), shop.hover(x, y)].some(Boolean)
+      const all = parts.map(p => live(p) && p.hover(x, y)), lid = levels.open() || all[1], on = [...all, lid ? shop.hover(-9, -9) : shop.hover(x, y)].some(Boolean)
       exact = !kills.hover(x, y) && !held && !cd.on() && x < 72 && y < 28
       if (levels.open()) songs.shut()
       return on || held
     },
-    click: (x: number, y: number, b = 0) => dev.click(x, y) || shop.click(x, y) || parts.some(p => live(p) && p.click(x, y)) || shop.place(x, y, b),
+    click: (x: number, y: number, b = 0) => dev.click(x, y) || [levels, songs].some(p => p.click(x, y)) && !shop.click(-9, -9) || shop.click(x, y) || parts.slice(2).some(p => live(p) && p.click(x, y)) || shop.place(x, y, b),
     lift: () => (dev.lift(), home.lift()),
     draw(g: Ctx, paused: boolean, sim?: Sim, born = 9) {
       const u = age()
@@ -66,7 +65,6 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       life(g, edge)
       quest(g, born)
       if (sim) shop.draw(g, sim)
-      fill.draw(g)
       bar.draw(g, paused, silent(), reading())
       now(g, TRACK)
       if (out && !instore()) veil(g, to => pop(to, u, home.draw, SPOT))

@@ -2,20 +2,23 @@ import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
 import { afford, buy as learn, progress, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { NEWS } from '../../data/game/hints'
 import { QUESTS } from '../../data/game/quests'
 import { GOALS, SPECIAL } from '../../data/lair/open'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import { G } from '../../world/game/state'
 import type { Sim } from '../../world/hunt/sim'
 import { noted } from '../lair/fresh'
 import { rite } from '../lair/molting/moment'
 import { full, listed, needs, seen, short } from '../lair/rules'
 import { note } from '../parts/note'
+import { veil } from '../parts/veil'
 import { since } from '../quest/quest'
 import { upgradeCard } from './card'
 import { drawer, IN, PITCH } from './drawer'
 import { menu } from './menu'
-import { BX, DW, DX, jig, now, SW, X, Y } from './plan'
+import { DX, jig, now, X, Y } from './plan'
 import { coming, preyCards } from './prey'
 import type { Look } from './row'
 import { skills } from './skills'
@@ -23,13 +26,13 @@ import { tabs, tabY } from './tabs'
 import { bill, upgrade } from './upgrade'
 import { zones } from './zones'
 
-const PREY = 'Prey', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug'), CX = BX + 20, POP = .22, GLOW = 1.9, DIM = 3.4, SEE = .6, HIDE = .35
+const PREY = 'Prey', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug'), POP = .22, GLOW = 1.9, DIM = 3.4, SEE = .6, HIDE = .35
 type Entry = [string, Look, number]
 
 export function shopRail(buy: () => void, learned: (name: string) => void) {
   const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair)
-  let on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
-  const names = () => [...save.fed ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
+  let on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
+  const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
   const tab = () => names().includes(on) ? on : names()[0]
   const rank = () => (listed(0, false).find(t => t.name === tab())?.items ?? []).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))
     .sort((a, b) => save.cheap && (bill(a.name) ?? Infinity) - (bill(b.name) ?? Infinity) || 0)
@@ -40,7 +43,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
   const purchase = (i: number) => {
     const it = rows[i], c = bill(it.name), rare = SPECIAL.includes(it.name)
     if (short(it.name).length || !c || !afford(c)) return void ([nudged, nudge] = [it.name, now()], sound('tired'))
-    if (rare) rite.start(DX + IN + 11, rowY(i) + 11), hot = ''
+    if (rare) rite.start(bx + IN + 11, rowY(i) + 11), hot = ''
     learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
   }
   return {
@@ -86,27 +89,32 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     draw(g: Ctx, live: Sim) {
       z.flip()
       acts.watch(sim = live)
+      if (!!G.spot !== spied && (spied = !!G.spot)) [up, been] = [false, true], box.set(false)
+      if (G.news < 0) heard = false
+      else if (G.news >= NEWS.wait && !heard) [heard, fresh] = [true, now()], sound('cork')
       if (save.quest <= OPEN) lair = false
       else if (!lair && (last !== OPEN || since() >= 0)) [lair, born, popped, up, been] = [true, last === OPEN ? now() : -9, 0, up || last === OPEN, been && last !== OPEN]
       if (lair || save.quest <= OPEN) last = save.quest
-      const all = names(), u = age(), fed = tab() === PREY
+      const all = names(), u = age(), p = now() - fresh, fed = tab() === PREY
       lit = []
       if (!all.length) return
       if (!held) arrange()
       if (gone && now() - gone > HIDE) [up, gone] = [false, 0], box.set(false)
       for (; popped < Math.min(all.length - +(all[0] === PREY), u / POP + 1 | 0); popped++) sound('cork')
-      lit.push(tabs(g, z, all.filter((n, i) => n === PREY || u >= late(i)).map((n, i) => [n, n === PREY ? 9 : u - late(i), n === tab() && up || n !== PREY && u < GLOW ? UI.gold : hot === 'tab:' + n ? UI.border : UI.line])))
-      if (up) {
-        const looks = fed ? coming().slice(0, 2).map((_, i): Entry => ['prey:' + i, prey.look(i, hot === 'prey:' + i), prey.jig(i)])
-          : rows.map((it, i): Entry => ['up:' + i, upgrade(it.name, hot === 'up:' + i), it.name === nudged ? jig(nudge) : 0])
-        const [t, h, f] = drawer(g, z, looks, fed ? coming().slice(2).map((_, i) => prey.jig(i + 2)) : [], top)
-        ;[top, view] = [t, [h, f]]
-        lit.push([DX, Y, DW, h + IN * 2])
-      }
-      lit.push(box.keys(g, z, hot, up), acts.draw(g, z, hot))
+      veil(g, to => {
+        lit.push(tabs(to, z, all.filter((n, i) => n === PREY || u >= late(i)).map((n, i) => [n, n === PREY ? p : u - late(i), n === tab() && up || (n === PREY ? p : u) < GLOW ? UI.gold : hot === 'tab:' + n ? UI.border : UI.line])))
+        if (up) {
+          const looks = fed ? coming().slice(0, 2).map((_, i): Entry => ['prey:' + i, prey.look(i, hot === 'prey:' + i), prey.jig(i)])
+            : rows.map((it, i): Entry => ['up:' + i, upgrade(it.name, hot === 'up:' + i), it.name === nudged ? jig(nudge) : 0])
+          const [t, h, f, w] = drawer(to, z, looks, fed ? coming().slice(2).map((_, i) => prey.jig(i + 2)) : [], top)
+          ;[top, view, bx] = [t, [h, f], DX - w]
+          lit.push([bx, Y, w, h + IN * 2])
+        }
+        lit.push(box.keys(to, z, hot, up, bx), acts.draw(to, z, hot))
+      })
     },
     tips(g: Ctx) {
-      const u = age(), [k, v] = hot.split(':'), it = rows[+v], c = it && bill(it.name)
+      const u = Math.min(age(), now() - fresh), [k, v] = hot.split(':'), it = rows[+v], c = it && bill(it.name)
       acts.over(g, hot, mx, my)
       if (!names().length) return
       if (u < DIM) {
@@ -120,9 +128,9 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
         g.fillRect(0, 0, W, H)
         g.restore()
       }
-      if (k === 'tab') note(g, [v], X + SW + 4, tabY(names().indexOf(v)) + 1)
-      if (up && tab() === PREY) prey.over(g, CX, rowY, mx, my)
-      else if (up && k === 'up' && it) upgradeCard(g, it, tab() === 'Anatomy', CX, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : '')
+      if (k === 'tab') note(g, [v], X - 4, tabY(names().indexOf(v)) + 1, true)
+      if (up && tab() === PREY) prey.over(g, bx - 22, rowY, mx, my)
+      else if (up && k === 'up' && it) upgradeCard(g, it, tab() === 'Anatomy', bx - 22, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : '')
       box.draw(g, z)
     },
   }

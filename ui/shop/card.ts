@@ -5,7 +5,7 @@ import type { Ctx } from '../../core/screen/canvas'
 import { COUNT } from '../../data/lair/open'
 import { levels } from '../../data/lair/upgrades'
 import { UI } from '../../data/look/palette'
-import { H, W } from '../../data/look/screen'
+import { H } from '../../data/look/screen'
 import { hue, MANUAL, rows as lines } from '../lair/about'
 import { moves, skill } from '../lair/skill'
 import { rows, stats } from '../lair/stats'
@@ -19,10 +19,10 @@ type Item = { name: string; text: string; off?: boolean }
 
 const WIDE = 227, IN = 7, tables = new Map<string, ReturnType<typeof stats>>()
 
-export function upgradeCard(g: Ctx, it: Item, table: boolean, left: number, top: number, cost: number | undefined, ok: boolean, need: string) {
+export function upgradeCard(g: Ctx, it: Item, table: boolean, right: number, top: number, cost: number | undefined, ok: boolean, need: string) {
   const say = lines(it, WIDE - IN * 2), play = moves(it.name), hand = MANUAL.test(it.text), n = level(it.name), of = levels(it.name)
   const tall = 22 + +hand * 12 + say.length * 11 + +!!need * 22 + (play ? 120 : table ? rows(it.name).length * 10 + 12 : 2)
-  const x = Math.min(W - WIDE - 4, left), y = clamp(top, 4, H - tall - 4), p = short(cost ?? 0)
+  const x = Math.max(4, right - WIDE), y = clamp(top, 4, H - tall - 4), p = short(cost ?? 0)
   let at = y + 27
   panel(g, x, y, WIDE, tall, UI.faint, UI.panel)
   text(g, it.name, x + IN, y + 14, it.off ? UI.soon : hue(it.name))

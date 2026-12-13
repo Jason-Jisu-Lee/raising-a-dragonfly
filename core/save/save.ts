@@ -7,9 +7,9 @@ import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
-  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, all: false, keep: true,
+  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, thrift: false, all: false, keep: true,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
-  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, molted: false, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0, slain: [] as number[], tips: [] as string[], most: 0,
+  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0, slain: [] as number[], tips: [] as string[], most: 0,
 })
 
 function read(key = KEY, none = '{}') {
@@ -23,9 +23,9 @@ function read(key = KEY, none = '{}') {
 const SLOTS = KEY + '-slots'
 export const slots:(Record<string, any> | null)[] = Array.from({ length: 5 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
 
-const { morph: was, strain: kin, ...kept } = read()
+const { morph: was, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
-if (save.started) slots[save.slot] ??= { ...save, morph: was, strain: kin }
+if (save.started) slots[save.slot] ??= { ...save, morph: was }
 export const own = (s: Stat) => STAT[s]
 const purse = () => Math.round(save.blood)
 export const afford = (cost = Infinity) => purse() >= cost
@@ -36,8 +36,7 @@ const per = (name: string) => AREAS.includes(name) ? save.far : KINDS.includes(n
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * per(name) * (SHARE.includes(UPGRADES[name][0]) && !FLAT.includes(name) ? BASE[UPGRADES[name][0]] : 1) : 0
 export const extra = (name: string) => ALSO[name][1] * per(name) * (SHARE.includes(ALSO[name][0]) ? BASE[ALSO[name][0]] : 1)
 
-export const strain: Partial<Record<Stat, number>> = { ...kin }
-export const morph = { n: 0, t: 0, ...was }
+export const morph = { t: 0, ...was }
 
 export function grow() {
   Object.assign(STAT, BASE)
@@ -45,7 +44,6 @@ export function grow() {
   for (const s of ADAPT.stats) STAT[s] = +(STAT[s] * (1 + STAT.adapt * rise(morph.t))).toFixed(2)
   for (const name of FLAT) STAT[UPGRADES[name][0]] = +(STAT[UPGRADES[name][0]] + gain(name) * level(name)).toFixed(2)
   for (const [name, [stat]] of Object.entries(ALSO)) STAT[stat] += extra(name) * level(name)
-  for (const [stat, add] of Object.entries(strain)) STAT[stat as Stat] += add
   for (const [stat, most] of Object.entries(CAP)) STAT[stat as Stat] = Math.min(STAT[stat as Stat], most)
 }
 grow()
@@ -60,7 +58,7 @@ export function buy(name: string) {
 }
 
 export function keep(i = save.slot) {
-  slots[i] = JSON.parse(JSON.stringify({ ...save, morph, strain, slot: i }))
+  slots[i] = JSON.parse(JSON.stringify({ ...save, morph, slot: i }))
   try {
     localStorage.setItem(SLOTS, JSON.stringify(slots))
   } catch {}
@@ -68,13 +66,13 @@ export function keep(i = save.slot) {
 
 export function store() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...save, morph, strain }))
+    localStorage.setItem(KEY, JSON.stringify({ ...save, morph }))
   } catch {}
   keep()
 }
 
 export function adopt(kept: Partial<typeof save> = {}) {
-  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, all: save.all })
+  Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, thrift: save.thrift, all: save.all })
   grow()
   store()
 }

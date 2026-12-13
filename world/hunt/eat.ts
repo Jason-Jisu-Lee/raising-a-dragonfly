@@ -88,10 +88,10 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
   const snap = s.snap
   if (snap) [s.snap, s.bite, s.extra] = [false, 0, s.extra + CLAMP.bonus]
   if (s.bite > 0) return
-  const vex = +s.riled * own('counter'), bite = (own('power') * (1 + s.extra + sixth + vex) + s.plus + clip) * mult, step = own('clip') > 0 && s.clip % 2 === 1 && s.clip < 2 * EXTRA.clip, base = own('power') * mult, math = !snap && (s.extra > 0 || s.plus > 0 || step || sixth > 0 || vex > 0) && bite > base ? num(base) + '+' + num(bite - base) : ''
+  const vex = +s.riled * own('counter'), bite = (own('power') * (1 + s.extra + sixth + vex) + clip) * mult, step = own('clip') > 0 && s.clip % 2 === 1 && s.clip < 2 * EXTRA.clip, base = own('power') * mult, math = !snap && (s.extra > 0 || step || sixth > 0 || vex > 0) && bite > base ? num(base) + '+' + num(bite - base) : ''
   s.twin = !s.twin && Math.random() < own('twice')
   s.bite = s.twin ? EXTRA.twice : s.bite + FIGHT.bite / own('bite')
-  s.extra = s.plus = 0
+  s.extra = 0
   s.keen = s.riled = false
   s.clip++
   const whole = h.hp >= top(h)

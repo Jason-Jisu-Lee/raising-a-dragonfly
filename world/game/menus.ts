@@ -14,7 +14,7 @@ import { settings } from '../../ui/settings/settings'
 import { where } from '../place/place'
 import { tools } from './dev'
 import { rise } from './evolve'
-import { ask, card, herald, lair, molt, rare, self } from './notices'
+import { ask, card, herald, lair, rare, self } from './notices'
 import { restart, run } from './run'
 import { load } from './slots'
 import { G } from './state'
@@ -51,18 +51,16 @@ export const opts = settings(leave, () => {
   run.paused = false
 })
 export const info = infoBox((x, y) => ui.icon(x, y) === 1)
-export const layers = [rite, ask, rare, saves, lair, molt, card, self, info, opts], top = () => layers.find(l => l.shown())
+export const layers = [rite, ask, rare, saves, lair, card, self, info, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
-const flee = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
-const FIRST = 'This will reset the run. Continue?'
-export const depart = () => save.fed ? flee() : ask.open([FIRST], [["Let's go!", flee], ["I'll stay a bit longer", () => {}]])
+export const depart = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 export const ui = hud(() => {
   run.paused = !run.paused
 }, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
   if (barred(w) || lacks(w) || !afford(fee(w))) return void (sound('tired'), ui.balk())
   grow()
-}, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), () => (run.sim.truce(), molt.open()), info.open, info.shown, evolve)
+}, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), info.open, info.shown, evolve)
 
 function evolve() {
   if (run.sim.away) return
@@ -78,5 +76,5 @@ function grow() {
   if (w) sound('buy')
   if (w?.kind) progress('buy ' + w.kind)
   if (w?.kind && PREY[w.kind].stage === where.stage) run.sim.prey.join(w.kind)
-  else if (w && !w.kind) progress('marsh'), run.sim.herd.onward = true, flee()
+  else if (w && !w.kind) progress('marsh'), run.sim.herd.onward = true, depart()
 }
