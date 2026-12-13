@@ -32,7 +32,7 @@ function turn(q?: Quest) {
 function sync() {
   if (done && now() - at >= HOLD + SLIDE * 2) done = undefined
   if (save.quest < seen) turn()
-  else if (save.quest > seen && !done) turn(pay(QUESTS[seen]) ? QUESTS[seen] : undefined)
+  else if (save.quest > seen && !done) turn(QUESTS[seen])
 }
 
 export const skip = () => turn()

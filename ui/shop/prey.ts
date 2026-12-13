@@ -16,10 +16,11 @@ import { demand } from '../parts/demand'
 import { details } from '../parts/details'
 import { NO } from '../recall/button'
 import { text } from '../text/text'
+import { IN } from './drawer'
 import { jig, now } from './plan'
-import type { Look } from './row'
+import { TALL, type Look } from './row'
 
-const ART = 27, REACH = 6, GRACE = 280, BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3
+const ART = 27, BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3
 const quota = (w: Wild, k = owed(w)) => k && `Requires ${QUOTA} ${PREY[k].name} kills`
 const lacking = (w: Wild) => early(w) ? NO[0] : quota(w) || `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
 
@@ -34,10 +35,10 @@ export function coming() {
 }
 
 export function preyCards(buy: () => void) {
-  let seen = 0, open = false, left = 0, pane = [0, 0, 0, 0]
+  let seen = 0, open = false, pane = [0, 0, 0, 0], lane = pane
   const no: number[] = [], balk = (i = 0) => void (no[i] = now())
   const can = () => afford(fee(coming()[0])) && !barred(coming()[0])
-  const inside = (x: number, y: number) => open && x >= pane[0] - REACH && x < pane[0] + pane[3] + REACH && y >= pane[1] - REACH && y < pane[1] + pane[2] + REACH
+  const on = (x: number, y: number, [l, t, h, w]: number[]) => x >= l && x < l + w && y >= t && y < t + h
   return {
     balk,
     jig: (i: number) => jig(no[i]),
@@ -50,10 +51,7 @@ export function preyCards(buy: () => void) {
       }
     },
     hover(i: number, x: number, y: number) {
-      if (i >= 0) [seen, open, left] = [i, !!coming()[i]?.kind, 0]
-      else if (inside(x, y)) left = 0
-      else if (open) left ||= performance.now()
-      return inside(x, y)
+      return open = i >= 0 ? (seen = i, !!coming()[i]?.kind) : open && (on(x, y, pane) || on(x, y, lane))
     },
     click(i: number) {
       if (!i) buy()
@@ -61,13 +59,13 @@ export function preyCards(buy: () => void) {
     },
     over(g: Ctx, x: number, at: (i: number) => number, mx: number, my: number) {
       const w = coming()[seen], first = coming()[0], since = now() - (no[0] ?? -9), k = owed(w)
-      if (left && performance.now() - left > GRACE || !w?.kind) open = false
-      if (open) pane = details(g, foe(w.kind!), (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my)
+      if (!w?.kind) open = false
+      if (open) pane = details(g, foe(w.kind!), (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my), lane = [x, at(seen), TALL, IN + 2]
       if (open && !seen && barred(w)) demand(g, BAR, pane[0], pane[1] - 21)
       if (open && k) demand(g, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
       if (since >= FADE || !first || !lacks(first) || !afford(fee(first)) || open && !seen && k) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
-      text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 15, UI.foe, open && !seen ? undefined : 'r', UI.panel)
+      text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 14, UI.foe, open && !seen ? undefined : 'r', UI.panel)
       g.globalAlpha = 1
     },
   }

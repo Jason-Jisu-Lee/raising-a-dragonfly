@@ -26,7 +26,7 @@ import { tabs, tabY } from './tabs'
 import { bill, upgrade } from './upgrade'
 import { zones } from './zones'
 
-const PREY = 'Prey', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug'), POP = .22, GLOW = 1.9, DIM = 3.4, SEE = .6, HIDE = .35
+const PREY = 'Prey', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug'), POP = .22, GLOW = 1.9, DIM = 3.4, SEE = .6, HIDE = .35, SWAP = /^(fold|show)$/
 type Entry = [string, Look, number]
 
 export function shopRail(buy: () => void, learned: (name: string) => void) {
@@ -43,7 +43,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
   const purchase = (i: number) => {
     const it = rows[i], c = bill(it.name), rare = SPECIAL.includes(it.name)
     if (short(it.name).length || !c || !afford(c)) return void ([nudged, nudge] = [it.name, now()], sound('tired'))
-    if (rare) rite.start(bx + IN + 11, rowY(i) + 11), hot = ''
+    if (rare) rite.start(bx + IN + 10, rowY(i) + 10), hot = ''
     learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
   }
   return {
@@ -60,7 +60,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     hover(x: number, y: number) {
       const was = hot
       ;[mx, my, hot] = [x, y, z.at(x, y)]
-      const [k, v] = hot.split(':'), fresh = hot !== was
+      const [k, v] = hot.split(':'), fresh = hot !== was && !(SWAP.test(hot) && SWAP.test(was))
       if (fresh && (k === 'up' || k === 'prey' || k === 'slot' && acts.owns(+v))) sound('tap')
       if (fresh && /^(tab|menu|fold|show)$/.test(k)) sound('hover')
       if (fresh && (k === 'show' || k === 'tab' && !save.keep)) reopen()
@@ -110,7 +110,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
           ;[top, view, bx] = [t, [h, f], DX - w]
           lit.push([bx, Y, w, h + IN * 2])
         }
-        lit.push(box.keys(to, z, hot, up, bx), acts.draw(to, z, hot))
+        lit.push(box.keys(to, z, hot, up), acts.draw(to, z, hot))
       })
     },
     tips(g: Ctx) {
@@ -129,8 +129,8 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
         g.restore()
       }
       if (k === 'tab') note(g, [v], X - 4, tabY(names().indexOf(v)) + 1, true)
-      if (up && tab() === PREY) prey.over(g, bx - 22, rowY, mx, my)
-      else if (up && k === 'up' && it) upgradeCard(g, it, tab() === 'Anatomy', bx - 22, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : '')
+      if (up && tab() === PREY) prey.over(g, bx - 2, rowY, mx, my)
+      else if (up && k === 'up' && it) upgradeCard(g, it, tab() === 'Anatomy', bx - 2, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : '')
       box.draw(g, z)
     },
   }

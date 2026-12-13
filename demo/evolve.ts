@@ -1,93 +1,72 @@
-import { ctx, mk } from '../core/screen/canvas'
+import { sound } from '../audio/player/sound'
+import { short } from '../core/math/num'
+import { save } from '../core/save/save'
+import { ctx } from '../core/screen/canvas'
 import { pointer } from '../core/screen/pointer'
+import { QUESTS } from '../data/game/quests'
 import { UI } from '../data/look/palette'
 import { H, W } from '../data/look/screen'
-import { text, width } from '../ui/text/text'
-import { live } from './evolve/kit'
-import { LOOKS } from './evolve/list'
+import { evolveButton } from '../ui/evolve/button'
+import { SPOT } from '../ui/recall/button'
 import { corner } from './evolve/row'
 
-const c = document.querySelector('canvas')!, g = ctx(c), nav = document.querySelector('nav')!, say = nav.querySelector('span')!, b = ctx(mk(W, H))
-const CW = W / 4, CH = H / 3, HEAD = 13, FROM = H - CH + HEAD, Z = 3, ZW = W / Z | 0, ZY = H - H / Z
-const one = LOOKS.map(live), all = LOOKS.map(live)
-let pick = -1, zoom = false, mx = -999, my = -999
+const c = document.querySelector('canvas')!, g = ctx(c), nav = document.querySelector('nav')!, say = nav.querySelector('span')!, [CX, CY] = SPOT
+const HELD = [12000, 24900, 25000, 80000], EARNED = [50000, 250000, 1200000], now = () => performance.now() / 1000
+let hit = -9
+save.quest = QUESTS.length
+save.blood = HELD[0]
+save.earned = EARNED[1]
+const evo = evolveButton(() => (hit = now(), sound('flight'), true))
 c.width = W
 c.height = H
 g.imageSmoothingEnabled = false
 
 const add = (name: string, go: () => void) => {
-  const e = nav.appendChild(document.createElement('button'))
+  const e = nav.insertBefore(document.createElement('button'), say)
   e.textContent = name
-  e.onclick = go
+  e.onclick = () => (go(), show())
   return e
 }
-const picks = ['All', ...LOOKS.map((_, i) => String(i + 1))].map((n, k) => add(n, () => {
-  pick = k - 1
-  one[pick]?.reset()
-  show()
-}))
-const lens = add('Zoom', () => void (zoom = !zoom, show()))
+const held = HELD.map(v => add('Held ' + short(v), () => void (save.blood = v)))
+const earned = EARNED.map(v => add('Earned ' + short(v), () => void (save.earned = v)))
 
 function show() {
-  picks.forEach((e, k) => e.classList.toggle('on', k === pick + 1))
-  lens.classList.toggle('on', zoom)
-  lens.style.visibility = pick < 0 ? 'hidden' : ''
-  const l = LOOKS[pick]
-  say.textContent = say.title = l ? `${pick + 1} ${l.name}: ${l.says}` : 'All 12 at game size'
+  held.forEach((e, i) => e.classList.toggle('on', save.blood === HELD[i]))
+  earned.forEach((e, i) => e.classList.toggle('on', save.earned === EARNED[i]))
+  say.textContent = `Held ${short(save.blood)}   Earned ${short(save.earned)}`
 }
 
-function aim(): [ReturnType<typeof live>, number, number] | null {
-  if (pick >= 0) return [one[pick], zoom ? mx / Z : mx, zoom ? ZY + my / Z : my]
-  const i = Math.floor(mx / CW), j = Math.floor(my / CH), y = my - j * CH - HEAD
-  return i < 0 || i > 3 || j < 0 || j > 2 ? null : [all[j * 4 + i], y < 0 ? -999 : mx - i * CW, y < 0 ? -999 : FROM + y]
-}
-
-const set = () => pick < 0 ? all : [one[pick]]
 const at = (e: MouseEvent) => {
   const r = c.getBoundingClientRect()
-  ;[mx, my] = [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]
+  return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]
 }
-c.onmousemove = at
-c.onmouseleave = () => void (mx = my = -999)
+c.onmousemove = e => void evo.hover(...at(e) as [number, number])
+c.onmouseleave = () => void evo.hover(-999, -999)
 c.onmousedown = e => {
-  at(e)
-  const t = aim()
-  if (!e.button && t) t[0].press(t[1], t[2])
-}
-c.onmouseup = e => {
-  at(e)
-  const t = aim()
-  set().forEach(l => l === t?.[0] ? l.release(t[1], t[2]) : l.release(-999, -999))
+  if (!e.button) evo.click(...at(e) as [number, number])
+  show()
 }
 const fit = () => pointer(c.getBoundingClientRect().width / W, devicePixelRatio)
 addEventListener('resize', fit)
 fit()
 show()
 
+function flash(u: number) {
+  if (u >= .3) return
+  const n = Math.floor(u * 10), r = 19 + n * 3
+  g.save()
+  g.beginPath()
+  g.rect(0, 0, CX + SPOT[2] + 4, H)
+  g.clip()
+  g.fillStyle = n ? UI.gold : '#fff'
+  g.globalAlpha = 1 - n * .3
+  for (let j = -r - 1; j <= r + 1; j++) for (let i = -r - 1; i <= r + 1; i++) if (Math.abs(Math.hypot(i, j) - r) < .5) g.fillRect(CX + i, CY + j, 1, 1)
+  g.restore()
+}
+
 requestAnimationFrame(function loop() {
-  const t = aim()
-  set().forEach(l => l === t?.[0] ? l.move(t[1], t[2]) : l.move(-999, -999))
-  if (pick >= 0) {
-    const to = zoom ? b : g
-    corner(to)
-    one[pick].draw(to)
-    if (zoom) g.drawImage(b.canvas, 0, ZY, ZW, H / Z, 0, 0, ZW * Z, H)
-  } else {
-    g.fillStyle = UI.night
-    g.fillRect(0, 0, W, H)
-    all.forEach((l, k) => {
-      const x = k % 4 * CW, y = (k / 4 | 0) * CH, n = String(k + 1)
-      g.save()
-      g.beginPath()
-      g.rect(x + 1, y + HEAD, CW - 1, CH - HEAD)
-      g.clip()
-      g.translate(x, y + HEAD - FROM)
-      corner(g)
-      l.draw(g)
-      g.restore()
-      text(g, n, x + 5, y + 10, UI.gold)
-      text(g, l.look.name, x + 10 + width(n), y + 10, UI.text)
-    })
-  }
+  corner(g)
+  evo.draw(g)
+  flash(now() - hit)
   requestAnimationFrame(loop)
 })

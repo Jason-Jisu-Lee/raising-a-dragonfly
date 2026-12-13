@@ -6,7 +6,7 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
 import { adapt } from '../../core/save/adapt'
 import { shed } from '../../core/save/shed'
-import { instore } from '../../core/save/armed'
+import { instore, past } from '../../core/save/armed'
 import { level, own, progress, save, store } from '../../core/save/save'
 import { owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
@@ -82,12 +82,13 @@ export const stage1: Scene = {
       watch(sim, dt)
       summon(dt)
       if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
-      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => save.caught[h.kind] && !save.tips.includes(h.kind))
+      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (save.caught[h.kind] ?? 0) >= (h.n ?? 1) && !save.tips.includes(h.kind))
       if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]
       const ripe = !G.spot && own('clamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
       if (ripe) [G.spot, G.spun] = [ripe.held, 0]
       if (G.tip >= 0 && (G.tip += dt) > G.span) G.tip = -1
-      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : want === 'demo' ? save.ended : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+      if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
+      if (!save.ended && past('evolve') && since() >= 0) save.ended = true, ui.end()
     }
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })

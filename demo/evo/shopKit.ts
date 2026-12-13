@@ -40,10 +40,11 @@ export function back(g: Ctx, s: State, hot: string) {
   g.fillStyle = UI.night
   g.fillRect(0, 0, W, H)
   g.globalAlpha = 1
+  const e = 24 + width('Evolution') * 2 + 16
   text(g, 'Evolution', 24, 36, UI.rare, undefined, undefined, 2)
-  text(g, n, r, 36, UI.rare, 'r', undefined, 2)
-  gem(g, r - width(n) * 2 - 7, 29, UI.rare, 3)
-  zone('ep', r - width(n) * 2 - 11, 20, width(n) * 2 + 11, 18)
+  gem(g, e, 29, UI.rare, 3)
+  text(g, n, e + 7, 36, UI.rare, undefined, undefined, 2)
+  zone('ep', e - 4, 20, width(n) * 2 + 11, 18)
   const go = hot === 'go' || s.jig === 'go' && now() - s.at < .15
   rim(g, r - 96, H - 44, 96, 20, go ? UI.gold : UI.line)
   text(g, 'Continue', r - 48, H - 30, go ? UI.gold : UI.text, 'c')

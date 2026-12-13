@@ -1,31 +1,56 @@
 import { sound } from '../../audio/player/sound'
-import { save } from '../../core/save/save'
+import { short } from '../../core/math/num'
+import { shake } from '../../core/math/shake'
+import { past } from '../../core/save/armed'
+import { afford, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
-import { QUESTS } from '../../data/game/quests'
+import { EVOLVE as E, ep } from '../../data/game/evolve'
 import { UI } from '../../data/look/palette'
 import { disc } from '../parts/disc'
+import { gem } from '../parts/icons'
+import { note } from '../parts/note'
 import { SPOT } from '../recall/button'
+import { text } from '../text/text'
 
-const R = 16, [CX, CY] = SPOT
+const R = 16, [CX, CY] = SPOT, FILL = 1.2, LIT = '#ffb35c', DEEP = '#a54d03', LOW = CY - R - 10, BAND: number[][] = [], COST = short(E.cost) + ' lifeblood'
+for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+  const d = Math.hypot(i, j)
+  if (d > R - 3.4 && d <= R + .4) BAND.push([i, j, (Math.atan2(i, -j) / (Math.PI * 2) + 1) % 1])
+}
 
-export function evolveButton(go: () => void) {
-  let hot = false
-  const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1
+export function evolveButton(go: () => boolean) {
+  let hot = false, ready = false, from = 0, no = -9
+  const on = (x: number, y: number) => Math.hypot(x - CX, y - CY) < R + 1, now = () => performance.now() / 1000
   return {
-    on: () => QUESTS[save.quest]?.kind === 'evolve',
+    on: () => past('giant'),
     hover(x: number, y: number) {
       if (on(x, y) && !hot) sound('hover')
-      return hot = on(x, y)
+      hot = on(x, y)
+      return hot && afford(E.cost)
     },
     click(x: number, y: number) {
-      if (on(x, y)) go()
-      return on(x, y)
+      if (!on(x, y)) return false
+      if (!afford(E.cost) || !go()) return no = now(), sound('tired'), true
+      save.blood -= E.cost
+      return true
     },
     draw(g: Ctx) {
-      const col = hot ? UI.gold : UI.rare
-      disc(g, CX, CY, R, col)
-      g.fillStyle = col
-      for (const dy of [-7, -1, 5]) for (let i = 0; i <= 5; i++) for (const s of i ? [-1, 1] : [1]) g.fillRect(CX + s * i, CY + dy + i, 1, 2)
+      const t = now(), can = afford(E.cost), x = CX + shake(t - no, .24)
+      if (can !== ready) [ready, from] = [can, t]
+      const u = t - from, part = can ? Math.min(1, Math.floor(u * 30) / 30 / FILL) : 0, full = part >= 1, beat = full && Math.floor((u - FILL) * 3) % 2 === 0
+      disc(g, x, CY, R, UI.line)
+      for (const [i, j, a] of BAND) {
+        g.fillStyle = a >= part ? can ? DEEP : UI.faint : hot ? UI.gold : beat ? LIT : UI.rare
+        g.globalAlpha = a >= part ? .5 : 1
+        g.fillRect(x + i, CY + j, 1, 1)
+      }
+      g.globalAlpha = 1
+      gem(g, x, CY, full ? hot ? UI.gold : UI.rare : UI.dim, 6)
+      if (beat) g.fillStyle = '#fff', g.fillRect(x - 2, CY - 3, 1, 2)
+      if (!hot) return
+      const lb = Math.floor(save.earned), earned = short(lb)
+      note(g, ['Evolve', COST, 'Lifeblood earned: ' + earned, `sqrt(${earned}) / ${E.per}`, `+${ep(lb)} EP`], 8, LOW, false, true, undefined, true)
+      if (!can) text(g, COST, 13, LOW - 39, UI.foe)
     },
   }
 }

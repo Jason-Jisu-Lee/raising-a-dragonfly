@@ -17,7 +17,7 @@ import { text, width } from '../text/text'
 
 type Item = { name: string; text: string; off?: boolean }
 
-const WIDE = 227, IN = 7, tables = new Map<string, ReturnType<typeof stats>>()
+const WIDE = 193, IN = 6, tables = new Map<string, ReturnType<typeof stats>>()
 
 export function upgradeCard(g: Ctx, it: Item, table: boolean, right: number, top: number, cost: number | undefined, ok: boolean, need: string) {
   const say = lines(it, WIDE - IN * 2), play = moves(it.name), hand = MANUAL.test(it.text), n = level(it.name), of = levels(it.name)

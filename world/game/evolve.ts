@@ -15,7 +15,7 @@ const words = story(E.words, () => {
   run.sim.away = true
   G.dusk = 1
   shed()
-  lair.open(1, () => herald(() => restart(true)))
+  lair.open(1, () => herald(() => (progress('evolve'), restart(true))))
 }, 0, 0, E.page)
 
 export const rise = {
@@ -27,7 +27,6 @@ export const rise = {
   update(dt: number) {
     words.update(dt)
     if (t < 0 || words.on() || (t += dt) < E.gone + E.fade) return
-    progress('evolve')
     words.begin()
   },
   draw(g: Ctx) {

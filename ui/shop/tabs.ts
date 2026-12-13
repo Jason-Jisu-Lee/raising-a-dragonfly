@@ -4,10 +4,10 @@ import { UI } from '../../data/look/palette'
 import { badge } from '../parts/badge'
 import { critter } from '../parts/critter'
 import { box, panel } from '../parts/panel'
-import { PAD, SW, X, Y } from './plan'
+import { SW, X, Y } from './plan'
 import type { Zones } from './zones'
 
-const TW = 30, TH = 18, STEP = TH + 2, RISE = .18, FLASH = .07, HOP = [-2, -4, -4, -2, 0, 1], ART: Record<string, string> = { Anatomy: 'Sharp Jaws', Instinct: 'Dart', Swarm: 'Dragonfly', Appetite: 'Siphon', Wildlife: 'Ghost Prey' }
+const PAD = 5, TW = 26, TH = 17, STEP = TH + 2, RISE = .18, FLASH = .07, HOP = [-2, -4, -4, -2, 0, 1], ART: Record<string, string> = { Anatomy: 'Sharp Jaws', Instinct: 'Dart', Swarm: 'Dragonfly', Appetite: 'Siphon', Wildlife: 'Ghost Prey' }
 
 export const tabY = (i: number) => Y + PAD + i * STEP
 
@@ -20,7 +20,7 @@ export function tabs(g: Ctx, z: Zones, list: [name: string, age: number, edge: s
     z.add('tab:' + n, x, y, TW, TH)
     g.globalAlpha = clamp(u / RISE)
     box(g, x, y, TW, TH, u < FLASH ? UI.text : edge, UI.panel)
-    if (ART[n]) badge(g, ART[n], x + 9, y + 3 + dy)
+    if (ART[n]) badge(g, ART[n], x + 6, y + 2 + dy)
     else g.drawImage(bug, x + (TW - bug.width >> 1), y + (TH - bug.height >> 1) + dy)
     g.globalAlpha = 1
   })

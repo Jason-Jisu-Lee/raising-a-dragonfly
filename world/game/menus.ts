@@ -63,12 +63,13 @@ export const ui = hud(() => {
 }, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), info.open, info.shown, evolve)
 
 function evolve() {
-  if (run.sim.away) return
+  if (run.sim.away) return false
   for (const l of [card, self, info]) l.close()
   run.paused = false
   G.cast = -1
   run.sim.herd.safe = true
   rise.begin()
+  return true
 }
 
 function grow() {
