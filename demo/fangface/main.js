@@ -3,12 +3,7 @@ import { createApp, setFrame, bakeScene, Z, rampFrom, buildPalette, registerPale
 
 const W = 32, H = 32;
 setFrame(W, H);
-const P = new URLSearchParams(globalThis.location?.search ?? '');
-const JAWS = [
-  [[[10.5, 20.5], [11.8, 24.5], [13.4, 28], [13.5, 30.5]], 6.5, 2],
-  [[[9.5, 20], [9.6, 24.5], [11.6, 28.6], [14.2, 30.8]], 7.5, 2],
-  [[[11, 20.5], [10.2, 24.2], [11.2, 27.8], [13.8, 29.6]], 7, 1.5],
-][(+(P.get('v') ?? 1)) - 1];
+const JAWS = [[[11, 20.5], [10.2, 24.2], [11.2, 27.8], [13.8, 29.6]], 7, 1.5];
 const EYE = rampFrom([0x1f3640, 0x2e4c57, 0x5690a5, 0x7fd4f2, 0xa5e1f6, 0xcfe6e4], 14);
 const FACE = rampFrom([0x2a2a24, 0x8f7642, 0xc9a45c, 0xe3c88a, 0xf4e6b8], 7);
 const GOLD = rampFrom([0x3e3018, 0x8f7642, 0xc9a45c, 0xe3c88a, 0xf4e6b8], 7);
