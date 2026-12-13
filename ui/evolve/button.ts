@@ -48,9 +48,8 @@ export function evolveButton(go: () => boolean) {
       gem(g, x, CY, full ? hot ? UI.gold : UI.rare : UI.dim, 6)
       if (beat) g.fillStyle = '#fff', g.fillRect(x - 2, CY - 3, 1, 2)
       if (!hot) return
-      const lb = Math.floor(save.earned), earned = short(lb)
-      note(g, ['Evolve', COST, 'Lifeblood earned: ' + earned, `sqrt(${earned}) / ${E.per}`, `+${ep(lb)} EP`], 8, LOW, false, true, undefined, true)
-      if (!can) text(g, COST, 13, LOW - 39, UI.foe)
+      note(g, ['Evolve', `+${ep(save.earned)} EP`, ...can ? [] : [COST]], 8, LOW, false, true, undefined, true)
+      if (!can) text(g, COST, 13, LOW - 6, UI.foe)
     },
   }
 }

@@ -8,9 +8,9 @@ import { H, W } from '../../data/look/screen'
 import { fidget } from './fidget'
 
 export function flight(x: number, y: number) {
-  const f = { x, y, ang: -Math.PI / 2, speed: 0, base: FLY.height, h: FLY.height, flap: 0, heading: 0, frame: 0, lean: 0, perched: false, out: false, pace: 1 }
+  const f = { x, y, ang: -Math.PI / 2, speed: 0, base: FLY.height, h: FLY.height, flap: 0, heading: 0, frame: 0, lean: 0, perched: false, out: false, pace: 0 }
   const n = DF.flapFrames, [close, open] = FLY.hover, rest = fidget(f)
-  const top = () => FLY.top * own('speed') * f.pace
+  const top = () => FLY.top * own('speed') + f.pace
   let spin = 0, glide = between(VARY.glide), wall = false, away = false
   const veer = () => Math.min(FLY.turn * own('turn'), top() / FLY.pivot)
   const reach = (tx: number, ty: number) => veer() * Math.hypot(tx - f.x, ty - f.y) / (2 * Math.abs(Math.sin(wrap(Math.atan2(ty - f.y, tx - f.x) - f.ang))) + 1e-6)

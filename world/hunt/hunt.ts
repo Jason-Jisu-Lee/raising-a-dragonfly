@@ -17,6 +17,8 @@ import { approach, lined } from './line'
 import { perch } from './perch'
 import { sim, type Sim } from './sim'
 
+export const formed = (n: number) => Math.min(PACE.most, PACE.form * n) * own('form')
+
 export function hunt(lead?: Sim) {
   const s = sim(lead), { fly, prey, fx } = s
   function grab(t: number) {
@@ -34,7 +36,7 @@ export function hunt(lead?: Sim) {
     if (s.jolt && !s.held && own('again')) s.cool = 0
   }
   function act(dt: number, t: number) {
-    fly.pace = 1 + Math.min(PACE.most, PACE.form * s.crew.length) * own('form')
+    fly.pace = formed(s.crew.length) * CM
     const top = fly.top(), cap = own('health')
     s.bite -= dt
     s.hurt -= dt

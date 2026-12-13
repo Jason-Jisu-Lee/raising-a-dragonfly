@@ -65,7 +65,7 @@ export function preyCards(buy: () => void) {
       if (open && k) demand(g, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
       if (since >= FADE || !first || !lacks(first) || !afford(fee(first)) || open && !seen && k) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
-      text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 14, UI.foe, open && !seen ? undefined : 'r', UI.panel)
+      text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 17, UI.foe, open && !seen ? undefined : 'r', UI.panel)
       g.globalAlpha = 1
     },
   }

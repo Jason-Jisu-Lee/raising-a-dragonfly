@@ -43,7 +43,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
   const purchase = (i: number) => {
     const it = rows[i], c = bill(it.name), rare = SPECIAL.includes(it.name)
     if (short(it.name).length || !c || !afford(c)) return void ([nudged, nudge] = [it.name, now()], sound('tired'))
-    if (rare) rite.start(bx + IN + 10, rowY(i) + 10), hot = ''
+    if (rare) rite.start(bx + IN + 10, rowY(i) + 13), hot = ''
     learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
   }
   return {

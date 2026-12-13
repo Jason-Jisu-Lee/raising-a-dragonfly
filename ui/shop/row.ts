@@ -7,16 +7,16 @@ import { text, width } from '../text/text'
 
 export type Look = { art: (g: Ctx, cx: number, cy: number) => void; wide: number; name: string; ink: string; lv: string; price: string; ok: boolean; hot: boolean; mark: '' | 'tick' | 'lock'; dot: boolean; edge: string; mid?: boolean }
 
-export const TALL = 20
+export const TALL = 26
 export const fits = (k: Look) => 12 + k.wide + Math.max(width(k.name) + 3, 7 + Math.max(0, width(k.price)) + (k.lv ? 12 + 2 * width(k.lv) : 0))
 
 export function row(g: Ctx, k: Look, x: number, y: number, w: number) {
   const nx = x + 8 + k.wide, at = (n: number) => k.mid ? nx + (x + w - 4 - nx - n >> 1) : nx, px = at(7 + width(k.price))
   box(g, x, y, w, TALL, k.edge, UI.panel)
-  k.art(g, x + 4 + (k.wide >> 1), y + 10)
+  k.art(g, x + 4 + (k.wide >> 1), y + 13)
   if (k.dot) dot(g, x + w - 5, y + 2)
-  text(g, k.name, nx, y + 9, k.ink)
-  if (k.lv) text(g, k.lv, x + w - 4, y + 18, UI.dim, 'r')
-  if (k.mark) icon(g, k.mark, k.mark === 'tick' ? nx : at(7), y + 11, k.mark === 'tick' ? UI.accent : UI.faint)
-  if (k.price) orb(g, px + 2, y + 14, k.ok ? '' : UI.dim), text(g, k.price, px + 7, y + 18, k.hot && k.ok ? UI.gold : k.ok ? UI.text : UI.dim)
+  text(g, k.name, nx, y + 12, k.ink)
+  if (k.lv) text(g, k.lv, x + w - 4, y + 21, UI.dim, 'r')
+  if (k.mark) icon(g, k.mark, k.mark === 'tick' ? nx : at(7), y + 14, k.mark === 'tick' ? UI.accent : UI.faint)
+  if (k.price) orb(g, px + 2, y + 17, k.ok ? '' : UI.dim), text(g, k.price, px + 7, y + 21, k.hot && k.ok ? UI.gold : k.ok ? UI.text : UI.dim)
 }

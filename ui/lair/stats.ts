@@ -7,6 +7,8 @@ import { CM, DEG, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { BASE, CAP, QUIET, STAT, type Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import { ALSO, FLAT, levels, UPGRADES } from '../../data/lair/upgrades'
+import { run } from '../../world/game/run'
+import { formed } from '../../world/hunt/hunt'
 import { note } from '../parts/note'
 import { parts, sum } from '../text/sum'
 import { text, width } from '../text/text'
@@ -15,6 +17,7 @@ import { before } from './rules'
 export const WIDE = 176
 const up = (v: number) => Math.ceil(v - 1e-9)
 const flat = (s: Stat) => FLAT.filter(n => UPGRADES[n][0] === s).reduce((t, n) => t + gain(n) * level(n), 0)
+const lift = (s: Stat) => s === 'speed' ? formed(run.sim.crew.length) : 0
 const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => number, unit: string, hint: string][] = [
   ['Damage', 'power', v => v, '', 'Damage per attack'],
   ['Attack speed', 'bite', v => v / FIGHT.bite, '/s', 'Attacks per second'],
@@ -29,7 +32,7 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
 ]
 const quiet = (s: Stat) => QUIET.includes(s) && STAT[s] <= BASE[s]
 export const rows = (hot = '') => [false, true].flatMap(q => ALL.filter(r => quiet(r[1]) === q && (q ? UPGRADES[hot]?.[0] === r[1] || ALSO[hot]?.[0] === r[1] : (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before('mayfly')))))
-export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed)) + rows()[i][3]
+export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed) + lift(rows()[i][1])) + rows()[i][3]
 
 export function stats(x: number, y: number, wide = WIDE) {
   let over = -1, on = false
@@ -44,11 +47,11 @@ export function stats(x: number, y: number, wide = WIDE) {
       const [stat] = UPGRADES[hot] ?? [], next = level(hot) < levels(hot), also = ALSO[hot]
       const add = (s: Stat) => next ? (s === stat ? gain(hot) : 0) + (also?.[0] === s ? extra(hot) : 0) : 0, top = (s: Stat) => Math.min(STAT[s] + add(s), CAP[s] ?? Infinity), speed = top('speed')
       rows(hot).forEach(([label, s, value, unit], i) => {
-        const ry = y + 12 + i * 10, lit = (s === stat || also?.[0] === s) && !(next && top(s) <= STAT[s]), base = value(BASE[s], BASE.speed), now = value(top(s), speed), was = value(STAT[s], STAT.speed)
+        const ry = y + 12 + i * 10, lit = (s === stat || also?.[0] === s) && !(next && top(s) <= STAT[s]), more = lift(s), base = value(BASE[s], BASE.speed), now = value(top(s), speed) + more, was = value(STAT[s], STAT.speed) + more
         text(g, label, x, ry, lit ? UI.gold : i === over && !on ? UI.accent : UI.text)
         if (lit && +num(now - was)) return text(g, num(now) + unit, sum(g, parts(was, 0, now - was), x + wide, ry) - 5, ry, UI.gold, 'r')
         if (!(on && i === over && !lit && now !== base)) return text(g, num(now) + unit, x + wide, ry, lit && next ? UI.gold : UI.text, 'r')
-        const fl = value(BASE[s] + flat(s), BASE.speed) - base
+        const fl = value(BASE[s] + flat(s), BASE.speed) - base + more
         sum(g, parts(base, now - base - fl, fl, unit), x + wide, ry)
       })
     },
