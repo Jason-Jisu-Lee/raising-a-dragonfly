@@ -166,7 +166,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (spent()) brackets(g, back, near)
       else if (t - freed < .9 && (t - freed) % .3 < .18) for (const r of [slot(tabs().findIndex((c, i) => i !== tab && !veiled(c.name))), back]) brackets(g, r, 2)
       frame(g, R - BW, BY, BW, BH, go)
-      text(g, side || look ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
+      text(g, side ? 'Start' : look ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
       const fade = 1 - Math.max(0, t - warned - STAY) / (FADE - STAY)
       if (fade <= 0) return
       g.globalAlpha = fade

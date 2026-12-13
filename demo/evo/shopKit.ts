@@ -47,7 +47,7 @@ export function back(g: Ctx, s: State, hot: string) {
   zone('ep', e - 4, 20, width(n) * 2 + 11, 18)
   const go = hot === 'go' || s.jig === 'go' && now() - s.at < .15
   rim(g, r - 96, H - 44, 96, 20, go ? UI.gold : UI.line)
-  text(g, 'Continue', r - 48, H - 30, go ? UI.gold : UI.text, 'c')
+  text(g, 'Start', r - 48, H - 30, go ? UI.gold : UI.text, 'c')
   zone('go', r - 96, H - 44, 96, 20)
 }
 

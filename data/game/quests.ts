@@ -18,7 +18,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'auto' |
   { kind: 'junebeetle', n: 3, blood: 400, text: 'Kill 3 June Beetles' },
   { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
   { kind: 'marsh', n: 1, blood: 0, gives: 'Lair Expansion', text: 'Reach Marsh for the first time' },
-  { kind: 'molts', n: 1, blood: 0, text: 'Learn Molts' },
-  { kind: 'giant', n: 1, blood: 0, gives: 'Evolution', text: 'Kill 1 Giant Cicada' },
+  { kind: 'molts', n: 1, blood: 2500, text: 'Learn Molts' },
+  { kind: 'giant', n: 1, blood: 4000, text: 'Kill 1 Giant Cicada' },
   { kind: 'evolve', n: 1, blood: 0, gives: '???', text: 'Evolve' },
 ]

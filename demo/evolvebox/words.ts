@@ -10,11 +10,6 @@ export const facts = () => {
 }
 export type Facts = ReturnType<typeof facts>
 
-export const TITLE = 'Evolve now?', GO = 'Evolve', HOLD = 'Hold to Evolve', NO = 'Cancel', LOSING = 'You will lose', GAINING = 'You gain', KEEPING = 'You keep'
-export const lose = (f: Facts) => [`Your ${f.held} lifeblood`, 'All Lair upgrades', 'All prey cards but the first', 'Extra Dragonflies']
-export const KEEP = ['Objectives', 'Evolution Points', 'Evolution upgrades']
-export const gain = (f: Facts) => `+${f.ep} Evolution Points`
-export const earned = (f: Facts) => `Lifeblood earned: ${f.earned}`
-export const from = (f: Facts) => `from ${f.earned} lifeblood earned`
-export const RESETS = 'Resets lifeblood, Lair, prey and Dragonflies'
-export const LOSE_MARKS = ['orb', 'jaws', 'prey', 'fly'] as const, KEEP_MARKS = ['tick', 'gem', 'crest'] as const
+export const TITLE = 'Evolve now?', GO = 'Evolve', NO = 'Cancel', RESETTING = 'Resetting'
+export const resets = (f: Facts) => [`${f.held} lifeblood`, 'All Lair upgrades', 'Dragonflies']
+export const MARKS = ['orb', 'jaws', 'fly'] as const

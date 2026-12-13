@@ -10,7 +10,7 @@ import { evolveBox } from './evolvebox/box'
 import { facts, sample } from './evolvebox/words'
 
 const c = document.querySelector('canvas')!, g = ctx(c), nav = document.querySelector('nav')!, box = evolveBox(), evo = evolveButton(() => false)
-const NAMES = ['1 Dialog', '2 Conversion', '3 Warning', '4 Compact', '5 Ledger', '6 Ready Ring'], SAMPLES = ['250k earned', '1.2M earned']
+const SAMPLES = ['250k earned', '1.2M earned']
 c.width = W
 c.height = H
 g.imageSmoothingEnabled = false
@@ -21,14 +21,11 @@ const add = (name: string, go: () => void) => {
   e.onclick = () => (go(), e.blur(), show())
   return e
 }
-let style = 0
-const styles = NAMES.map((n, i) => add(n, () => box.show(style = i)))
-const samples = SAMPLES.map((n, i) => add(n, () => (sample.n = i, box.show(style))))
-add('Reopen', () => box.show(style))
+const samples = SAMPLES.map((n, i) => add(n, () => (sample.n = i, box.show())))
+add('Reopen', () => box.show())
 
 function show() {
   ;[save.blood, save.earned] = [facts().heldN, facts().earnedN]
-  styles.forEach((e, i) => e.classList.toggle('on', i === style))
   samples.forEach((e, i) => e.classList.toggle('on', i === sample.n))
 }
 
@@ -42,7 +39,7 @@ c.onmousedown = e => {
   const [x, y] = at(e)
   if (e.button) return
   if (box.open()) return box.press(x, y)
-  if (Math.hypot(x - SPOT[0], y - SPOT[1]) < 17) evo.hover(-999, -999), box.show(style)
+  if (Math.hypot(x - SPOT[0], y - SPOT[1]) < 17) evo.hover(-999, -999), box.show()
 }
 addEventListener('mouseup', e => box.release(...at(e)))
 addEventListener('keydown', e => {
