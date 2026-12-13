@@ -85,6 +85,7 @@ export function marsh(seed: number) {
     if (K.dry(x, y, 18) && FLATS.every(m => Math.hypot(m.x - x, (m.y - y) * 1.3) > m.rx + 16) && beds.every(([bx, by]) => Math.hypot(bx - x, by - y) > 90) && TOPS.every(([s, , tx, ty]) => Math.hypot(tx - x, ty - y) > s / 2 + 15) && !HUD.some(([l, t, r, d]) => x >= l - 24 && x < r + 24 && y >= t - 24 && y < d + 24)) beds.push([Math.round(x), Math.round(y)])
   }
   beds.forEach(([x, y], i) => patch(K, x, y, i))
+  patch(K, 215, 170, 7)
   K.zone('open', 420, H / 2, 60, 40)
   return grove(K.done())
 }

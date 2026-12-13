@@ -8,7 +8,7 @@ import { UI } from '../../data/look/palette'
 import { H } from '../../data/look/screen'
 import { hue, MANUAL, rows as lines } from '../lair/about'
 import { moves, skill } from '../lair/skill'
-import { rows, stats } from '../lair/stats'
+import { rows, stats, sways } from '../lair/stats'
 import { demand } from '../parts/demand'
 import { orb } from '../parts/icons'
 import { panel } from '../parts/panel'
@@ -20,6 +20,7 @@ type Item = { name: string; text: string; off?: boolean }
 const WIDE = 193, IN = 6, tables = new Map<string, ReturnType<typeof stats>>()
 
 export function upgradeCard(g: Ctx, it: Item, table: boolean, right: number, top: number, cost: number | undefined, ok: boolean, need: string) {
+  table &&= sways(it.name)
   const say = lines(it, WIDE - IN * 2), play = moves(it.name), hand = MANUAL.test(it.text), n = level(it.name), of = levels(it.name)
   const tall = 22 + +hand * 12 + say.length * 11 + +!!need * 22 + (play ? 120 : table ? rows(it.name).length * 10 + 12 : 2)
   const x = Math.max(4, right - WIDE), y = clamp(top, 4, H - tall - 4), p = short(cost ?? 0)
