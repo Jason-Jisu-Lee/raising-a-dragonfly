@@ -30,7 +30,7 @@ export function row(g: Ctx, n: number, hot: number, no: number[], part: number, 
     if (i < 2) badge(g, NAMES[i], x + MID[i][0], Y + MID[i][1], K[i])
     if (five) {
       g.globalAlpha = off ? .45 : 1
-      retreatIcon(g, x + 4, Y + 4)
+      retreatIcon(g, x + SIZE / 2, Y + SIZE / 2)
       g.globalAlpha = 1
       if (part > 0) sweep(g, x + SIZE / 2, Y + SIZE / 2, SIZE / 2 - 1, part, UI.text, 0, false)
       if (lit < FLASH) sweep(g, x + SIZE / 2, Y + SIZE / 2, SIZE / 2 - 1, 1, '#fff', 0, false)

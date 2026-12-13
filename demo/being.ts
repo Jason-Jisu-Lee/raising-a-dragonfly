@@ -9,6 +9,7 @@ import { card } from './being/card'
 import { chip } from './being/chip'
 import { edges } from './being/edges'
 import { hud } from './being/hud'
+import { ICON_COUNT, look } from './being/icon'
 import { prompt } from './being/prompt'
 import { row, rowTip, slotAt } from './being/row'
 import { side } from './being/side'
@@ -43,6 +44,9 @@ const add = (name: string, go: () => void) => {
 const styles = STYLES.map(([n], i) => add(n, () => void (style = i, go(moment))))
 top.appendChild(document.createElement('i'))
 const moments = MOMENTS.map(([n], i) => add(n, () => go(i)))
+top.appendChild(document.createElement('i'))
+const icons = Array.from({ length: ICON_COUNT }, (_, i) => add(`Icon ${i + 1}`, () => void (look.n = i, icons.forEach((e, k) => e.classList.toggle('on', k === i)))))
+icons[0].classList.add('on')
 
 function go(i: number) {
   moment = i

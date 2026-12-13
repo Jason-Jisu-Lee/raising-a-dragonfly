@@ -9,7 +9,7 @@ import { strange } from '../../world/unknown/look'
 import { ring, SR, SX, SY } from './ring'
 import { SAY } from './words'
 
-const CW = 260, CH = 190, CX = W - CW >> 1, CY = H - CH >> 1, BW = 54, BH = 15, BX = W - BW >> 1, BY = CY + CH - 22, ZW = 120, ZH = 56, ZX = W - ZW >> 1, ZY = CY + 26, GUARD = 300, FADE = 300
+const CW = 260, CH = 154 + SAY.lines.length * 12, CX = W - CW >> 1, CY = H - CH >> 1, BW = 54, BH = 15, BX = W - BW >> 1, BY = CY + CH - 22, ZW = 120, ZH = 56, ZX = W - ZW >> 1, ZY = CY + 26, GUARD = 300, FADE = 300
 const shade = ctx(mk(W, H))
 shade.fillStyle = UI.night
 shade.fillRect(0, 0, W, H)
@@ -59,7 +59,7 @@ export function card(done: () => void) {
       strange(g, W / 2, ZY + ZH / 2, now / 1000)
       g.restore()
       SAY.lines.forEach((l, i) => text(g, l, W / 2, ZY + ZH + 16 + i * 12, UI.text, 'c'))
-      SAY.how.forEach((l, i) => text(g, l, W / 2, ZY + ZH + 58 + i * 12, UI.gold, 'c'))
+      SAY.how.forEach((l, i) => text(g, l, W / 2, ZY + ZH + 22 + (SAY.lines.length + i) * 12, UI.gold, 'c'))
       const col = sel === 0 ? UI.border : UI.line
       box(g, BX, BY, BW, BH, col, col)
       text(g, SAY.ok, W / 2, BY + 11, sel === 0 ? UI.panel : UI.text, 'c')
