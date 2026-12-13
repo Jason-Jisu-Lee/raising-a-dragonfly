@@ -4,7 +4,11 @@ import { createApp, setFrame, bakeScene, Z, rampFrom, buildPalette, registerPale
 const W = 32, H = 32;
 setFrame(W, H);
 const P = new URLSearchParams(globalThis.location?.search ?? '');
-const SP = +(P.get('sp') ?? 2.5);
+const JAWS = [
+  [[[10.5, 20.5], [11.8, 24.5], [13.4, 28], [13.5, 30.5]], 6.5, 2],
+  [[[10, 20.5], [10.9, 24.5], [12.7, 28.2], [13.3, 30.6]], 7.8, 2.2],
+  [[[10.5, 20.5], [11.9, 24.8], [13.3, 28.6], [13.6, 31.4]], 6.2, 1],
+][(+(P.get('v') ?? 1)) - 1];
 const EYE = rampFrom([0x1f3640, 0x2e4c57, 0x5690a5, 0x7fd4f2, 0xa5e1f6, 0xcfe6e4], 14);
 const FACE = rampFrom([0x2a2a24, 0x8f7642, 0xc9a45c, 0xe3c88a, 0xf4e6b8], 7);
 const GOLD = rampFrom([0x3e3018, 0x8f7642, 0xc9a45c, 0xe3c88a, 0xf4e6b8], 7);
@@ -26,8 +30,8 @@ const scene = (app) => ({
         const pb = ctx.layers.play;
         for (const sg of [1, -1]) {
           const X = (x) => sg > 0 ? x : W - x;
-          const pts = [[X(10.5), 20.5], [X(11.8), 24.5], [X(13.4), 28], [X(16 - SP), 30.5]];
-          const jaw = shapeCurve(pts, { width: (t) => 6.5 - 4.5 * t });
+          const pts = JAWS[0].map(([x, y]) => [X(x), y]);
+          const jaw = shapeCurve(pts, { width: (t) => JAWS[1] - (JAWS[1] - JAWS[2]) * t });
           paintSurface(pb, jaw, formRelief({ shape: jaw, round: 2, seed: 3 }), { ramp: GOLD, body: 3, light: { gloss: 0.4 } }, { z: Z.ACTOR });
           const tip = shapeOp(jaw, shapeFn(0, 27, W, 6, () => 1), 'and');
           paintSurface(pb, tip, formRelief({ shape: tip, round: 1, seed: 4 }), { ramp: RED, body: 2, light: { gloss: 0.4 } }, { z: Z.ACTOR - 0.01 });

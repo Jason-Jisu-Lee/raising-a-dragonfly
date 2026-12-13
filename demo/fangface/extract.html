@@ -1,7 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
-<img id="i" src="shots/bake.png">
+<img id="i">
 <script>
+document.getElementById('i').src = 'shots/' + (new URLSearchParams(location.search).get('f') ?? 'bake') + '.png'
 window.rows = new Promise(done => {
   const i = document.getElementById('i')
   i.onload = () => {
