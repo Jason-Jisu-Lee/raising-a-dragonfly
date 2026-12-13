@@ -11,7 +11,7 @@ import { tired } from '../../ui/hint/tired'
 import { bar, LIFE } from '../../ui/parts/bar'
 import { key } from '../../ui/parts/key'
 import { rear } from '../../ui/parts/rear'
-import { marks } from '../../ui/parts/marks'
+import { lock, marks } from '../../ui/parts/marks'
 import { squeeze } from '../../ui/parts/squeeze'
 import { drawPrey, under } from '../creatures/draw'
 import { top } from '../creatures/ghost'
@@ -83,7 +83,8 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   }
   for (const p of seen) if (p.bleed > 0 && p !== hot && !drawn.has(p)) bar(g, Math.round(p.x), Math.round(p.y - p.h * .7) - 9, Math.max(0, p.hp) / top(p), LIFE, UI.foe)
   for (const p of seen) if (p.mist) specks(g, Math.round(p.x), Math.round(p.y - p.h * .7), clock + p.seed * 9, 1, span(p))
-  if (live) for (const p of new Set([sim.herd.mark, marked, hot])) if (p) marks(g, Math.round(p.x) + (p === marked ? jig : 0), Math.round(p.y - p.h * .7), p === marked && (ready || sim.primed) ? squeeze(span(p), sim.primed ? sim.tight : sim.span()) : span(p), p === marked && !sim.hand ?UI.aim : UI.foe)
+  const red = sim.herd.mark ?? (sim.hand ? marked : null), aim = ready || sim.primed, [grow, flash] = lock(red, clock, red === marked && aim)
+  if (live) for (const p of new Set([sim.herd.mark, marked, hot])) if (p) marks(g, Math.round(p.x) + (p === marked ? jig : 0), Math.round(p.y - p.h * .7), (p === marked && aim ? squeeze(span(p), sim.primed ? sim.tight : sim.span()) : span(p)) + (p === red ? grow : 0), p === red ? flash : p === marked && !sim.hand ? UI.aim : UI.dim)
   const m = sim.mark
   if (live && own('ambush') && m && !held && m.free <= 0 && sim.span() <= AMBUSH.near && sim.behind(m)) rear(g, Math.round(m.x), Math.round(m.y - m.h * .7), sim.toward(m), UI.foe)
   const who = crew.find(c => c.m === me)

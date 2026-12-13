@@ -12,16 +12,16 @@ import { wings } from '../../world/dragonfly/sprite/wings'
 import { STYLES } from './fangstyles'
 import { wing, type Style } from './wing'
 
-export type Traits = { body?: boolean; wings?: boolean; fangs?: boolean }
+export type Traits = { body?: boolean; wings?: number; fangs?: boolean }
 
-export const ZOOM = 1.15, WIDE = 1.15, BROWN = '#8a5a2c'
+export const ZOOM = 1.15, WIDES = [1.2, 1.25, 1.3], BROWN = '#8a5a2c'
 const LACE: Style = { lace: [WING.fill, '#5f9694'] }
 const n = DF.flapFrames, K = DF.scale, HELD = [0, REST.tilt, -REST.tilt, VARY.dihedral], tips = STYLES.find(s => s[0] === 'Gold points')![2]
 
 function draw(tr: Traits, col: Look, a: number, pf: number, ph: number, lift: number, still: boolean, grab: number) {
-  const r = raster(size(K * (tr.wings ? WIDE : 1))), c = r.S / 2, ca = Math.cos(a), sa = Math.sin(a)
+  const r = raster(size(K * (tr.wings || 1))), c = r.S / 2, ca = Math.cos(a), sa = Math.sin(a)
   const T: Place = (x, y, z = 0) => [c + K * (x * ca - y * sa), c + K * (x * sa + y * ca - z * lift)]
-  if (tr.wings) wing(r, T, col, pf, ph, still, LACE, -1, WIDE)
+  if (tr.wings) wing(r, T, col, pf, ph, still, LACE, -1, tr.wings)
   else wings(r, T, col, pf, ph, 0, still)
   body(r, T, col, a, K, 0, tr.fangs ? 0 : grab)
   if (tr.fangs) {

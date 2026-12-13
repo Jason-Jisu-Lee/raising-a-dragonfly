@@ -6,7 +6,7 @@ import { COUNT } from '../../data/lair/open'
 import { levels } from '../../data/lair/upgrades'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { MANUAL, rows as lines } from '../lair/about'
+import { hue, MANUAL, rows as lines } from '../lair/about'
 import { moves, skill } from '../lair/skill'
 import { rows, stats } from '../lair/stats'
 import { demand } from '../parts/demand'
@@ -17,9 +17,7 @@ import { text, width } from '../text/text'
 
 type Item = { name: string; text: string; off?: boolean }
 
-const WIDE = 227, IN = 7, NUM = /[+-]?x?\d[\d.,]*%?/g, tables = new Map<string, ReturnType<typeof stats>>()
-
-export const INK = { name: (_: string): string => UI.gold, say: UI.text as string, num: '' }
+const WIDE = 227, IN = 7, tables = new Map<string, ReturnType<typeof stats>>()
 
 export function upgradeCard(g: Ctx, it: Item, table: boolean, left: number, top: number, cost: number | undefined, ok: boolean, need: string) {
   const say = lines(it, WIDE - IN * 2), play = moves(it.name), hand = MANUAL.test(it.text), n = level(it.name), of = levels(it.name)
@@ -27,16 +25,13 @@ export function upgradeCard(g: Ctx, it: Item, table: boolean, left: number, top:
   const x = Math.min(W - WIDE - 4, left), y = clamp(top, 4, H - tall - 4), p = short(cost ?? 0)
   let at = y + 27
   panel(g, x, y, WIDE, tall, UI.faint, UI.panel)
-  text(g, it.name, x + IN, y + 14, it.off ? UI.soon : INK.name(it.name))
+  text(g, it.name, x + IN, y + 14, it.off ? UI.soon : hue(it.name))
   if (n && COUNT.includes(it.name)) text(g, String(n + 1), x + IN + 5 + width(it.name), y + 14, UI.dim)
   else if (n && of > 1) text(g, isFinite(of) ? `${n}/${of}` : String(n), x + IN + 5 + width(it.name), y + 14, UI.dim)
   else if (n) text(g, '(Owned)', x + IN + 4 + width(it.name), y + 14, UI.accent)
   if (cost) text(g, p, x + WIDE - IN, y + 14, ok ? UI.text : UI.dim, 'r'), orb(g, x + WIDE - IN - 5 - width(p), y + 10, ok ? '' : UI.dim)
   if (hand) text(g, 'Manual', x + IN, at, UI.ally), at += 12
-  say.forEach(([line, red], i) => {
-    keyed(g, line, x + IN, at + i * 11, red ? UI.foe : INK.say)
-    if (INK.num && !red) for (const m of line.matchAll(NUM)) text(g, m[0], x + IN + width(line.slice(0, m.index)) + 1, at + i * 11, INK.num)
-  })
+  say.forEach(([line, red], i) => keyed(g, line, x + IN, at + i * 11, red ? UI.foe : UI.text))
   at += say.length * 11
   if (need) demand(g, need, x + IN, at - 5), at += 22
   if (play) {

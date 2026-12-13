@@ -7,6 +7,7 @@ import { MIST } from '../../data/game/mist'
 import { UI } from '../../data/look/palette'
 import { ring } from '../../world/creatures/mist'
 import type { Sim } from '../../world/hunt/sim'
+import { hue } from '../lair/about'
 import { badge } from '../parts/badge'
 import { sweep } from '../parts/disc'
 import { note } from '../parts/note'
@@ -77,7 +78,7 @@ export function skills() {
     over(g: Ctx, hot: string, mx: number, my: number) {
       const i = hot.startsWith('slot:') ? +hot.slice(5) : -1
       if (aim) ring(g, mx, my, now(), MIST.reach)
-      else if (owns(i)) note(g, SAYS[i], X + SW + 4, top(i))
+      else if (owns(i)) note(g, SAYS[i], X + SW + 4, top(i), false, false, undefined, true, hue(NAMES[i]))
     },
   }
 }

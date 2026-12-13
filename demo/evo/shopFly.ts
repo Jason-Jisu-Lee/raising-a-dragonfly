@@ -10,7 +10,7 @@ export function shape(x: number, y: number, big: boolean, t: number) {
   return { cx: Math.round(x), cy: Math.round(y - MID * DF.scale * (big ? ZOOM : 1) * Z), up: Math.round(Math.sin(t * 1.7) * 3) }
 }
 
-export function fly(g: Ctx, { cx, cy, up }: ReturnType<typeof shape>, tr: { body: boolean; wings: boolean; fangs: boolean }, t: number, under: () => void) {
+export function fly(g: Ctx, { cx, cy, up }: ReturnType<typeof shape>, tr: { body: boolean; wings: number; fangs: boolean }, t: number, under: () => void) {
   const key = [tr.wings, tr.fangs].join(), n = DF.flapFrames, z = Z * (tr.body ? ZOOM : 1)
   if (!made.has(key)) made.set(key, dragon(save.color, { wings: tr.wings, fangs: tr.fangs }))
   const [spr, sh] = made.get(key)!(0, Math.floor(t * FLY.beat * n) % n), S = Math.round(spr.width * z)

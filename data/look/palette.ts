@@ -24,3 +24,5 @@ export const FOREST = {
   t0: '#6a4a31', t1: '#4b3324', t2: '#33231a', r0: '#33403c', r1: '#5c6660',
   white: '#ece5d5', yellow: '#f2cf47', pink: '#e58aa0', red: '#d8442c', husk: '#c9a45c',
 }
+
+export const TAB: Record<string, string> = { Anatomy: FOREST.pink, Instinct: UI.aim, Swarm: UI.soon, Appetite: UI.vigor, Wildlife: UI.life }
