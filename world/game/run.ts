@@ -8,7 +8,7 @@ import { G } from './state'
 export const run = { sim: hunt(), rate: 1, paused: false }
 
 export function restart(edge = false, keep = false, crew = own('mates') + 1) {
-  if (!keep) Object.assign(save, { got: 0, haul: 0, lap: 0, tally: {}, runs: save.runs + +edge }), settle(), shed()
+  if (!keep) Object.assign(save, { got: 0, haul: 0, lap: 0, deep: 0, tally: {}, runs: save.runs + +edge }), settle(), shed()
   if (edge && !keep) reshuffle()
   rotate()
   run.sim = hunt()

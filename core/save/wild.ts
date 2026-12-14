@@ -18,7 +18,8 @@ export function owed(w?: Wild) {
   const prev = w && WILD[WILD.indexOf(w) - 1]
   return w?.kind && w.stage > 1 && prev?.kind && !free(w) && (save.caught[prev.kind] ?? 0) < QUOTA ? prev.kind : undefined
 }
-export const lacks = (w?: Wild) => early(w) || !!owed(w) || !!w?.kind && !!NEEDS[w.kind] && level(NEEDS[w.kind][0]) < NEEDS[w.kind][1]
+export const need = (w?: Wild) => w && NEEDS[w.kind ?? w.name]
+export const lacks = (w?: Wild) => early(w) || !!owed(w) || !!need(w) && level(need(w)![0]) < need(w)![1]
 
 export function unlock() {
   const w = WILD[save.got], cost = fee(w)

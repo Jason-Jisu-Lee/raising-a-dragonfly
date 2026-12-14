@@ -1,5 +1,4 @@
 import { clamp } from '../../core/math/clamp'
-import { past } from '../../core/save/armed'
 import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { UNKNOWN as U } from '../../data/game/unknown'
@@ -13,7 +12,7 @@ const spot = (m: Member) => [m.fly.x, m.fly.y - m.fly.h * .7]
 
 export function unknown() {
   let phase = 0, x = 0, y = 0, ox = 0, oy = 0, ang = 0, t = 0, was = 0, lap = 0, gap = 0, seen = 0, come = 0, each = 0, u = 0, lit = -9, prey: Member | undefined
-  const fx = slash(), due = () => !U.off && past(U.after), far = (m: Member) => Math.hypot(spot(m)[0] - x, spot(m)[1] - y)
+  const fx = slash(), far = (m: Member) => Math.hypot(spot(m)[0] - x, spot(m)[1] - y)
   function idle(dt: number) {
     t += dt
     fx.step(dt)
@@ -26,12 +25,12 @@ export function unknown() {
     idle,
     since: () => phase ? lap - seen : -1,
     here: () => phase > 1,
-    left: () => due() ? Math.max(0, (phase ? come : Math.max(U.at, lap) + gap) - lap) : -1,
+    left: () => U.off || !lap ? -1 : Math.max(0, (phase ? come : Math.max(U.at, lap) + gap) - lap),
     step(crew: Member[], dt: number, now: number, safe: boolean) {
       idle(dt)
       if (!gap || now < was) [gap, phase] = [U.gap[0] + Math.random() * (U.gap[1] - U.gap[0]), 0]
       was = lap = now
-      if (!due()) return void (phase = 0)
+      if (U.off) return void (phase = 0)
       if (!phase && lap >= U.at) [phase, seen, come] = [1, lap, lap + gap]
       if (phase === 1 && lap >= come) {
         const left = Math.random() < .5

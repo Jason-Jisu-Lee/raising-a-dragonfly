@@ -17,7 +17,7 @@ const at = (t: number) => {
 }
 
 export function watch(sim: ReturnType<typeof hunt>, dt: number) {
-  if (!save.bird && G.bird < -9 && (QUESTS[save.quest]?.kind === B.after ? save.count >= B.kills : past(B.after))) G.bird = -B.wait
+  if (!save.bird && G.bird < -9 && G.tip < 0 && (QUESTS[save.quest]?.kind === B.after ? save.count >= B.kills : past(B.after))) G.bird = -B.wait
   if (sim.away) return void (G.bird = -99)
   if (G.bird <= -9) return
   if (G.bird < 0 && G.bird + dt >= 0) save.bird = true, sound('cry')

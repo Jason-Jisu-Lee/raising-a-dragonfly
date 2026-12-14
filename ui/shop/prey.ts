@@ -2,11 +2,10 @@ import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
 import { short } from '../../core/math/num'
 import { afford, save } from '../../core/save/save'
-import { barred, early, fee, lacks, owed } from '../../core/save/wild'
+import { barred, early, fee, lacks, need, owed } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { PREY } from '../../data/enemies/enemies'
 import { QUOTA, WILD, type Wild } from '../../data/game/wild'
-import { NEEDS } from '../../data/lair/open'
 import { UI } from '../../data/look/palette'
 import { H } from '../../data/look/screen'
 import { where } from '../../world/place/place'
@@ -23,7 +22,7 @@ import { TALL, type Look } from './row'
 
 const BAR ='Requires a second Dragonfly', STAY = 1.5, FADE = 3
 const quota = (w: Wild, k = owed(w)) => k && `Requires ${QUOTA} ${PREY[k].name} kills`
-const lacking = (w: Wild) => early(w) ? NO[0] : quota(w) || `Requires ${NEEDS[w.kind!][0]}${NEEDS[w.kind!][1] > 1 ? ' level ' + NEEDS[w.kind!][1] : ''}`
+const lacking = (w: Wild) => early(w) ? NO[0] : quota(w) || `Requires ${need(w)![0]}${need(w)![1] > 1 ? ' level ' + need(w)![1] : ''}`
 
 export function coming() {
   const out: Wild[] = [], first = WILD[save.got]
@@ -47,7 +46,7 @@ export function preyCards(buy: () => void) {
       const w = coming()[i], ok = !i && can(), p = fee(w), img = w.kind && critter(w.kind)
       return {
         name: w.kind ? w.name : 'Expansion: ' + w.name, ok, hot, dot: false, lv: 0, of: 0, wide: 27, mark: '', price: p ? short(p) : '',
-        ink: i ? UI.dim : hot ? UI.gold : UI.text,
+        ink: i ? UI.dim : hot ? UI.gold : UI.text, edge: ok ? hot ? UI.text : UI.gold : hot ? UI.border : UI.line,
         art: img && ((g, cx, cy) => g.drawImage(img, cx - (img.width >> 1), cy - (img.height >> 1))),
       }
     },

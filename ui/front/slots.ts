@@ -10,7 +10,7 @@ import { text } from '../text/text'
 const BW = 340, RH = 30, GAP = 4, X = W - BW >> 1, Y = 118, two = (n: number) => String(Math.floor(n)).padStart(2, '0')
 const played = (s: number) => `Played ${Math.floor(s / 3600)}:${two(s / 60 % 60)}:${two(s % 60)}`
 
-export function slotPick(pick: (i: number) => void) {
+export function slotPick(pick: (i: number) => void, title = 'Choose a save') {
   let shown = false, sel = -1
   const at = (x: number, y: number) => x < X || x >= X + BW ? -1 : slots.findIndex((_, i) => y >= Y + i * (RH + GAP) && y < Y + i * (RH + GAP) + RH)
   const light = (i: number) => (sel = hovered(i, sel)) >= 0
@@ -39,7 +39,7 @@ export function slotPick(pick: (i: number) => void) {
       g.fillStyle = UI.night
       g.fillRect(0, 0, W, H)
       g.globalAlpha = 1
-      text(g, 'Choose a save', W / 2, Y - 10, UI.gold, 'c', UI.panel)
+      text(g, title, W / 2, Y - 10, UI.gold, 'c', UI.panel)
       slots.forEach((s, i) => {
         const y = Y + i * (RH + GAP), hot = i === sel, q = QUESTS[s?.quest ?? 0]
         box(g, X, y, BW, RH, hot ? UI.gold : UI.line, UI.panel)

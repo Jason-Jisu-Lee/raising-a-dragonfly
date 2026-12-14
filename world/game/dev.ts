@@ -5,9 +5,7 @@ import { PLACES } from '../../data/game/map'
 import { where } from '../place/place'
 import { lair } from './notices'
 import { restart, run } from './run'
-import { snap } from './slots'
-
-const said = { word: '', until: 0 }
+import { saved, stash } from './slots'
 
 export const tools: (Tool | null)[] = import.meta.env.DEV ? [
   [() => 'x' + run.rate, () => {
@@ -31,7 +29,7 @@ export const tools: (Tool | null)[] = import.meta.env.DEV ? [
     restart(false, true)
   }],
   [view.name, view.next],
-  [() => performance.now() < said.until ? said.word : 'Save', () => Object.assign(said, { word: 'Slot ' + snap(), until: performance.now() + 900 })],
+  [() => performance.now() < saved.until ? saved.word : 'Save', stash.open],
 ] : []
 
 if (import.meta.env.DEV) {

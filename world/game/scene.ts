@@ -77,7 +77,7 @@ export const stage1: Scene = {
     }
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(real, G.clock += real)
-    thing.step(sim.crew, dt, save.lap, sim.herd.safe)
+    thing.step(sim.crew, dt, save.deep, sim.herd.safe)
     ;[G.eye, G.here] = [thing.since(), thing.here()]
     if (!G.here && G.eye >= UNKNOWN.card && !save.tips.includes('being')) sound('cork'), dread.open()
     const want = QUESTS[save.quest]?.kind ?? ''
@@ -122,6 +122,7 @@ export const stage1: Scene = {
     }))))
     save.time += dt
     adapt(save.lap += dt)
+    if (where.stage > 1) save.deep += dt
     if ((G.kept += dt) < 5) return
     G.kept = 0
     store()
