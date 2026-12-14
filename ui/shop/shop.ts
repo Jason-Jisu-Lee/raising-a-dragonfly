@@ -12,17 +12,16 @@ import type { Sim } from '../../world/hunt/sim'
 import { noted } from '../lair/fresh'
 import { rite } from '../lair/molting/moment'
 import { full, listed, needs, seen, short } from '../lair/rules'
-import { note } from '../parts/note'
 import { veil } from '../parts/veil'
 import { since } from '../quest/quest'
 import { upgradeCard } from './card'
 import { drawer, IN, PITCH } from './drawer'
 import { menu } from './menu'
-import { DX, jig, now, X, Y } from './plan'
+import { DX, jig, now, Y } from './plan'
 import { coming, preyCards } from './prey'
 import { PAD, TALL, type Look } from './row'
 import { skills } from './skills'
-import { tabs, tabY } from './tabs'
+import { tabName, tabs } from './tabs'
 import { bill, upgrade } from './upgrade'
 import { zones } from './zones'
 
@@ -131,7 +130,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
         g.fillRect(0, 0, W, H)
         g.restore()
       }
-      if (k === 'tab') note(g, [v], X - 4, tabY(names().indexOf(v)) + 1, true)
+      if (k === 'tab') tabName(g, v, names().indexOf(v))
       if (up && tab() === PREY) prey.over(g, bx - 2, rowY, mx, my)
       else if (up && k === 'up' && it) veil(g, to => upgradeCard(to, it, tab() === 'Anatomy', bx - 2, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : ''))
       box.draw(g, z)

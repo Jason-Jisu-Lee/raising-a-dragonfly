@@ -19,7 +19,7 @@ function tip(g: Ctx, lines: string[], x: number, y: number) {
   lines.forEach((l, i) => keyed(g, l, left + 5, top + 12 + i * 11, UI.text))
 }
 
-export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => number[], mx: number, my: number) {
+export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => number[], mx: number, my: number, see = SEE) {
   const about = d.about ? lines(d.about, DW - IN * 2) : [], words: [string, string, number, number][] = [], title = width(d.name) * 2 + IN + ROOM <= DW ? width(d.name) * 2 : width(d.name)
   const w = Math.min(DW, Math.max(MIN, title + ROOM + IN, IN * 2 + Math.max(0, ...about.map(width), Math.max(0, ...d.rows.map(([n]) => n === ORB_ROW ? 8 : width(n))) + APART + Math.max(0, ...d.rows.map(r => width(r[1]))), Math.min(DW - IN * 2, d.skills.reduce((s, [n]) => s + width(n) + GAP, -GAP)))))
   let wx = 0, wy = 0
@@ -31,7 +31,7 @@ export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => 
   const tall = 62 + about.length * 11 + d.rows.length * 12 + (words.length ? 28 + wy : 0), [x, top] = at(tall, w)
   sheet.clearRect(0, 0, DW, H)
   panel(sheet, 0, 0, w, tall, UI.border, UI.panel)
-  g.globalAlpha = SEE
+  g.globalAlpha = see
   g.drawImage(sheet.canvas, 0, 0, w, tall, x, top, w, tall)
   g.globalAlpha = 1
   const big = width(d.name) * 2 <= w - IN - ROOM

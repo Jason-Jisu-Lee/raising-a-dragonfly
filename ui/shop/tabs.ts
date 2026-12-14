@@ -1,15 +1,22 @@
 import { clamp } from '../../core/math/clamp'
 import type { Ctx } from '../../core/screen/canvas'
-import { UI } from '../../data/look/palette'
+import { TAB, UI } from '../../data/look/palette'
 import { badge } from '../parts/badge'
 import { critter } from '../parts/critter'
 import { box, panel } from '../parts/panel'
+import { text, width } from '../text/text'
 import { SW, X, Y } from './plan'
 import type { Zones } from './zones'
 
 const PAD = 5, TW = 26, TH = 26, STEP = TH + 2, RISE = .18, FLASH = .07, HOP = [-2, -4, -4, -2, 0, 1], ART: Record<string, string> = { Anatomy: 'Sharp Jaws', Instinct: 'Dart', Swarm: 'Dragonfly', Appetite: 'Siphon', Wildlife: 'Ghost Prey' }
 
 export const tabY = (i: number) => Y + PAD + i * STEP
+
+export function tabName(g: Ctx, name: string, i: number) {
+  const w = width(name) + 10, y = tabY(i) + 1
+  panel(g, X - 4 - w, y, w, 18, UI.gold, UI.panel)
+  text(g, name, X - w + 1, y + 12, TAB[name] ?? UI.gold)
+}
 
 export function tabs(g: Ctx, z: Zones, list: [name: string, age: number, edge: string][]) {
   const h = PAD * 2 + list.length * STEP - 2, bug = critter('butterfly')

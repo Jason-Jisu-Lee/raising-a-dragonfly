@@ -14,6 +14,7 @@ import { foe } from '../enemy/card'
 import { critter } from '../parts/critter'
 import { demand } from '../parts/demand'
 import { details } from '../parts/details'
+import { veil } from '../parts/veil'
 import { NO } from '../recall/button'
 import { text } from '../text/text'
 import { IN } from './drawer'
@@ -60,9 +61,11 @@ export function preyCards(buy: () => void) {
     over(g: Ctx, x: number, at: (i: number) => number, mx: number, my: number) {
       const w = coming()[seen], first = coming()[0], since = now() - (no[0] ?? -9), k = owed(w)
       if (!w?.kind) open = false
-      if (open) pane = details(g, foe(w.kind!), (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my), lane = [x, at(seen), TALL, IN + 2]
-      if (open && !seen && barred(w)) demand(g, BAR, pane[0], pane[1] - 21)
-      if (open && k) demand(g, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
+      if (open) lane = [x, at(seen), TALL, IN + 2], veil(g, to => {
+        pane = details(to, foe(w.kind!), (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my, 1)
+        if (!seen && barred(w)) demand(to, BAR, pane[0], pane[1] - 21)
+        if (k) demand(to, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
+      })
       if (since >= FADE || !first || !lacks(first) || !afford(fee(first)) || open && !seen && k) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))
       text(g, lacking(first), open && !seen ? pane[0] + 5 : x, open && !seen ? pane[1] - 9 : at(0) + 17, UI.foe, open && !seen ? undefined : 'r', UI.panel)
