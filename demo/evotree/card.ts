@@ -10,7 +10,7 @@ import { CATS, type Tree } from './data'
 import { done, ink, lv, now, open, price, root, spot, type State } from './kit'
 import { named } from './node'
 
-type Line = [say: string, col: string, mark?: 'tick' | 'lock' | 'gem', tail?: string]
+type Line = [say: string, col: string, mark?: 'lock' | 'gem', tail?: string]
 const EDGE = 432, PAD = 6, GAP = 4, WRAP = 150
 
 export function marks(g: Ctx, s: State, tree: Tree, hot: string) {
@@ -32,10 +32,10 @@ export function card(g: Ctx, s: State, tree: Tree, hot: string, mx: number, my: 
   const n = tree.by[hot], z = spot(hot)
   if (hot === 'ep') return note(g, ['Evolution Points'], mx + 8, my + 14)
   if (!n || !z) return
-  const fused = n.cats.length > 1, owned = done(s, n), c = price(s, n)
-  const lines: Line[] = [[named(s, n), fused ? UI.gold : ink(n), undefined, owned ? '(Owned)' : ''], ...n.says.flatMap(l => wrap(l, WRAP)).map((l): Line => [l, UI.text])]
-  if (root(n.id) && !lv(s, n.id)) lines.push([`Unlocks ${CATS[n.cats[0]].name} upgrades`, UI.dim], ['Unlocks new Lair upgrades', UI.dim])
-  for (const id of n.needs) if (fused || !lv(s, id)) lines.push([(fused ? '' : 'Requires ') + tree.by[id].name, lv(s, id) ? UI.life : UI.foe, lv(s, id) ? 'tick' : 'lock'])
+  const owned = done(s, n), c = price(s, n)
+  const lines: Line[] = [[named(s, n), ink(n), undefined, owned ? '(Owned)' : ''], ...n.says.flatMap(l => wrap(l, WRAP)).map((l): Line => [l, UI.text])]
+  if (root(n.id) && !lv(s, n.id)) lines.push([`Unlocks ${CATS[n.cat].name} upgrades`, UI.dim], ['Unlocks new Lair upgrades', UI.dim])
+  for (const id of n.needs) if (!lv(s, id)) lines.push(['Requires ' + tree.by[id].name, UI.foe, 'lock'])
   if (!owned) lines.push([String(c), s.ep >= c && open(s, n) ? UI.text : UI.dim, 'gem'])
   const w = Math.max(...lines.map(l => width(l[0]) + (l[2] ? 11 : 0) + (l[3] ? width(l[3]) + 5 : 0))) + 2 * PAD, h = lines.length * 11 + 7
   const busy = [z, ...n.needs.map(spot).filter(q => !!q)], cx = z[1] + z[3] / 2, cy = z[2] + z[4] / 2
