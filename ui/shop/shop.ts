@@ -133,7 +133,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       }
       if (k === 'tab') note(g, [v], X - 4, tabY(names().indexOf(v)) + 1, true)
       if (up && tab() === PREY) prey.over(g, bx - 2, rowY, mx, my)
-      else if (up && k === 'up' && it) upgradeCard(g, it, tab() === 'Anatomy', bx - 2, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : '')
+      else if (up && k === 'up' && it) veil(g, to => upgradeCard(to, it, tab() === 'Anatomy', bx - 2, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : ''))
       box.draw(g, z)
     },
   }
