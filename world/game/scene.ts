@@ -8,7 +8,7 @@ import { adapt } from '../../core/save/adapt'
 import { shed } from '../../core/save/shed'
 import { instore, past } from '../../core/save/armed'
 import { level, own, progress, save, store } from '../../core/save/save'
-import { owns } from '../../core/save/wild'
+import { gate, owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
@@ -116,7 +116,7 @@ export const stage1: Scene = {
     sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
     else if ((G.dusk += dt / DUSK) >= 1) sim.herd.onward ? onward() : (shed(), lair.open(0, () => (save.fed = true, herald(() => {
-      restart(true)
+      restart(true, false, undefined, gate(where.stage))
       if (!save.told) [save.told, G.news] = [true, 0]
       if (darting()) G.back = -DUSK
     }))))
