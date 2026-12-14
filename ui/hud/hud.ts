@@ -6,9 +6,9 @@ import { instore } from '../../core/save/armed'
 import { save } from '../../core/save/save'
 import { DEMO } from '../../data/game/demo'
 import { QUESTS, REVEAL } from '../../data/game/quests'
-import { UNKNOWN } from '../../data/game/unknown'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
+import { G } from '../../world/game/state'
 import type { Sim } from '../../world/hunt/sim'
 import { blood } from '../blood/blood'
 import { gain } from '../blood/gain'
@@ -28,12 +28,13 @@ import { lit, owed, quest, since } from '../quest/quest'
 import { text, width } from '../text/text'
 import { picker } from '../track/picker'
 import { shopRail } from '../shop/shop'
+import { side } from '../unknown/side'
 import { now } from '../track/track'
 
 const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, about: () => void, reading: () => boolean, evolve: () => boolean) {
-  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), dread = ribbon(UNKNOWN.say, UI.foe, UNKNOWN.stay), end = ribbon(DEMO.say, UI.gold, DEMO.stay), evo = evolveButton(evolve), parts = [levels, songs, bar, home, evo, cd], change = gain()
+  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), end = ribbon(DEMO.say, UI.gold, DEMO.stay), evo = evolveButton(evolve), parts = [levels, songs, bar, home, evo, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p !== evo || evo.on()
   return {
@@ -43,7 +44,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
     spot: shop.spot,
     icon: bar.at,
     cancel: shop.cancel,
-    warn: dread.begin,
+    drop: shop.drop,
     end: end.begin,
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
@@ -54,7 +55,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       return on || held
     },
     click: (x: number, y: number, b = 0) => dev.click(x, y) || [levels, songs].some(p => p.click(x, y)) && !shop.click(-9, -9) || shop.click(x, y) || parts.slice(2).some(p => live(p) && p.click(x, y)) || shop.place(x, y, b),
-    lift: () => (dev.lift(), home.lift()),
+    lift: () => (dev.lift(), home.lift(), shop.lift()),
     draw(g: Ctx, paused: boolean, sim?: Sim, born = 9) {
       const u = age()
       if (u >= 0 && u < .3 && !out) sound('cork')
@@ -76,8 +77,8 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       kills.tip(g)
       shop.tips(g)
       end.draw(g, paused)
-      dread.draw(g, paused)
       dev.draw(g)
+      side(g, G.eye)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)
     },
   }

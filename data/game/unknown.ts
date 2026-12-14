@@ -1,6 +1,12 @@
 import { CM } from '../dragonfly/flight'
 
 export const UNKNOWN = {
-  off: true, at: 720, after: 'junebeetle', warn: [25, 60], stay: 6, linger: 2.5, peek: 40, speed: 70 * CM, turn: 6, bite: 9, edge: 40, fall: .9, streak: .35, ripple: .5, chips: 10, flash: .1,
-  say: ['Something feels your presence.', 'You should take cover at the Lair soon...'],
+  off: false, at: 540, after: 'marsh', gap: [30, 120], kill: 4, blink: .5, stay: 6, slide: .35, card: 1.5, hold: .8, speed: 70 * CM, edge: 40, fall: .9, streak: .35, ripple: .5, chips: 10, flash: .1,
+  side: 'Something is watching you...',
+  title: 'Something is watching you',
+  lines: ['Something feels your growing presence', 'You have a bad feeling about this...', 'You have anywhere between 30 to 120 seconds to retreat'],
+  how: ['Hold 5 or the Retreat icon', 'to retreat to the Lair'],
+  ok: 'Got it',
+  press: 'Hold',
+  tip: ['Retreat', 'Hold to call your Dragonflies home'],
 }

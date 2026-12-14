@@ -13,6 +13,7 @@ import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { NEWS, SPOT, TIPS } from '../../data/game/hints'
+import { UNKNOWN } from '../../data/game/unknown'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
 import { age, teach } from '../../ui/hint/life'
@@ -26,7 +27,7 @@ import { rise } from './evolve'
 import { summon } from './giant'
 import { input } from './input'
 import { depart, halt, info, layers, story, title, top, ui } from './menus'
-import { ask, card, fate, herald, lair, mourn, omen, self } from './notices'
+import { ask, card, dread, fate, herald, lair, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
@@ -34,7 +35,7 @@ import { place, settle, where } from '../place/place'
 import { unknown } from '../unknown/unknown'
 import { G } from './state'
 
-const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(() => ui.warn()), was = ctx(mk(W, H))
+const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(), was = ctx(mk(W, H))
 
 function paint(g: Ctx, full: boolean) {
   const home = lair.shown()
@@ -66,7 +67,7 @@ export const stage1: Scene = {
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
-    if (fate.on() || omen.on() || rise.dark()) return save.time += dt, sim.idle(dt, G.clock += dt)
+    if (fate.on() || omen.on() || rise.dark()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
     if (G.spot) {
@@ -77,6 +78,8 @@ export const stage1: Scene = {
     const first = !Object.keys(save.caught).length, was = save.blood, h = sim.held
     for (let i = 0; i < run.rate; i++) sim.step(real, G.clock += real)
     thing.step(sim.crew, dt, save.lap, sim.herd.safe)
+    ;[G.eye, G.here] = [thing.since(), thing.here()]
+    if (!G.here && G.eye >= UNKNOWN.card && !save.tips.includes('being')) sound('cork'), dread.open()
     const want = QUESTS[save.quest]?.kind ?? ''
     if (!peek) {
       watch(sim, dt)
@@ -91,7 +94,9 @@ export const stage1: Scene = {
       if (!save.ended && past('evolve') && since() >= 0) save.ended = true, ui.end()
     }
     const hurt = sim.health < G.hale
-    Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt })
+    Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt, fled: G.fled + dt })
+    if (G.flee >= 0 && (G.here || sim.away)) G.flee = -1
+    else if (G.flee >= 0 && (G.flee += real) >= UNKNOWN.hold) [G.flee, G.fled] = [-1, 0], save.tips.includes('retreat') || save.tips.push('retreat'), depart()
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
     else if (G.cast >= 0 && (G.cast += dt) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
@@ -130,7 +135,7 @@ export const stage1: Scene = {
     for (let i = layers.length; i--;) layers[i].draw(g)
     fate.draw(g)
     omen.draw(g)
-    if (import.meta.env.DEV && G.fade <= 0) timer(g)
+    if (import.meta.env.DEV && G.fade <= 0) timer(g, thing.left())
   },
   over(g, k) {
     const dark = shade.n

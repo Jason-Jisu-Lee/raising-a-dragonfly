@@ -1,7 +1,7 @@
 import { hush } from '../../audio/player/music'
 import { instore } from '../../core/save/armed'
 import { shed } from '../../core/save/shed'
-import { own, progress, save } from '../../core/save/save'
+import { own, progress, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT } from '../../data/dragonfly/fight'
 import { START } from '../../data/game/start'
@@ -11,6 +11,7 @@ import { dialog } from '../../ui/parts/dialog'
 import { story } from '../../ui/parts/story'
 import { lairScreen } from '../../ui/lair/lair'
 import { rareIntro } from '../../ui/rare/intro'
+import { beingCard } from '../../ui/unknown/card'
 import type { Prey } from '../creatures/prey'
 import { restart, run } from './run'
 import { G } from './state'
@@ -20,7 +21,7 @@ const caught = () => Object.values(save.caught).reduce((a, b) => a + b, 0)
 const pool = (run: number) => [...START.lines, ...save.best > 0 ? [`Best run so far: ${Math.round(save.best).toLocaleString('en-US')} lifeblood`] : [], ...caught() ? [`${caught().toLocaleString('en-US')} prey caught, all time`] : [], ...run > 1 ? [`Run ${run}`] : []]
 let after = () => {}
 
-export const ask = dialog(), rare = rareIntro(), card = enemyCard(), self = flyCard(), lair = lairScreen()
+export const ask = dialog(), rare = rareIntro(), card = enemyCard(), self = flyCard(), lair = lairScreen(), dread = beingCard(() => (save.tips.push('being'), store()))
 
 const calls = [0, .6].map(edge => story([LINE], () => after(), edge, edge, READ))
 export const omen = { on: () => calls.some(c => c.on()), next: () => calls.forEach(c => c.next()), update: (dt: number) => calls.forEach(c => c.update(dt)), draw: (g: Ctx) => calls.forEach(c => c.draw(g)) }

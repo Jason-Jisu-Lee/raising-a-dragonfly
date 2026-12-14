@@ -32,5 +32,7 @@ export function listen() {
     at = undefined
     e.preventDefault()
   })
+  addEventListener('keyup', e => current().unkey(e.key))
+  addEventListener('blur', () => current().unkey())
   setInterval(point, 100)
 }

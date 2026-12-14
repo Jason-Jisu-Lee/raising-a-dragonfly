@@ -15,7 +15,7 @@ import { settings } from '../../ui/settings/settings'
 import { where } from '../place/place'
 import { tools } from './dev'
 import { rise } from './evolve'
-import { ask, card, herald, lair, rare, self } from './notices'
+import { ask, card, dread, herald, lair, rare, self } from './notices'
 import { restart, run } from './run'
 import { load } from './slots'
 import { G } from './state'
@@ -58,7 +58,7 @@ export const sure = evolveBox(() => {
   run.sim.herd.safe = true
   rise.begin()
 })
-export const layers = [rite, ask, sure, rare, saves, lair, card, self, info, opts], top = () => layers.find(l => l.shown())
+export const layers = [rite, ask, dread, sure, rare, saves, lair, card, self, info, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
 export const depart = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
 export const ui = hud(() => {

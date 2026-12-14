@@ -8,23 +8,20 @@ type Ring = { x: number; y: number; life: number }
 const FAR = 60
 
 export function slash() {
-  let cuts: Cut[] = [], bits: Bit[] = [], rings: Ring[] = [], flash = 0
+  let cuts: Cut[] = [], bits: Bit[] = [], rings: Ring[] = []
   const half = (c: Cut, side: number) => {
     const k = c.life / U.fall, nx = -Math.sin(c.a) * side, ny = Math.cos(c.a) * side
     return [c.x + nx * (2 + k * 10), c.y + ny * (2 + k * 10) + k * k * 26, k, nx, ny]
   }
   return {
-    flash: () => flash,
     cut(x: number, y: number, a: number, img: HTMLCanvasElement) {
       cuts.push({ x, y, a, life: 0, img })
       for (let i = 0; i < U.chips; i++) {
         const d = a + (i % 2 ? 1 : -1) * (1.2 + Math.random() * .7), s = 30 + Math.random() * 60, o = (Math.random() - .5) * 14
         bits.push({ x: x + Math.cos(a) * o, y: y + Math.sin(a) * o, vx: Math.cos(d) * s, vy: Math.sin(d) * s, life: 0, max: .4 + Math.random() * .3 })
       }
-      flash = U.flash
     },
     step(dt: number) {
-      flash = Math.max(0, flash - dt)
       for (const b of bits) b.life += dt, b.x += b.vx * dt, b.y += b.vy * dt, b.vx *= .93, b.vy = b.vy * .93 + 50 * dt
       for (const r of rings) r.life += dt
       for (const c of cuts) {

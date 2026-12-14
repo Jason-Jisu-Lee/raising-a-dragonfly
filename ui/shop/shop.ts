@@ -52,6 +52,8 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     spot: acts.spot,
     place: acts.place,
     cancel: () => acts.cancel(),
+    lift: () => acts.lift(true),
+    drop: () => acts.lift(false),
     roll(d: number) {
       if (!/^(list|up|prey|lock)/.test(hot) || view[1] <= view[0]) return false
       top = clamp(top + d * PITCH, 0, view[1] - view[0])
@@ -60,6 +62,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     hover(x: number, y: number) {
       const was = hot
       ;[mx, my, hot] = [x, y, z.at(x, y)]
+      if (hot !== 'slot:4') acts.lift(true)
       const [k, v] = hot.split(':'), fresh = hot !== was && !(SWAP.test(hot) && SWAP.test(was))
       if (fresh && (k === 'up' || k === 'prey' || k === 'slot' && acts.owns(+v))) sound('tap')
       if (fresh && /^(tab|menu|fold|show)$/.test(k)) sound('hover')
