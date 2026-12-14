@@ -16,7 +16,7 @@ const NAMES = ['Clamp', 'Nectar Mist'], SIZE = 30, STEP = SIZE + 2, X = SPOT[0] 
 const K = [22 / 13, 2], ends = (a: number[], k: number) => Math.round(SIZE / 2 - k * (Math.min(...a) + Math.max(...a) + 1) / 2), MID = NAMES.map((n, i) => [ends(BADGES[n].flatMap(r => [...r].flatMap((c, i) => c === '.' ? [] : [i])), K[i]), ends(BADGES[n].flatMap((r, j) => /[^.]/.test(r) ? [j] : []), K[i])])
 const left = (i: number) => X + PAD + i * STEP
 
-export const FIVE = [left(4) + SIZE / 2, Y + SIZE / 2]
+export const SLOT = [left(4), Y, SIZE, SIZE], FIVE = [left(4) + SIZE / 2, Y + SIZE / 2]
 export const slotAt = (n: number, x: number, y: number) => {
   const i = Math.floor((x - X - PAD) / STEP)
   return y >= Y && y < Y + SIZE && i >= 0 && i < n && x - left(i) < SIZE ? i : -1

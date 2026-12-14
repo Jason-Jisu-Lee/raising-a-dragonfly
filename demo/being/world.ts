@@ -23,17 +23,24 @@ const path = (i: number, t: number) => {
   return [cx + rx * Math.sin(t * .35 + i * 2), cy + ry * Math.sin(t * .5 + i * 3)]
 }
 const orbit = (i: number, t: number) => {
-  const [x, y] = path(i, t - .4), a = t * 1.6 + i * 2
-  return [x + Math.cos(a) * 26, y + Math.sin(a) * 18]
+  const [x, y] = path(i % 3, t - .4), a = t * 1.6 + i * 2.4, far = 1 + (i / 3 | 0) * .2
+  return [x + Math.cos(a) * 26 * far, y + Math.sin(a) * 18 * far]
 }
 
+export type Flyer = { x: number; y: number; ang: number; v: number; dead: boolean }
+
+const pose = (f: Flyer, t: number) => look((Math.round((f.ang + Math.PI / 2) / (2 * Math.PI) * DF.headings) % DF.headings + DF.headings) % DF.headings, Math.floor(t * FLY.beat * DF.flapFrames) % DF.flapFrames)
+export const spot = (f: Flyer) => [f.x, f.y - FLY.height * .7]
+export const sprite = (f: Flyer, t: number) => pose(f, t)[0]
+
 export function world() {
-  const prey = PATHS.map(([k], i) => bug(k, i * .37)), crew = PATHS.map(() => ({ x: 0, y: 0, ang: 0, v: 0 }))
-  let flee = false
+  const prey = PATHS.map(([k], i) => bug(k, i * .37))
+  let crew: Flyer[] = [], flee = false
   return {
     flee: () => void (flee = true),
-    reset: () => void (flee = false),
+    reset: (n: number) => void ([flee, crew] = [false, Array.from({ length: n }, () => ({ x: 0, y: 0, ang: 0, v: 0, dead: false }))]),
     gone: () => crew.every(f => f.x < -FLY.gone),
+    alive: () => crew.filter(f => !f.dead),
     step(t: number, dt: number) {
       prey.forEach((p, i) => {
         const [x, y] = path(i, t), [nx, ny] = path(i, t + .05)
@@ -50,13 +57,12 @@ export function world() {
       })
     },
     draw(g: Ctx, t: number) {
-      const { art, roof } = place(), frame = Math.floor(t * FLY.beat * DF.flapFrames) % DF.flapFrames
-      const poses = crew.map(f => [f, ...look((Math.round((f.ang + Math.PI / 2) / (2 * Math.PI) * DF.headings) % DF.headings + DF.headings) % DF.headings, frame)] as const)
+      const { art, roof } = place(), poses = crew.filter(f => !f.dead).map(f => [f, ...pose(f, t)] as const)
       g.drawImage(art, 0, 0)
       for (const p of prey) drawPrey(g, p, t, true)
       for (const [f, , sh] of poses) g.drawImage(sh, Math.round(f.x + FLY.height * .45) - (sh.width >> 1), Math.round(f.y) - (sh.width >> 1))
       for (const p of prey) drawPrey(g, p, t)
-      for (const [f, spr] of poses) g.drawImage(spr, Math.round(f.x) - (spr.width >> 1), Math.round(f.y - FLY.height * .7) - (spr.width >> 1))
+      for (const [f, spr] of poses) g.drawImage(spr, Math.round(f.x) - (spr.width >> 1), Math.round(spot(f)[1]) - (spr.width >> 1))
       if (roof) g.drawImage(roof, 0, 0)
     },
   }
