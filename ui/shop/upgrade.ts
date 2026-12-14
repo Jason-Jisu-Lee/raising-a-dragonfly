@@ -10,12 +10,11 @@ import type { Look } from './row'
 export const bill = (name: string) => short(name).length ? undefined : price(name)
 
 export function upgrade(name: string, hot: boolean): Look {
-  const c = bill(name), ok = afford(c), done = full(name), shut = short(name).length > 0, n = level(name), of = levels(name)
+  const c = bill(name), ok = afford(c), done = full(name), shut = short(name).length > 0, n = level(name), of = levels(name), own = COUNT.includes(name)
   return {
-    name, ok, hot, dot: ok && !shut && !n,
-    art: (g, cx, cy) => (g.globalAlpha = ok || done ? 1 : shut ? .3 : .5, badge(g, name, cx - 13, cy - 13, 2), g.globalAlpha = 1),
+    name: own && n ? `${name} (${n + 1})` : name, ok, hot, dot: ok && !shut && !n, wide: 13, lv: n, of: own || of < 2 || !isFinite(of) ? 0 : of,
+    art: (g, cx, cy) => (g.globalAlpha = ok || done ? 1 : shut ? .3 : .5, badge(g, name, cx - 6, cy - 6), g.globalAlpha = 1),
     ink: done ? UI.dim : SPECIAL.includes(name) ? UI.rare : shut ? UI.dim : hot ? UI.gold : UI.text,
-    lv: done || shut ? '' : COUNT.includes(name) ? n ? String(n + 1) : '' : of > 1 ? isFinite(of) ? `${n}/${of}` : n ? String(n) : '' : '',
     price: done || shut || !c ? '' : brief(c), mark: done ? 'tick' : shut ? 'lock' : '',
   }
 }

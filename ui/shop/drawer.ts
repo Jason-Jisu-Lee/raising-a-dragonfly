@@ -6,7 +6,7 @@ import { DX, LOW, Y } from './plan'
 import { row, TALL, WIDE, type Look } from './row'
 import type { Zones } from './zones'
 
-export const GAP = 4, PITCH = TALL + GAP, IN = 4
+export const GAP = 3, PITCH = TALL + GAP, IN = 4
 const MOST = LOW - Y - IN * 2, LOCK = 15, STEP = LOCK + 2, PER = (WIDE + 2) / STEP | 0
 
 export function drawer(g: Ctx, z: Zones, looks: [string, Look, number][], locks: number[], top: number) {
