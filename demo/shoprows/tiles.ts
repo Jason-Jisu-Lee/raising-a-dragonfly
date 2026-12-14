@@ -1,27 +1,23 @@
 import { UI } from '../../data/look/palette'
 import { dot } from '../../ui/parts/dot'
-import { box } from '../../ui/parts/panel'
 import { text } from '../../ui/text/text'
 import { tinyWidth } from '../../ui/text/tiny'
 import { wrap } from '../../ui/text/wrap'
-import { BUY, face, fade, ink, LIT, lv, mid, rank, type Layout } from './kit'
+import { art, face, ink, lv, mid, PAD, rank, type Layout } from './kit'
 import { grid } from './stack'
 
-const TW = 74, TH = 45, SH = 12
+const TW = 72, TH = 80
 
 export const tiles: Layout = {
-  name: 'Tiles',
-  says: 'two to a line, price as a button along the bottom (Vampire Survivors power ups)',
+  name: 'Big tiles',
+  says: 'two to a line: big icon on top, the name under it, the price at the bottom, the level in the corner',
   draw: (g, f) => grid(g, 2, TW, TH, 2, f, (s, x, y, st) => {
-    const r = lv(s), sy = y + TH - SH - 2, buy = s.ok
+    const r = lv(s), lines = wrap(s.name, TW - 12), cx = x + TW / 2
     face(g, x, y, TW, TH, st)
-    g.globalAlpha = fade(s)
-    s.art(g, s.item ? x + 9 : x + (TW >> 1), s.item ? y + 9 : y + (TH - SH - 2 >> 1))
-    g.globalAlpha = 1
-    if (r) rank(g, r, x + TW - 4 - tinyWidth(r), sy - 7, s.done ? UI.accent : UI.dim)
-    if (s.item) wrap(s.name, TW - 23).forEach((l, i) => text(g, l, x + 20, y + 10 + i * 9, ink(s, st)))
-    box(g, x + 2, sy, TW - 4, SH, buy ? UI.gold : s.done ? UI.accent : UI.line, buy ? st ? LIT : BUY : UI.night)
-    mid(g, s, x + (TW >> 1), sy + 9, st > 0)
+    art(g, s, cx, y + 26)
+    if (r) rank(g, r, x + TW - PAD - tinyWidth(r), y + PAD, UI.dim)
+    lines.forEach((l, i) => text(g, l, cx, y + 55 + (i * 2 + 1 - lines.length) * 5, ink(s, st), 'c'))
+    mid(g, s, cx, y + 73, st > 0)
     if (s.fresh) dot(g, x + TW - 5, y + 2)
   }),
 }

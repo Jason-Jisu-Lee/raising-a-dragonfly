@@ -4,12 +4,12 @@ import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { hovered } from '../../ui/parts/hovered'
 import { box } from '../../ui/parts/panel'
-import { text } from '../../ui/text/text'
+import { text, width } from '../../ui/text/text'
 import { strange } from '../../world/unknown/look'
 import { ring, SR, SX, SY } from './ring'
 import { SAY } from './words'
 
-const CW = 260, CH = 154 + SAY.lines.length * 12, CX = W - CW >> 1, CY = H - CH >> 1, BW = 54, BH = 15, BX = W - BW >> 1, BY = CY + CH - 22, ZW = 120, ZH = 56, ZX = W - ZW >> 1, ZY = CY + 26, GUARD = 300, FADE = 300
+const CW = Math.max(260, Math.max(...SAY.lines.map(width)) + 24 & ~1), CH = 154 + SAY.lines.length * 12, CX = W - CW >> 1, CY = H - CH >> 1, BW = 54, BH = 15, BX = W - BW >> 1, BY = CY + CH - 22, ZW = 120, ZH = 56, ZX = W - ZW >> 1, ZY = CY + 26, GUARD = 300, FADE = 300
 const shade = ctx(mk(W, H))
 shade.fillStyle = UI.night
 shade.fillRect(0, 0, W, H)

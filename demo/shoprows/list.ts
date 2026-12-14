@@ -1,10 +1,6 @@
 import { bar } from './bar'
-import { button } from './button'
-import { chips } from './chips'
-import { fill } from './fill'
-import { icons } from './icons'
-import { one } from './one'
-import { stripe } from './stripe'
+import { price } from './price'
 import { tiles } from './tiles'
+import { two } from './two'
 
-export const LAYOUTS = [one, tiles, button, icons, bar, stripe, chips, fill]
+export const LAYOUTS = [two, bar, tiles, price]

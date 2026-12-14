@@ -9,16 +9,17 @@ import { veil } from '../../ui/parts/veil'
 import { upgradeCard } from '../../ui/shop/card'
 import { jig, now } from '../../ui/shop/plan'
 import { SAMPLES } from './data'
-import type { Layout, Out } from './kit'
+import type { Layout, Out, Rect } from './kit'
 
 const FLASH = .3
 
 export function live(l: Layout) {
-  let hot = -1, down = -1, out: Out = [[0, 0, 0, 0], []]
-  const no: number[] = [], won: number[] = [], at = (x: number, y: number) => out[1].findIndex(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h)
-  const f = { st: (i: number) => i === down ? 2 : i === hot ? 1 : 0, jig: (i: number) => jig(no[i]) }
+  let hot = -1, down = -1, out: Out = [[0, 0, 0, 0], [], 0]
+  const no: number[] = [], won: number[] = [], on = (x: number, y: number, [a, b, w, h]: Rect) => x >= a && x < a + w && y >= b && y < b + h, at = (x: number, y: number) => out[1].findIndex(r => on(x, y, r))
+  const f = { st: (i: number) => i === down ? 2 : i === hot ? 1 : 0, jig: (i: number) => jig(no[i]), top: 0 }
   return {
     l,
+    wide: () => out[0][2],
     move(x: number, y: number) {
       const i = at(x, y)
       if (i >= 0 && i !== hot) sound('tap')
@@ -33,11 +34,12 @@ export function live(l: Layout) {
       else no[i] = now(), sound('tired')
     },
     lift: () => void (down = -1),
+    roll: (x: number, y: number, d: number) => void (on(x, y, out[0]) && (f.top += d * out[2])),
     draw(g: Ctx) {
       veil(g, to => void (out = l.draw(to, f)))
       out[1].forEach(([x, y, w, h], i) => {
         const u = now() - (won[i] ?? -9), d = u * 10 | 0
-        if (u >= FLASH) return
+        if (u >= FLASH || !w) return
         g.globalAlpha = 1 - u / FLASH
         g.fillStyle = d ? UI.gold : '#fff'
         g.fillRect(x - d, y - d - 1, w + d * 2, 1)
