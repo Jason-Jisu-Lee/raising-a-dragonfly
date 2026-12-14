@@ -3,15 +3,15 @@ import { UI } from '../../data/look/palette'
 import { icon } from '../parts/icons'
 import { box, panel } from '../parts/panel'
 import { DX, LOW, Y } from './plan'
-import { fits, row, TALL, type Look } from './row'
+import { row, TALL, WIDE, type Look } from './row'
 import type { Zones } from './zones'
 
-export const PITCH = TALL + 2, IN = 4
-const MOST = LOW - Y - IN * 2, LOCK = 15, STEP = LOCK + 2
+export const GAP = 4, PITCH = TALL + GAP, IN = 4
+const MOST = LOW - Y - IN * 2, LOCK = 15, STEP = LOCK + 2, PER = (WIDE + 2) / STEP | 0
 
 export function drawer(g: Ctx, z: Zones, looks: [string, Look, number][], locks: number[], top: number) {
-  const fit = Math.max(STEP * 2, ...looks.map(([, k]) => fits(k))), lines = Math.ceil(locks.length / Math.max(1, (fit + 2) / STEP | 0)), per = Math.ceil(locks.length / lines)
-  const full = looks.length * PITCH - 2 + lines * STEP, h = Math.min(MOST, Math.max(TALL, full)), w = full > h ? fit + 4 : fit, dw = w + IN * 2, x = DX - dw + IN, y = Y + IN
+  const lines = Math.ceil(locks.length / PER), per = Math.ceil(locks.length / lines)
+  const full = looks.length * PITCH + (lines ? lines * STEP - 2 : -GAP), h = Math.min(MOST, Math.max(TALL, full)), w = full > h ? WIDE + 4 : WIDE, dw = w + IN * 2, x = DX - dw + IN, y = Y + IN
   top = Math.max(0, Math.min(top, full - h))
   z.add('list', DX - dw, Y, dw, h + IN * 2)
   panel(g, DX - dw, Y, dw, h + IN * 2, UI.border, UI.night)
@@ -22,8 +22,8 @@ export function drawer(g: Ctx, z: Zones, looks: [string, Look, number][], locks:
   looks.forEach(([id, k, jig], i) => {
     const ry = y + i * PITCH - top
     if (ry + TALL <= y || ry >= y + h) return
-    z.add(id, x, ry, fit, TALL, y, y + h)
-    row(g, k, x + jig, ry, fit)
+    z.add(id, x, ry, WIDE, TALL, y, y + h)
+    row(g, k, x + jig, ry)
   })
   locks.forEach((jig, i) => {
     const lx = x + i % per * STEP, ly = y + looks.length * PITCH - top + (i / per | 0) * STEP
