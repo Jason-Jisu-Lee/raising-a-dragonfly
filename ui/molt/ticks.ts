@@ -3,7 +3,7 @@ import { UI } from '../../data/look/palette'
 import { panel } from '../parts/panel'
 import { text, width } from '../text/text'
 import { icon } from './icon'
-import { B, count, fit, glow, R } from './plan'
+import { B, count, fit, glow, label, R } from './plan'
 
 const MOST = 20, WIDE = MOST * 3 + 9, TALL = 26, X = R - WIDE, Y = B - TALL
 
@@ -12,7 +12,7 @@ export function ticks(g: Ctx, t: number, of: number, n: string, pop: number) {
   panel(g, X, Y, WIDE, TALL, UI.line, UI.night)
   icon(g, X + 3, Y + 3)
   count(g, n, X + 18 + width(n), Y + 12, pop)
-  text(g, secs + 's', X + WIDE - 5, Y + 12, UI.text, 'r')
+  text(g, label(t), X + WIDE - 5, Y + 12, UI.text, 'r')
   for (let i = Math.ceil(of); i--;) {
     const x = X + 5 + i * 3
     g.fillStyle = UI.line

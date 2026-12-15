@@ -3,7 +3,7 @@ import { UI } from '../../data/look/palette'
 import { disc } from '../parts/disc'
 import { text } from '../text/text'
 import { icon } from './icon'
-import { B, count, fit, R } from './plan'
+import { B, count, fit, label, R } from './plan'
 
 const RAD = 10, CX = R - RAD - 1, CY = B - RAD - 1, BAND: number[][] = []
 for (let j = -RAD; j <= RAD; j++) for (let i = -RAD; i <= RAD; i++) {
@@ -21,6 +21,6 @@ export function ring(g: Ctx, t: number, of: number, n: string, pop: number) {
   g.fillStyle = UI.gold
   if (pop) for (const [i, j] of BAND) g.fillRect(CX + i, CY + j, 1, 1)
   g.globalAlpha = 1
-  text(g, String(Math.ceil(t)), CX + .5, CY + 4, UI.text, 'c')
+  text(g, label(t, ''), CX + .5, CY + 4, UI.text, 'c')
   fit(x + 1, CY - RAD, R - x - 1, RAD * 2 + 1)
 }

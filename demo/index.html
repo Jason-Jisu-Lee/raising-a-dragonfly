@@ -20,9 +20,9 @@ iframe{flex:1;border:0}
 <script>
 const game = (ask, set) => 'game.html?' + ask + (set ? '&set=' + encodeURIComponent(JSON.stringify(set)) : '')
 const BUTTERFLIES = { quest: 13, count: 1 }
-const MOLTED = { molts: 32, bulk: 3.392, morph: { n: 11 }, levels: { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1, Adaptation: 1 } }
+const MOLTED = { molts: 60, bulk: 8.789, morph: { n: 48 }, levels: { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1, Adaptation: 1 } }
 const GROUPS = [
-  ['Objective highlight', [...['1 Breath', '2 Marker', '3 Underline', '4 Brackets', '5 Reward glow', '6 Quiet'].map((n, i) => [n, game('quest=' + (i + 1), BUTTERFLIES)]), ['Now: shine', game('quest=0', BUTTERFLIES)]]],
+  ['Objective highlight', [...['1 Yellow text', '2 Blink', '3 Highlight bar', '4 Slide in', '5 New tag', '6 Arrow'].map((n, i) => [n, game('quest=' + (i + 1), BUTTERFLIES)]), ['Now: shine', game('quest=0', BUTTERFLIES)]]],
   ['More upgrades below', [...['1 Chevron', '2 Fade', '3 Count', '4 Gold bar', '5 Pulse'].map((n, i) => [n, game('more=' + (i + 1))]), ['Now', game('more=6')]]],
   ['Molt bar', ['1 Line', '2 Ring', '3 Ticks', '4 Chip', '5 Sliver'].map((n, i) => [n, game('molt=' + (i + 1), MOLTED)])],
   ['Narration music', [['1', 'narration.html?n=1'], ['2', 'narration.html?n=2'], ['3', 'narration.html?n=3'], ['Now: silent', 'narration.html?n=0']]],

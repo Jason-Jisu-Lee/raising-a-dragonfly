@@ -2,15 +2,15 @@ import { sound } from '../../audio/player/sound'
 import type { Ctx } from '../../core/screen/canvas'
 import { save } from '../../core/save/save'
 import { LOOK } from '../../data/game/demo'
-import { breath } from './breath'
-import { corners } from './corners'
-import { glow } from './glow'
+import { arrow } from './arrow'
+import { band } from './band'
+import { flash } from './blink'
 import type { Spot } from './look'
-import { marker } from './marker'
-import { quiet } from './quiet'
-import { underline } from './underline'
+import { slide } from './slide'
+import { tag } from './tag'
+import { yellow } from './yellow'
 
-const LOOKS = [breath, marker, underline, corners, glow, quiet], EVERY = [30, 30, 45, 45, 30, 0], LOOP = 14, GAP = .6, COUNT = 6, AGAIN = 9
+const LOOKS = [yellow, flash, band, slide, tag, arrow], EVERY = [30, 30, 30, 30, 0, 30], LOOP = 14, GAP = .6, COUNT = 6, AGAIN = 9
 let from = -1, lap = -1, woke = -9, turned = -9, counted = save.count
 
 export function pick(g: Ctx, u: number, draw: (g: Ctx, dy?: number, up?: number, n?: number) => void, s: Spot) {

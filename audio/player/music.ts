@@ -7,8 +7,8 @@ const bins = new Uint8Array(512), LOUD = .6
 let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = []
 
 const level = () => save.mute ? 0 : (save.vol / 5) ** 2 * LOUD
-const go = () => void (save.vol && !quiet && !turn && list.length && el.play().catch(() => {}))
-let quiet = false, turn = 0, nap = 0
+const go = () => void (save.vol && !quiet && !turn && !gone && list.length && el.play().catch(() => {}))
+let quiet = false, turn = 0, nap = 0, gone = false
 
 function shuffle(n: number[]) {
   for (let i = n.length; i-- > 1;) {
@@ -79,6 +79,11 @@ export function reshuffle() {
   bag = shuffle(list.map((_, i) => i))
   const i = after()
   ac ? play(i) : (at = i)
+}
+
+export function away(on: boolean) {
+  gone = on
+  if (ac) void (on ? el.pause() : go())
 }
 
 export function hush(on: boolean) {

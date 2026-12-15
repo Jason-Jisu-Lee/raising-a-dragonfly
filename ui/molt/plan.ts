@@ -1,9 +1,12 @@
+import { full } from '../../core/save/molt'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { text, width } from '../text/text'
 
 export const R = W - 4, B = H - 6, SEC = width('20s'), BOX = [0, 0, 0, 0]
+
+export const label = (t: number, unit = 's') => full() ? 'Max' : Math.ceil(t) + unit
 
 export const fit = (x: number, y: number, w: number, h: number) => void (BOX[0] = x, BOX[1] = y, BOX[2] = w, BOX[3] = h)
 

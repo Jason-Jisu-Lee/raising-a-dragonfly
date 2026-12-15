@@ -1,6 +1,6 @@
 import { clamp } from '../../core/math/clamp'
 import { num, short } from '../../core/math/num'
-import { due, each, left } from '../../core/save/molt'
+import { due, each, full, left } from '../../core/save/molt'
 import { morph, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { LOOK } from '../../data/game/demo'
@@ -26,6 +26,6 @@ export const molts = {
     veil(g, to => look(to, t, due(), short(seen), clamp(1 - (now - at) / POP)))
   },
   tip(g: Ctx) {
-    if (hot && BOX[2]) note(g, [pct(each()) + ' next molt', pct(save.bulk) + ' of base damage and health', morph.n + ' this run'], BOX[0] - 3, B, true, true, undefined, true)
+    if (hot && BOX[2]) note(g, [...full() ? [] : [pct(each()) + ' next molt'], pct(save.bulk) + ' of base damage and health', morph.n + ' this run'], BOX[0] - 3, B, true, true, undefined, true)
   },
 }

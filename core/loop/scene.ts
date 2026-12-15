@@ -11,4 +11,5 @@ export type Scene = {
   click(x: number, y: number, b?: number): void
   lift(): void
   roll(d: number): boolean
+  away?(): void
 }
