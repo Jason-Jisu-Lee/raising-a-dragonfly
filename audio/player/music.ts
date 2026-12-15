@@ -1,13 +1,13 @@
 import { save, store } from '../../core/save/save'
 import { hear } from './hear'
-import { FRONT, GAME } from './tracks'
+import { FRONT, GAME, STORY } from './tracks'
 
 export const GAP = 2600, FADE = 1500
 const bins = new Uint8Array(512), LOUD = .6
 let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = []
 
 const level = () => save.mute ? 0 : (save.vol / 5) ** 2 * LOUD
-const go = () => void (save.vol && !quiet && !turn && el.play().catch(() => {}))
+const go = () => void (save.vol && !quiet && !turn && list.length && el.play().catch(() => {}))
 let quiet = false, turn = 0, nap = 0
 
 function shuffle(n: number[]) {
@@ -31,6 +31,7 @@ function after() {
 }
 
 function play(i: number) {
+  if (!list.length) return el.pause()
   at = i % list.length
   bag = bag.filter(n => n !== at)
   el.src = list[at][1]
@@ -59,8 +60,8 @@ export function wake() {
   play(at)
 }
 
-export function mood(game: boolean) {
-  const next = game ? GAME : FRONT
+export function mood(game?: boolean) {
+  const next = game ? GAME : game == null ? STORY : FRONT
   if (next === list) return
   begin(next)
   if (!ac) return
@@ -121,4 +122,4 @@ export function toggle() {
 export const silent = () => save.mute || !(save.vol || save.fx)
 export const tracks = () => GAME.map(t => t[0])
 export const pick = (i: number) => void (list === GAME && play(i))
-export const playing = () => ac && save.vol ? list[at][0] : ''
+export const playing = () => ac && save.vol && list[at]?.[0] || ''

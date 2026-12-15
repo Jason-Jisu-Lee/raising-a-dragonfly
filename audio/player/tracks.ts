@@ -7,6 +7,7 @@ import together from '../../assets/audio/soundtrack/11_together.ogg'
 import searching from '../../assets/audio/soundtrack/12_searching_along_the_horizon.ogg'
 
 export const FRONT = [['Raising a Dragonfly', anthem]]
+export const STORY: typeof FRONT = []
 export const GAME = [
   ['You Again', again], ["Summer's End", summer], ['Another Flight', another],
   ['Gliding Along the Horizon', gliding], ['Together', together], ['Searching Along the Horizon', searching],

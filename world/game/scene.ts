@@ -4,7 +4,7 @@ import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
-import { adapt } from '../../core/save/adapt'
+import { molt } from '../../core/save/molt'
 import { shed } from '../../core/save/shed'
 import { instore, past } from '../../core/save/armed'
 import { level, own, progress, save, store } from '../../core/save/save'
@@ -45,7 +45,7 @@ function paint(g: Ctx, full: boolean) {
   else if (!home && full) {
     if (G.bird > 0) shadow(g, G.bird)
     ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
-    if (G.news >= NEWS.wait) unlocked(g, G.news - NEWS.wait)
+    if (G.news >= NEWS.wait && since() >= 0) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
     if (G.spot) spot(g, G.spot, ui.spot(), G.spun)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
@@ -84,7 +84,7 @@ export const stage1: Scene = {
     if (!peek) {
       watch(sim, dt)
       summon(dt)
-      if (G.news >= 0 && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
+      if (G.news >= 0 && (G.news < NEWS.wait || since() >= 0) && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (save.caught[h.kind] ?? 0) >= (h.n ?? 1) && !save.tips.includes(h.kind))
       if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]
       const ripe = !G.spot && own('clamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
@@ -121,7 +121,8 @@ export const stage1: Scene = {
       if (darting()) G.back = -DUSK
     }))))
     save.time += dt
-    adapt(save.lap += dt)
+    save.lap += dt
+    molt(dt)
     if (where.stage > 1) save.deep += dt
     if ((G.kept += dt) < 5) return
     G.kept = 0

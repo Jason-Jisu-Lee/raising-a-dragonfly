@@ -2,14 +2,14 @@ import { FIGHT } from '../../data/dragonfly/fight'
 import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
 import { ALSO, AREAS, cost, FLAT, KINDS, UPGRADES } from '../../data/lair/upgrades'
-import { ADAPT, rise } from '../../data/game/adapt'
+import { MOLT } from '../../data/game/molt'
 import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, thrift: false, all: false, keep: true,
   time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
-  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, deep: 0, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0, slain: [] as number[], tips: [] as string[], most: 0,
+  known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, deep: 0, mourned: false, looked: false, marked: false, ended: false, rare: false, slot: 0, slain: [] as number[], tips: [] as string[], most: 0, molts: 0, bulk: 0,
 })
 
 function read(key = KEY, none = '{}') {
@@ -36,12 +36,12 @@ const per = (name: string) => AREAS.includes(name) ? save.far : KINDS.includes(n
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * per(name) * (SHARE.includes(UPGRADES[name][0]) && !FLAT.includes(name) ? BASE[UPGRADES[name][0]] : 1) : 0
 export const extra = (name: string) => ALSO[name][1] * per(name) * (SHARE.includes(ALSO[name][0]) ? BASE[ALSO[name][0]] : 1)
 
-export const morph = { t: 0, ...was }
+export const morph = { t: 0, n: 0, bag: [] as number[], ...was }
 
 export function grow() {
   Object.assign(STAT, BASE)
   for (const [name, [stat]] of Object.entries(UPGRADES)) if (!FLAT.includes(name)) STAT[stat] += gain(name) * level(name)
-  for (const s of ADAPT.stats) STAT[s] = +(STAT[s] * (1 + STAT.adapt * rise(morph.t))).toFixed(2)
+  for (const s of MOLT.stats) STAT[s] = +(STAT[s] + BASE[s] * save.bulk).toFixed(2)
   for (const name of FLAT) STAT[UPGRADES[name][0]] = +(STAT[UPGRADES[name][0]] + gain(name) * level(name)).toFixed(2)
   for (const [name, [stat]] of Object.entries(ALSO)) STAT[stat] += extra(name) * level(name)
   for (const [stat, most] of Object.entries(CAP)) STAT[stat as Stat] = Math.min(STAT[stat as Stat], most)
@@ -71,8 +71,9 @@ export function store() {
   keep()
 }
 
-export function adopt(kept: Partial<typeof save> = {}) {
+export function adopt(kept: Partial<typeof save> = {}, grown?: Partial<typeof morph>) {
   Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, thrift: save.thrift, all: save.all })
+  Object.assign(morph, { t: 0, n: 0, bag: [] }, grown)
   grow()
   store()
 }

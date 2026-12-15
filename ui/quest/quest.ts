@@ -3,12 +3,14 @@ import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
 import type { Ctx } from '../../core/screen/canvas'
 import { save } from '../../core/save/save'
+import { LOOK } from '../../data/game/demo'
 import { UI } from '../../data/look/palette'
 import { QUESTS } from '../../data/game/quests'
 import { banner } from '../parts/banner'
 import { gauge } from '../parts/bar'
 import { icon, orb } from '../parts/icons'
 import { text, width } from '../text/text'
+import { pick } from './pick'
 import { pop } from './pop'
 import { shine } from './shine'
 
@@ -48,11 +50,11 @@ export function owed() {
 export const since = () => (sync(), now() - at - HOLD - SLIDE * 2)
 export const lit = () => !!done && landed() > 0 && now() - at - WAIT - FLY - (landed() - 1) * GAP < GLOW
 
-function track(g: Ctx, q: Quest, got: number, col: string, dx: number, tick: boolean, dy = 0) {
+function track(g: Ctx, q: Quest, got: number, col: string, dx: number, tick: boolean, dy = 0, up = 0) {
   const l = L + dx, p = pay(q), y = dy + low(q), py = y + under(q)
   text(g, q.text, l, T + dy, col, undefined, UI.panel)
   if (q.hint) text(g, q.hint, l, T + LINE + dy, UI.text, undefined, UI.panel)
-  if (q.n > 1) gauge(g, l, T + 7 + y, BAR, got / q.n, UI.accent), text(g, `${got} / ${q.n}`, l + BAR + 6, T + 13 + y, UI.accent, undefined, UI.panel)
+  if (q.n > 1) gauge(g, l, T + 7 + y, BAR, got / q.n, UI.accent), text(g, `${got} / ${q.n}`, l + BAR + 6, T + 13 + y - up, UI.accent, undefined, UI.panel)
   if (p) text(g, p, q.blood ? l + 9 : l, T + 13 + py, UI.gold, undefined, UI.panel)
   if (q.blood) orb(g, l + 3, T + 9 + py, '', UI.panel)
   if (tick) icon(g, 'tick', l + width(q.text) + 4, T - 6, UI.accent, UI.panel)
@@ -63,14 +65,17 @@ export function quest(g: Ctx, born: number) {
   const q = QUESTS[save.quest], t = now() - at
   if (done && t < HOLD + SLIDE) {
     track(g, done, done.n, UI.gold, -ease((t - HOLD) / SLIDE) * FAR, true)
-    banner(g, DONE, [done.text], t, HOLD)
+    banner(g, DONE, [], t, HOLD)
   } else if (q && born >= 0 && seen === save.quest) {
-    const u = Math.min(born, now() - come), w = wide(q), l = low(q) + under(q), draw = (to: Ctx, dy = 0) => track(to, q, save.count, UI.text, 0, false, dy)
+    const u = Math.min(born, now() - come), w = wide(q), l = low(q) + under(q), box = [L + w / 2 + 1.5, T + 4 + l / 2, w / 2 + 7.5, 17 + l / 2], draw = (to: Ctx, dy = 0, up = 0, n = save.count) => track(to, q, n, UI.text, 0, false, dy, up)
     if (!rung) sound('cork')
-    pop(g, u, draw, [L + w / 2 + 1.5, T + 4 + l / 2, w / 2 + 7.5, 17 + l / 2])
-    const v = (u - GLINT[0]) / GLINT[1]
-    if (v < 1 || save.count !== counted) [shone, counted] = [now(), save.count]
-    shine(g, v < 1 ? v : (now() - shone + GLINT[1]) % EVERY / GLINT[1], draw, L, w, T - 11, T - 11 + l)
+    if (LOOK.quest) pick(g, u, draw, { x: L, y: T, w, box, name: q.text, n: q.n, cx: L + BAR + 6, cy: T + 13 + low(q), pay: pay(q), px: q.blood ? L + 9 : L, py: T + 13 + l })
+    else {
+      pop(g, u, draw, box)
+      const v = (u - GLINT[0]) / GLINT[1]
+      if (v < 1 || save.count !== counted) [shone, counted] = [now(), save.count]
+      shine(g, v < 1 ? v : (now() - shone + GLINT[1]) % EVERY / GLINT[1], draw, L, w, T - 11, T - 11 + l)
+    }
   }
   rung ||= now() >= come
   if (!done) return

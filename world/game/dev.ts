@@ -1,4 +1,4 @@
-import { own, save } from '../../core/save/save'
+import { morph, own, save } from '../../core/save/save'
 import { view } from '../../core/screen/display'
 import type { Tool } from '../../ui/dev/console'
 import { DEMO } from '../../data/game/demo'
@@ -45,4 +45,4 @@ if (import.meta.env.DEV) {
     last = t
     return at
   }
-  Object.assign(globalThis, { peek: () => run.sim })}
+  Object.assign(globalThis, { peek: () => run.sim, run, save, morph })}

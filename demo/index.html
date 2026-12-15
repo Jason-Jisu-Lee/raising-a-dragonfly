@@ -7,24 +7,43 @@
 <style>
 html,body{height:100%;margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
 body{display:flex;flex-direction:column}
-nav{padding:10px 0 0;text-align:center;border-bottom:2px solid #33403c}
-button{border:2px solid #c9c0b2;border-bottom:0;background:#100d0b;color:#8f877b;font:inherit;padding:8px 18px;margin:0 3px;cursor:pointer}
+nav{padding:8px 0 0;text-align:center;border-bottom:2px solid #33403c}
+nav+nav{padding-top:6px}
+button{border:2px solid #c9c0b2;border-bottom:0;background:#100d0b;color:#8f877b;font:inherit;padding:6px 16px;margin:0 3px;cursor:pointer}
 button:hover{color:#e9e2d4}
 button.on{border-color:#c9a45c;color:#c9a45c}
 iframe{flex:1;border:0}
 </style>
 <nav></nav>
+<nav></nav>
 <iframe allow="autoplay"></iframe>
 <script>
-const PAGES = [['Evolution shop', 'evotree.html']]
-const frame = document.querySelector('iframe'), tabs = PAGES.map(([name, src]) => {
-  const b = document.querySelector('nav').appendChild(document.createElement('button'))
+const game = (ask, set) => 'game.html?' + ask + (set ? '&set=' + encodeURIComponent(JSON.stringify(set)) : '')
+const BUTTERFLIES = { quest: 13, count: 1 }
+const MOLTED = { molts: 32, bulk: 3.392, morph: { n: 11 }, levels: { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1, Adaptation: 1 } }
+const GROUPS = [
+  ['Objective highlight', [...['1 Breath', '2 Marker', '3 Underline', '4 Brackets', '5 Reward glow', '6 Quiet'].map((n, i) => [n, game('quest=' + (i + 1), BUTTERFLIES)]), ['Now: shine', game('quest=0', BUTTERFLIES)]]],
+  ['More upgrades below', [...['1 Chevron', '2 Fade', '3 Count', '4 Gold bar', '5 Pulse'].map((n, i) => [n, game('more=' + (i + 1))]), ['Now', game('more=6')]]],
+  ['Molt bar', ['1 Line', '2 Ring', '3 Ticks', '4 Chip', '5 Sliver'].map((n, i) => [n, game('molt=' + (i + 1), MOLTED)])],
+  ['Narration music', [['1', 'narration.html?n=1'], ['2', 'narration.html?n=2'], ['3', 'narration.html?n=3'], ['Now: silent', 'narration.html?n=0']]],
+  ['Evolution shop', [['Lanes', 'evotree.html']]],
+]
+const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')
+const tab = (bar, name, go) => {
+  const b = bar.appendChild(document.createElement('button'))
   b.textContent = name
   b.onclick = () => {
-    frame.src = src
-    tabs.forEach(t => t.classList.toggle('on', t === b))
+    for (const t of bar.children) t.classList.toggle('on', t === b)
+    go()
   }
   return b
-})
-tabs[Math.max(0, PAGES.findIndex(p => p[1] === location.hash.slice(1) + '.html'))]?.click()
+}
+const at = location.hash.slice(1).split('-').map(Number)
+GROUPS.map(([name, pages], i) => tab(high, name, () => {
+  low.replaceChildren()
+  pages.map(([label, src], j) => tab(low, label, () => {
+    frame.src = src
+    history.replaceState(0, '', `#${i}-${j}`)
+  }))[i === at[0] && at[1] || 0].click()
+}))[at[0] || 0].click()
 </script>

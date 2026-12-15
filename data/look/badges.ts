@@ -19,10 +19,10 @@ const gold = (art: string[]) => art.map(r => r.replace(/[#orpd]/g, c => ({ '#': 
 
 export const BADGES: Record<string, string[]> = {
   'Sharp Jaws': JAWS, 'Sharper Jaws': gold(JAWS),
-  'Strong Heart': HEART, 'Stronger Heart': gold(HEART),
+  'Strong Heart': HEART,
   'Thick Skin': ['..ooo...ooo..', '.ooooo.ooooo.', 'oorrrooorrroo', 'orrprrorrrrro', 'orprrrrrrrrro', 'orrrrrrrrrrro', '.orrrrrrrrro.', '..orrrrrrro..', '...orrrrro...', '....orrro....', '.....ooo.....'],
   'Long Wings': WINGS, 'Longer Wings': gold(WINGS),
-  'Efficient Lungs': LUNGS, 'More Efficient Lungs': gold(LUNGS),
+  'Efficient Lungs': LUNGS,
   'Fast Recovery': ['', '.......yyy...', '......yyy....', '.....yyy.....', '....yyyyyyy..', '.......yyy...', '......yyy....', '.....yyy.....', '....yyy......', '....y........'],
   'Slow Mend': ['', '.....lll.....', '.....lll.....', '.....lll.....', '.lllllllllll.', '.lllllllllll.', '.lllllllllll.', '.....lll.....', '.....lll.....', '.....lll.....'],
   Molts: ['', '...ooo.......', '..o...o......', '..o...o.###..', '..o...o#####.', '..o...o#####.', '..o...o#####.', '..o...o#####.', '..o...o.###..', '...ooo.......'],

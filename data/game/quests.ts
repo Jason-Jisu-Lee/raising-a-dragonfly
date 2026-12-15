@@ -1,7 +1,7 @@
 import type { Kind } from '../enemies/enemies'
 
 export const REVEAL = 2, ARMED = 'armed', LINGER = 1.5
-export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'auto' | 'hatch' | 'marsh' | 'molts' | 'giant' | 'evolve' |`buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
+export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'auto' | 'clamp' | 'hatch' | 'marsh' | 'molts' | 'giant' | 'evolve' |`buy ${Kind}`; n: number; blood: number; text: string; hint?: string; gives?: string; arms?: boolean }[] = [
   { kind: 'fruitfly', n: 3, blood: 5, text: 'Kill 3 Fruit Flies' },
   { kind: 'look', n: 1, blood: 5, text: 'View Fruit Fly details by clicking it' },
   { kind: 'self', n: 1, blood: 8, text: 'View Dragonfly details' },
@@ -13,6 +13,7 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'auto' |
   { kind: 'mayfly', n: 1, blood: 0, gives: 'Lair Expansion', arms: true, text: 'Kill 1 Mayfly' },
   { kind: 'auto', n: 1, blood: 125, text: 'Learn Auto-Target from the Lair' },
   { kind: 'ladybug', n: 1, blood: 0, gives: 'Access the Lair without returning', text: 'Kill 1 Ladybug' },
+  { kind: 'clamp', n: 1, blood: 200, text: 'Learn Clamp from the Lair' },
   { kind: 'hatch', n: 1, blood: 300, text: 'Hatch a second Dragonfly from the Lair' },
   { kind: 'butterfly', n: 3, blood: 350, text: 'Kill 3 Butterflies' },
   { kind: 'junebeetle', n: 3, blood: 400, text: 'Kill 3 June Beetles' },

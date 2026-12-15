@@ -1,7 +1,6 @@
-import { grow, morph, save } from './save'
+import { morph, save } from './save'
 
 export function shed() {
-  morph.t = 0
+  Object.assign(morph, { t: 0, n: 0 })
   save.slain = []
-  grow()
 }

@@ -2,6 +2,7 @@ import { sound } from '../../audio/player/sound'
 import { clamp } from '../../core/math/clamp'
 import { afford, buy as learn, progress, save, store } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { LOOK } from '../../data/game/demo'
 import { NEWS } from '../../data/game/hints'
 import { QUESTS } from '../../data/game/quests'
 import { GOALS, SPECIAL } from '../../data/lair/open'
@@ -30,7 +31,7 @@ type Entry = [string, Look, number]
 
 export function shopRail(buy: () => void, learned: (name: string) => void) {
   const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair)
-  let on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
+  let on = LOOK.more ? 'Instinct' : PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
   const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
   const tab = () => names().includes(on) ? on : names()[0]
   const rank = () => (listed(0, false).find(t => t.name === tab())?.items ?? []).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))

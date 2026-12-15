@@ -4,15 +4,11 @@ import TABS from './list.json'
 
 const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Sharp Jaws': ['power', .25],
-  'Sharper Jaws': ['power', .5],
   'Strong Heart': ['health', .25],
-  'Stronger Heart': ['health', .5],
   'Thick Skin': ['health', 1],
   'Hard Shell': ['armor', 1],
   'Long Wings': ['speed', .1],
-  'Longer Wings': ['speed', .2],
   'Efficient Lungs': ['stamina', .12],
-  'More Efficient Lungs': ['stamina', .25],
   'Fast Recovery': ['rest', .1],
   'Slow Mend': ['mend', 1],
   'Molts': ['molt', 1],
@@ -39,7 +35,6 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Second Helping': ['tenth', .25],
   'Ghost Prey': ['ghost', 1],
   'Quick Hatch': ['egg', 5],
-  'Clean Molt': ['renew', 1],
   'Evasion': ['dodge', .05],
   'Counter': ['counter', 1],
   'Frenzy': ['frenzy', 1],
@@ -69,7 +64,7 @@ const COST: Record<string, number[]> = {
 
 export const FLAT = ['Thick Skin']
 export const AREAS = ['Migration'], KINDS = ['First Blood']
-export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Longer Wings': ['turn', 25 / DEG], 'Migration': ['health', .25], 'First Blood': ['health', .05] }
+export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Migration': ['health', .25], 'First Blood': ['health', .05] }
 export const UPGRADES: Record<string, [stat: Stat, each: number, cost: number[]]> = Object.fromEntries(Object.entries(GIVES).map(([name, give]) => [name, [...give, COST[name] ?? []]]))
 const GROW: Record<string, number> = Object.fromEntries(TABS.flatMap(t => t.items).filter(i => i.grow).map(i => [i.name, i.grow]))
 export const cost = (name: string, n: number) => GROW[name] ? Math.ceil(UPGRADES[name][2][0] * GROW[name] ** n) : UPGRADES[name]?.[2][n]

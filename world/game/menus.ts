@@ -31,7 +31,7 @@ const begin = () => {
 export const story = intro(() => {
   enter()
   G.start = 0
-}, () => mood(true))
+}, () => mood(), () => mood(true))
 const saves = slotPick(i => {
   if (i !== save.slot) load(i)
   if (save.started) herald(begin, true)

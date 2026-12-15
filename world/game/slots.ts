@@ -1,5 +1,4 @@
-import { shed } from '../../core/save/shed'
-import { adopt, keep, morph, save, slots } from '../../core/save/save'
+import { adopt, keep, save, slots } from '../../core/save/save'
 import { slotPick } from '../../ui/front/slots'
 import { skip } from '../../ui/quest/quest'
 import { settle } from '../place/place'
@@ -13,9 +12,7 @@ export const stash = slotPick(i => {
 
 export function load(i: number) {
   const { got = 0, morph: grown, ...kept } = structuredClone(slots[i]?.started ? slots[i]! : {})
-  shed()
-  Object.assign(morph, grown)
-  adopt({ ...kept, slot: i })
+  adopt({ ...kept, slot: i }, grown)
   skip()
   save.got = got
   settle()

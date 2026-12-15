@@ -16,6 +16,7 @@ import { cools } from '../cool/cool'
 import { evolveButton } from '../evolve/button'
 import { devConsole, type Tool } from '../dev/console'
 import { recallButton, SPOT } from '../recall/button'
+import { molts } from '../molt/bar'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
 import { ribbon } from '../parts/ribbon'
@@ -49,6 +50,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
+      molts.hover(x, y)
       const all = parts.map(p => live(p) && p.hover(x, y)), lid = levels.open() || all[1], on = [...all, lid ? shop.hover(-9, -9) : shop.hover(x, y)].some(Boolean)
       exact = !kills.hover(x, y) && !held && !cd.on() && x < 72 && y < 28
       if (levels.open()) songs.shut()
@@ -66,6 +68,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       life(g, edge)
       quest(g, born)
       if (sim) shop.draw(g, sim)
+      molts.draw(g)
       bar.draw(g, paused, silent(), reading())
       now(g, TRACK)
       if (out && !instore()) veil(g, to => pop(to, u, home.draw, SPOT))
@@ -76,6 +79,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       cd.tip(g)
       kills.tip(g)
       shop.tips(g)
+      molts.tip(g)
       end.draw(g, paused)
       dev.draw(g)
       side(g, G.eye)
