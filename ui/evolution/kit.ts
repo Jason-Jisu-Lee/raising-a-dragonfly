@@ -1,13 +1,13 @@
 import { shake } from '../../core/math/shake'
 import { blend, type Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
-import { CATS, EP, rootCost, type Node, type Tree } from './data'
+import { CATS, rootCost, type Node, type Tree } from '../../data/evolution/tree'
 
 export type State = { ep: number; lv: Record<string, number>; jig: string; at: number; got: string; when: number }
 type Zone = [id: string, x: number, y: number, w: number, h: number, round: boolean]
 
 let zones: Zone[] = [], last: Zone[] = []
-export const fresh = (ep = EP): State => ({ ep, lv: {}, jig: '', at: -9, got: '', when: -9 })
+export const fresh = (ep: number): State => ({ ep, lv: {}, jig: '', at: -9, got: '', when: -9 })
 export const now = () => performance.now() / 1000
 export const zone = (id: string, x: number, y: number, w: number, h: number, round = false) => void zones.push([id, x, y, w, h, round])
 export const hit = (x: number, y: number) => last.filter(([, a, b, w, h, round]) => round ? Math.abs(x - a - w / 2) + Math.abs(y - b - h / 2) <= w / 2 : x >= a && x < a + w && y >= b && y < b + h).pop()?.[0] ?? ''

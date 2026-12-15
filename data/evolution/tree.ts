@@ -1,7 +1,7 @@
 export type Node = { id: string; cat: number; name: string; says: string[]; art: string; cost: number; needs: string[] }
 type Raw = [name: string, says: string, art: string]
 
-export const EP = 16, STEP = [2, 4, 7], GAIN = { speed: 5, turn: 20, stamina: 10 }
+export const STEP = [2, 4, 7], GAIN = { speed: 5, turn: 20, stamina: 10 }
 export const rootCost = (lv: number) => Math.round(3 * 1.4 ** lv)
 
 export const CATS = [

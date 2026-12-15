@@ -5,7 +5,7 @@ import type { Ctx } from '../../core/screen/canvas'
 import { EVOLVE as E } from '../../data/game/evolve'
 import { H, W } from '../../data/look/screen'
 import { story } from '../../ui/parts/story'
-import { herald, lair } from './notices'
+import { evo, herald } from './notices'
 import { restart, run } from './run'
 import { G } from './state'
 
@@ -15,7 +15,7 @@ const words = story(E.words, () => {
   run.sim.away = true
   G.dusk = 1
   shed()
-  lair.open(1, () => herald(() => (progress('evolve'), restart(true))))
+  evo.open(() => herald(() => (progress('evolve'), restart(true))))
 }, 0, 0, E.page)
 
 export const rise = {

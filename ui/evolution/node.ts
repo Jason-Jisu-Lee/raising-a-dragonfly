@@ -1,8 +1,8 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
-import { badge } from '../../ui/parts/badge'
-import { text } from '../../ui/text/text'
-import { CATS, type Node, type Tree } from './data'
+import { badge } from '../parts/badge'
+import { text } from '../text/text'
+import { CATS, type Node, type Tree } from '../../data/evolution/tree'
 import { icon, ICONS } from './icons'
 import { flash, lv, rim, sway, tone, zone, type State } from './kit'
 

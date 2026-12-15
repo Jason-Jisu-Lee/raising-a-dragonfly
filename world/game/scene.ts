@@ -27,7 +27,7 @@ import { rise } from './evolve'
 import { summon } from './giant'
 import { input } from './input'
 import { depart, halt, info, layers, story, title, top, ui } from './menus'
-import { ask, card, dread, fate, herald, lair, mourn, omen, self } from './notices'
+import { ask, card, dread, fate, herald, indoors, lair, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
 import { onward, restart, run } from './run'
@@ -38,7 +38,7 @@ import { G } from './state'
 const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(), was = ctx(mk(W, H))
 
 function paint(g: Ctx, full: boolean) {
-  const home = lair.shown()
+  const home = indoors()
   if (home && !lair.viewing()) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
   else render(g, run.sim, G.clock, full && G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
   if (G.fade > 0) title.draw(g, G.fade)
@@ -63,7 +63,7 @@ export const stage1: Scene = {
     omen.update(dt)
     rise.update(dt)
     if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
-    const { sim } = run, peek = lair.viewing(), still = sim.away || lair.shown() && !peek
+    const { sim } = run, peek = lair.viewing(), still = sim.away || indoors() && !peek
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
@@ -142,7 +142,7 @@ export const stage1: Scene = {
     const dark = shade.n
     shade.n = 0
     if (G.fade > 0) title.over(g, k, G.fade, dark)
-    glow(g, k, lair.shown() ? 0 : G.fade > 0 ? G.fade : rise.hud(), dark)
+    glow(g, k, indoors() ? 0 : G.fade > 0 ? G.fade : rise.hud(), dark)
     reveal(g, k)
   },
   ...input,

@@ -5,10 +5,10 @@ import { FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { CM, DEG, FLY, STAMINA } from '../../data/dragonfly/flight'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { gem } from '../../ui/parts/icons'
-import { text, width } from '../../ui/text/text'
+import { gem } from '../parts/icons'
+import { text, width } from '../text/text'
 import { place } from '../../world/place/place'
-import { GAIN } from './data'
+import { GAIN } from '../../data/evolution/tree'
 import { lv, rim, sway, zone, type State } from './kit'
 import { dragon, WIDE, ZOOM } from './looks'
 import { pet } from './pet'
@@ -34,10 +34,10 @@ export function back(g: Ctx, s: State) {
   zone('ep', e - 4, 20, width(n) * 2 + 11, 18)
 }
 
-function fly(g: Ctx, tr: { body: boolean; wings: number; fangs: boolean }, level: number, t: number) {
-  const key = [tr.wings, tr.fangs].join(), z = Z * (tr.body ? ZOOM : 1)
+function fly(g: Ctx, tr: { body: boolean; wings: number; fangs: boolean }, t: number) {
+  const key = [save.color, tr.wings, tr.fangs].join(), z = Z * (tr.body ? ZOOM : 1)
   if (!made.has(key)) made.set(key, dragon(save.color, { wings: tr.wings, fangs: tr.fangs }))
-  const { f, cam } = (roam ??= pet(PW / Z, VH / Z))(Math.min(.05, t - was), t, level), ox = X + PW / 2 - cam.x * Z, oy = TOP + VH / 2 - cam.y * Z
+  const { f, cam } = (roam ??= pet())(Math.min(.05, t - was), t), ox = X + PW / 2 - cam.x * Z, oy = TOP + VH / 2 - cam.y * Z
   const [spr, sh] = made.get(key)!(f.heading, f.frame), S = Math.round(spr.width * z), x = Math.round(ox + f.x * Z - S / 2), y = Math.round(oy + (f.y - f.h * .7) * Z - S / 2)
   was = t
   g.imageSmoothingEnabled = false
@@ -57,7 +57,7 @@ export function side(g: Ctx, s: State, hot: string, t: number) {
   g.beginPath()
   g.rect(X, TOP, PW, VH)
   g.clip()
-  fly(g, { body: on(0), wings: on(1) ? WIDE : 0, fangs: on(2) }, own[1] + +(see === 1), t)
+  fly(g, { body: on(0), wings: on(1) ? WIDE : 0, fangs: on(2) }, t)
   g.restore()
   g.fillStyle = UI.line
   for (const [x, y, w, h] of [[X - 1, TOP - 1, PW + 2, 1], [X - 1, TOP + VH, PW + 2, 1], [X - 1, TOP, 1, VH], [X + PW, TOP, 1, VH]]) g.fillRect(x, y, w, h)

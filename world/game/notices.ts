@@ -6,6 +6,7 @@ import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT } from '../../data/dragonfly/fight'
 import { START } from '../../data/game/start'
 import { enemyCard } from '../../ui/enemy/card'
+import { evolution } from '../../ui/evolution/shop'
 import { flyCard } from '../../ui/fly/card'
 import { dialog } from '../../ui/parts/dialog'
 import { story } from '../../ui/parts/story'
@@ -21,7 +22,8 @@ const caught = () => Object.values(save.caught).reduce((a, b) => a + b, 0)
 const pool = (run: number) => [...START.lines, ...save.best > 0 ? [`Best run so far: ${Math.round(save.best).toLocaleString('en-US')} lifeblood`] : [], ...caught() ? [`${caught().toLocaleString('en-US')} prey caught, all time`] : [], ...run > 1 ? [`Run ${run}`] : []]
 let after = () => {}
 
-export const ask = dialog(), rare = rareIntro(), card = enemyCard(), self = flyCard(), lair = lairScreen(), dread = beingCard(() => (save.tips.push('being'), store()))
+export const ask = dialog(), rare = rareIntro(), card = enemyCard(), self = flyCard(), lair = lairScreen(), evo = evolution(), dread = beingCard(() => (save.tips.push('being'), store()))
+export const indoors = () => lair.shown() || evo.shown()
 
 const calls = [0, .6].map(edge => story([LINE], () => after(), edge, edge, READ))
 export const omen = { on: () => calls.some(c => c.on()), next: () => calls.forEach(c => c.next()), update: (dt: number) => calls.forEach(c => c.update(dt)), draw: (g: Ctx) => calls.forEach(c => c.draw(g)) }

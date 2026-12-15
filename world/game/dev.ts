@@ -1,9 +1,10 @@
 import { own, save } from '../../core/save/save'
 import { view } from '../../core/screen/display'
 import type { Tool } from '../../ui/dev/console'
+import { DEMO } from '../../data/game/demo'
 import { PLACES } from '../../data/game/map'
 import { where } from '../place/place'
-import { lair } from './notices'
+import { evo, lair } from './notices'
 import { restart, run } from './run'
 import { saved, stash } from './slots'
 
@@ -22,7 +23,7 @@ export const tools: (Tool | null)[] = import.meta.env.DEV ? [
   }],
   [() => 'Refill', () => Object.assign(run.sim, { stamina: 100, health: own('health') })],
   [() => 'Shop', () => lair.open(0)],
-  [() => 'Evo', () => lair.open(1)],
+  [() => 'Evo', () => evo.open(() => {})],
   [() => 'Die', () => run.sim.die()],
   [() => PLACES[where.stage - 1], () => {
     where.stage = where.stage % PLACES.length + 1
@@ -30,6 +31,9 @@ export const tools: (Tool | null)[] = import.meta.env.DEV ? [
   }],
   [view.name, view.next],
   [() => performance.now() < saved.until ? saved.word : 'Save', stash.open],
+  [() => DEMO.blur ? 'Blur on' : 'Blur off', () => {
+    DEMO.blur = !DEMO.blur
+  }],
 ] : []
 
 if (import.meta.env.DEV) {

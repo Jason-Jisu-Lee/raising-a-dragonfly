@@ -1,6 +1,6 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
-import type { Tree } from './data'
+import type { Tree } from '../../data/evolution/tree'
 import { ink, live, lv, wire, type State } from './kit'
 import { cell, crest } from './node'
 
