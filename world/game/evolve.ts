@@ -1,6 +1,7 @@
 import { clamp } from '../../core/math/clamp'
 import { shed } from '../../core/save/shed'
-import { progress } from '../../core/save/save'
+import { progress, wipe } from '../../core/save/save'
+import { gate } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { EVOLVE as E } from '../../data/game/evolve'
 import { H, W } from '../../data/look/screen'
@@ -15,7 +16,7 @@ const words = story(E.words, () => {
   run.sim.away = true
   G.dusk = 1
   shed()
-  evo.open(() => herald(() => (progress('evolve'), restart(true))))
+  evo.open(i => i === 0 ? (wipe(), restart(), Object.assign(G, { fade: 1, dusk: 0 })) : herald(() => (progress('evolve'), restart(true, false, undefined, i && gate(2)))))
 }, 0, 0, E.page)
 
 export const rise = {
