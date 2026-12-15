@@ -9,6 +9,7 @@ import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
+import { more } from '../parts/more/more'
 import { note } from '../parts/note'
 import { side as turn } from '../parts/side'
 import { text, width } from '../text/text'
@@ -24,7 +25,7 @@ import { sorter } from './sort'
 import { stats, sways, WIDE } from './stats'
 
 const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE = RULES[1] + 16, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, BAR = LX + CW + 6, SY = 14
+const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, SPAN = ROWS * PY - PY + CH, SY = 14
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
 export function lairScreen(peek = import.meta.env.DEV) {
@@ -147,13 +148,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
         row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
-      if (room()) {
-        const span = ROWS * PY - PY + CH, size = Math.round(span * ROWS / items().length)
-        g.fillStyle = UI.line
-        g.fillRect(BAR, TOP, 2, span)
-        g.fillStyle = UI.dim
-        g.fillRect(BAR, TOP + Math.round((span - size) * top / room()), 2, size)
-      }
+      if (room()) more(g, LX, TOP, CW + 8, SPAN, top * PY, SPAN + room() * PY)
       if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '', px, py)
       if (tip) note(g, tip[5].split('\n'), Math.min(tip[0] - 3, W - Math.max(...tip[5].split('\n').map(width)) - 14), tip[4], false, false, undefined, true)
       if (pin && on && short(on.name).length) note(g, [needs(on.name)], cell(hot)[0] + CW, cell(hot)[1] + CH + 2, true)

@@ -18,20 +18,28 @@ iframe{flex:1;border:0}
 <nav></nav>
 <iframe allow="autoplay"></iframe>
 <script>
-const game = (ask, set) => 'game.html?' + ask + (set ? '&set=' + encodeURIComponent(JSON.stringify(set)) : '')
-const BUTTERFLIES = { quest: 13, count: 1 }
-const MOLTED = { molts: 60, bulk: 8.789, morph: { n: 48 }, levels: { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1, Adaptation: 1 } }
+const game = set => 'game.html?set=' + encodeURIComponent(JSON.stringify(set))
+const OWNED = { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1, Adaptation: 1 }
 const GROUPS = [
-  ['Objective highlight', [...['1 Yellow text', '2 Blink', '3 Highlight bar', '4 Slide in', '5 New tag', '6 Arrow'].map((n, i) => [n, game('quest=' + (i + 1), BUTTERFLIES)]), ['Now: shine', game('quest=0', BUTTERFLIES)]]],
-  ['More upgrades below', [...['1 Chevron', '2 Fade', '3 Count', '4 Gold bar', '5 Pulse'].map((n, i) => [n, game('more=' + (i + 1))]), ['Now', game('more=6')]]],
-  ['Molt bar', ['1 Line', '2 Ring', '3 Ticks', '4 Chip', '5 Sliver'].map((n, i) => [n, game('molt=' + (i + 1), MOLTED)])],
-  ['Narration music', [['1', 'narration.html?n=1'], ['2', 'narration.html?n=2'], ['3', 'narration.html?n=3'], ['Now: silent', 'narration.html?n=0']]],
-  ['Evolution shop', [['Lanes', 'evotree.html']]],
+  ['Objective highlight', game({ quest: 13, levels: { Dart: 1 } }), ['New objective', 'Count goes up', '30 s reminder']],
+  ['More upgrades below', game({ keep: true }), ['In the hunt', 'In the Lair']],
+  ['Molt bar', game({ molts: 36, bulk: 3.692, morph: { n: 12 }, levels: OWNED }), ['Molt now']],
+  ['Narration', 'narration.html', ['From the start', 'Last page']],
 ]
 const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')
-const tab = (bar, name, go) => {
+let ready = false, name = ''
+const show = () => {
+  if (!ready) return
+  frame.contentWindow.focus()
+  frame.contentWindow.show(name)
+}
+frame.onload = () => {
+  ready = true
+  show()
+}
+const tab = (bar, label, go) => {
   const b = bar.appendChild(document.createElement('button'))
-  b.textContent = name
+  b.textContent = label
   b.onclick = () => {
     for (const t of bar.children) t.classList.toggle('on', t === b)
     go()
@@ -39,11 +47,15 @@ const tab = (bar, name, go) => {
   return b
 }
 const at = location.hash.slice(1).split('-').map(Number)
-GROUPS.map(([name, pages], i) => tab(high, name, () => {
+GROUPS.map(([group, src, shows], i) => tab(high, group, () => {
+  ready = false
+  frame.src = src
   low.replaceChildren()
-  pages.map(([label, src], j) => tab(low, label, () => {
-    frame.src = src
+  const all = shows.map((label, j) => tab(low, label, () => {
+    name = label
     history.replaceState(0, '', `#${i}-${j}`)
-  }))[i === at[0] && at[1] || 0].click()
-}))[at[0] || 0].click()
+    show()
+  }))
+  ;(all[i === at[0] && at[1]] ?? all[0]).click()
+}))[GROUPS[at[0]] ? at[0] : 0].click()
 </script>

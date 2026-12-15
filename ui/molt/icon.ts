@@ -1,12 +1,11 @@
-import { ctx, mk, type Ctx } from '../../core/screen/canvas'
-import { BADGES, INK } from '../../data/look/badges'
+import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 
-const art = mk(15, 15), to = ctx(art)
-for (const edge of [1, 0]) BADGES.Molts.forEach((row, j) => [...row].forEach((ch, i) => {
-  if (!INK[ch]) return
-  to.fillStyle = edge ? UI.panel : INK[ch]
-  to.fillRect(i + 1 - edge, j + 1 - edge, 1 + edge * 2, 1 + edge * 2)
-}))
+const HALF = [1, 2, 3, 3, 3, 2, 1]
 
-export const icon = (g: Ctx, x: number, y: number) => g.drawImage(art, x - 1, y - 1)
+export function icon(g: Ctx, x: number, y: number) {
+  for (const edge of [1, 0]) {
+    g.fillStyle = edge ? UI.panel : UI.text
+    HALF.forEach((n, j) => g.fillRect(x + 3 - n - edge, y + j - edge, n * 2 + 1 + edge * 2, 1 + edge * 2))
+  }
+}

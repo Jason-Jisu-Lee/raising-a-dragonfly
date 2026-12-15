@@ -4,7 +4,7 @@ import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { text, width } from '../text/text'
 
-const EDGE = .7, HOLD = 1, FIT = (W - 48) / 2, READ = (s: string) => .6 + s.length * .045
+const EDGE = .7, HOLD = 1, DROP = 12, FIT = (W - 48) / 2, READ = (s: string) => .6 + s.length * .045
 
 export type Page = (string | number)[]
 
@@ -15,11 +15,11 @@ function halves(s: string) {
 }
 
 function plan(page: Page, fixed?: number) {
-  const lines: [string, number][] = []
+  const lines: [string, number, number][] = []
   let t = 0
   page.forEach((p, i) => {
     if (typeof p === 'number') return
-    lines.push([p, t])
+    lines.push([p.trim(), t, p[0] === '\n' ? DROP : 0])
     const next = page[i + 1]
     t += typeof next === 'number' ? next : READ(p)
   })
@@ -64,11 +64,11 @@ export function story(pages: Page[], done: () => void, lead: number, back: numbe
       veil(g, t < lead ? t / lead : t > END ? 1 - (t - END) / back : 1)
       if (t < lead || t >= END) return
       const i = at(), { lines, end } = plans[i], u = t - starts[i]
-      lines.forEach(([line, a], j) => {
+      lines.forEach(([line, a, low], j) => {
         if (u < a) return
         layer.clearRect(0, 0, W, H)
         const rows = halves(line)
-        rows.forEach((row, k) => text(layer, row, W / 2, H / 2 + 14 + (j - lines.length / 2 + k - (rows.length - 1) / 2) * 22, UI.text, 'c', undefined, 2))
+        rows.forEach((row, k) => text(layer, row, W / 2, H / 2 + 14 + low + (j - lines.length / 2 + k - (rows.length - 1) / 2) * 22, UI.text, 'c', undefined, 2))
         dissolve(g, layer.canvas, 0, 0, Math.min(1, (u - a) / EDGE, (end - u) / EDGE))
       })
     },
