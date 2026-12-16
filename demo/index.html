@@ -19,12 +19,9 @@ iframe{flex:1;border:0}
 <iframe allow="autoplay"></iframe>
 <script>
 const game = set => 'game.html?set=' + encodeURIComponent(JSON.stringify(set))
-const OWNED = { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1, Adaptation: 1 }
 const NEW = { quest: 0, blood: 0, earned: 0, far: 1, got: 0, most: 0, runs: 0, time: 0, fed: false, tired: false, told: false, bird: false, mourned: false, looked: false, marked: false, rare: false, tips: [], caught: {}, levels: {} }
 const GROUPS = [
   ['First tutorial', game(NEW), ['1. Spotlight', '2. Dialog box', '3. Spotlight and box', 'Chase message']],
-  ['More upgrades below', game({ keep: true }), ['In the hunt']],
-  ['Molt bar', game({ molts: 36, bulk: 3.692, morph: { n: 12 }, levels: OWNED }), ['Hover box']],
   ['Narration', 'narration.html', ['From the start', 'Last page']],
 ]
 const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')

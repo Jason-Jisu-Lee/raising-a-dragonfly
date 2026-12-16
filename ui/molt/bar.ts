@@ -1,7 +1,7 @@
 import { clamp } from '../../core/math/clamp'
 import { short } from '../../core/math/num'
 import { due, left } from '../../core/save/molt'
-import { save } from '../../core/save/save'
+import { morph, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
@@ -20,7 +20,7 @@ export const molts = {
     if (t < 0) return void (seen = -1, edge = W)
     if (seen >= 0 && save.molts > seen) at = now
     seen = save.molts
-    const pop = clamp(1 - (now - at) / POP), n = short(seen)
+    const pop = clamp(1 - (now - at) / POP), n = `${short(seen)} (${short(morph.n)})`
     edge = X - 15 - width(n)
     veil(g, to => {
       icon(to, edge, B - 8)

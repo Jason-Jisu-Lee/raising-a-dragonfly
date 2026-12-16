@@ -1,13 +1,20 @@
 import { FADE, GAP } from '../../audio/player/music'
-import { story, type Page } from '../parts/story'
+import SCREENS from '../../data/game/narration.json'
+import { REST, story, type Page } from '../parts/story'
 
-const PAGES: Page[] = [
-  ['300 million BC', 'Meganisoptera ruled the sky'],
-  ['250 million BC', 'Massive volcanic eruptions in Siberia scorched the Earth', 'The apex predators were no more.'],
-  ['But an ancient bloodline survived', 4.1, 'The sky will be theirs again', 3.4],
-]
+const LEAD = .6
+
+const PAGES = SCREENS.map(({ lines, end }, i): Page => {
+  let at = i ? SCREENS[i - 1].end : LEAD
+  const page = (lines as [string, number][]).flatMap(([say, t]) => {
+    const wait = t - at
+    at = t
+    return [wait, say]
+  })
+  return [...page, end - at - REST]
+})
 
 export function intro(done: () => void, open: () => void, cue: () => void) {
-  const tale = story(PAGES, done, .6, 0, undefined, cue, (FADE + GAP) / 1000, 34)
+  const tale = story(PAGES, done, LEAD, 0, undefined, cue, (FADE + GAP) / 1000, 34)
   return { ...tale, begin: () => (open(), tale.begin()) }
 }

@@ -6,6 +6,7 @@ import { text, width } from '../text/text'
 
 const EDGE = .7, HOLD = 1, ROW = 22, FIT = (W - 48) / 2, READ = (s: string) => .6 + s.length * .045
 
+export const REST = HOLD + EDGE
 export type Page = (string | number)[]
 
 function halves(s: string) {
@@ -18,12 +19,11 @@ function plan(page: Page, fixed?: number) {
   const lines: [string, number][] = []
   let t = 0
   page.forEach((p, i) => {
-    if (typeof p === 'number') return
+    if (typeof p === 'number') return void (t += p)
     lines.push([p, t])
-    const next = page[i + 1]
-    t += typeof next === 'number' ? next : READ(p)
+    if (typeof page[i + 1] !== 'number') t += READ(p)
   })
-  return { lines, end: fixed ?? t + HOLD + EDGE }
+  return { lines, end: fixed ?? t + REST }
 }
 
 export function story(pages: Page[], done: () => void, lead: number, back: number, fixed?: number | (() => number), cue?: () => void, ahead = 0, gap = ROW) {

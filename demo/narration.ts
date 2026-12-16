@@ -1,12 +1,13 @@
 import piece from '../assets/audio/soundtrack/13_theirs_again.ogg'
 import { FADE } from '../audio/player/music'
 import { ctx } from '../core/screen/canvas'
+import SCREENS from '../data/game/narration.json'
 import { UI } from '../data/look/palette'
 import { H, W } from '../data/look/screen'
 import { intro } from '../ui/front/intro'
 import { text } from '../ui/text/text'
 
-const LEAD = (FADE + 50) / 1000, LAST = 12.4
+const LEAD = (FADE + 50) / 1000, LAST = (SCREENS.at(-2)?.end ?? 1) - 1
 const c = document.querySelector('canvas')!, g = ctx(c), song = Object.assign(new Audio(piece), { volume: .6 }), tale = intro(() => {}, () => {}, () => {})
 let last = 0, wait = 0, name = ''
 c.width = W
