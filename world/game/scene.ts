@@ -52,7 +52,7 @@ function paint(g: Ctx, full: boolean) {
     if (G.news >= NEWS.wait && since() >= 0) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
     if (G.spot) spot(g, G.spot, ui.spot(), G.spun)
-    if (G.chase >= 0) chase(g, run.sim, G.chase)
+    if (G.chase >= 0 && !TRY.train) chase(g, run.sim, G.chase)
     if (TRY.train && (G.train >= 0 || G.chase >= 0 && G.chase < TRAIN.out)) train(g, run.sim, G.train >= 0 ? G.hot : null, G.train >= 0 ? clamp(G.train / TRAIN.in) : 1 - G.chase / TRAIN.out)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }

@@ -1,9 +1,7 @@
 import '../core/boot/main'
 import { save } from '../core/save/save'
 import { TRY } from '../data/game/demo'
-import { nearest } from '../ui/hint/hint'
 import { age } from '../ui/hint/life'
-import { attack } from '../world/game/notices'
 import { restart, run } from '../world/game/run'
 import { G } from '../world/game/state'
 
@@ -18,13 +16,10 @@ function first(look: number) {
 }
 
 const SHOWS: Record<string, () => void> = {
-  '1. Spotlight': () => first(1),
-  '2. Dialog box': () => first(2),
-  '3. Spotlight and box': () => first(3),
-  'Chase message'() {
-    first(0)
-    attack(nearest(run.sim))
-  },
+  '1. Two boxes': () => first(1),
+  '2. Two boxes, big text': () => first(2),
+  '3. Big text, no top box': () => first(3),
+  '4. Black bars': () => first(4),
 }
 
 Object.assign(globalThis, {
