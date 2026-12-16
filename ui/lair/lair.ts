@@ -9,7 +9,7 @@ import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
 import { icon } from '../parts/icons'
-import { more } from '../parts/more/more'
+import { caps } from '../parts/more/caps'
 import { note } from '../parts/note'
 import { side as turn } from '../parts/side'
 import { text, width } from '../text/text'
@@ -148,7 +148,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
         row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
         if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
-      if (room()) more(g, LX, TOP, CW + 8, SPAN, top * PY, SPAN + room() * PY)
+      if (room()) caps(g, LX, TOP, CW + 8, SPAN, top * PY, SPAN + room() * PY)
       if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '', px, py)
       if (tip) note(g, tip[5].split('\n'), Math.min(tip[0] - 3, W - Math.max(...tip[5].split('\n').map(width)) - 14), tip[4], false, false, undefined, true)
       if (pin && on && short(on.name).length) note(g, [needs(on.name)], cell(hot)[0] + CW, cell(hot)[1] + CH + 2, true)

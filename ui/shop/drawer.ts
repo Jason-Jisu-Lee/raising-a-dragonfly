@@ -1,7 +1,8 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { icon } from '../parts/icons'
-import { more } from '../parts/more/more'
+import { caps } from '../parts/more/caps'
+import { chevrons } from '../parts/more/chevrons'
 import { box, panel } from '../parts/panel'
 import { DX, LOW, Y } from './plan'
 import { fits, row, TALL, WIDE, type Look } from './row'
@@ -34,6 +35,6 @@ export function drawer(g: Ctx, z: Zones, looks: [string, Look, number][], locks:
     icon(g, 'lock', x + jig + (wide - 7 >> 1), ly + 10, UI.faint)
   })
   g.restore()
-  if (full > h) more(g, x, y, w, h, top, full)
+  if (full > h) caps(g, x, y, w, h, top, full), chevrons(g, z, x, y, w, h, top, full)
   return [top, h, full, dw]
 }

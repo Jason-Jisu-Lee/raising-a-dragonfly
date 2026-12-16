@@ -16,6 +16,7 @@ import { veil } from '../parts/veil'
 import { since } from '../quest/quest'
 import { upgradeCard } from './card'
 import { drawer, IN, PITCH } from './drawer'
+import { glide } from './glide'
 import { menu } from './menu'
 import { DX, jig, now, Y } from './plan'
 import { coming, preyCards } from './prey'
@@ -29,7 +30,7 @@ const PREY = 'Prey', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug
 type Entry = [string, Look, number]
 
 export function shopRail(buy: () => void, learned: (name: string) => void) {
-  const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair)
+  const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair), flow = glide(PITCH)
   let on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
   const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
   const tab = () => names().includes(on) ? on : names()[0]
@@ -54,7 +55,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     lift: () => acts.lift(true),
     drop: () => acts.lift(false),
     roll(d: number) {
-      if (!/^(list|up|prey|lock)/.test(hot) || view[1] <= view[0]) return false
+      if (!/^(list|more|up|prey|lock)/.test(hot) || view[1] <= view[0]) return false
       top = clamp(top + d * PITCH, 0, view[1] - view[0])
       return true
     },
@@ -101,6 +102,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       lit = []
       if (!all.length) return
       if (!held) arrange()
+      top = flow(hot, top, view[1] - view[0])
       if (gone && now() - gone > HIDE) [up, gone] = [false, 0], box.set(false)
       for (; popped < Math.min(all.length - +(all[0] === PREY), u / POP + 1 | 0); popped++) sound('cork')
       veil(g, to => {

@@ -13,7 +13,7 @@ import { slide } from './slide'
 
 type Quest = typeof QUESTS[number]
 
-const L = 12, T = 45, BAR = 64, WAIT = .35, FLY = .45, GAP = .09, HOLD = 3, SLIDE = .3, FAR = 270, MAX = 8, GLOW = .12, LINE = 12, EVERY = 30, DONE = 'Objective Complete'
+const L = 12, T = 45, BAR = 64, WAIT = .35, FLY = .45, GAP = .09, HOLD = 3, SLIDE = .3, FAR = 270, MAX = 8, GLOW = .12, LINE = 12, LATE = 18, DONE = 'Objective Complete'
 let seen = save.quest, done: Quest | undefined, at = 0, come = -9, rung = true, still = 0, hopped = -9, counted = save.count
 
 const now = () => performance.now() / 1000, ease = (u: number) => clamp(u) ** 2
@@ -68,8 +68,8 @@ export function quest(g: Ctx, born: number) {
     if (!rung) sound('cork')
     if (u < 1) [still, counted] = [now() - u, save.count]
     else if (save.count !== counted) [still, hopped, counted] = [now(), now(), save.count]
-    const idle = now() - still
-    slide(g, u, now() - hopped, idle < EVERY ? -1 : idle % EVERY, L + wide(q) + 8, up => track(g, q, save.count, UI.text, 0, false, up), q.text, L, T)
+    const idle = now() - still, every = save.quest > LATE ? 240 : 60
+    slide(g, u, now() - hopped, idle < every ? -1 : idle % every, L + wide(q) + 8, up => track(g, q, save.count, UI.text, 0, false, up), q.text, L, T)
   }
   rung ||= now() >= come
   if (!done) return
