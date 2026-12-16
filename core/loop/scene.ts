@@ -12,4 +12,5 @@ export type Scene = {
   lift(): void
   roll(d: number): boolean
   away?(): void
+  leave?(): void
 }

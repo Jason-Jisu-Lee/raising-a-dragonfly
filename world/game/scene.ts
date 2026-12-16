@@ -12,14 +12,13 @@ import { gate, owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
-import { TRY } from '../../data/game/demo'
-import { NEWS, SPOT, TIPS, TRAIN } from '../../data/game/hints'
+import { NEWS, SPOT, TIPS, TIRED, TRAIN } from '../../data/game/hints'
 import { UNKNOWN } from '../../data/game/unknown'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
 import { clamp } from '../../core/math/clamp'
-import { chase } from '../../ui/hint/chase'
-import { age, teach } from '../../ui/hint/life'
+import { lesson } from '../../ui/hint/lesson'
+import { age, quiet, teach } from '../../ui/hint/life'
 import { spot } from '../../ui/hint/spot'
 import { tip } from '../../ui/hint/tip'
 import { train } from '../../ui/hint/train'
@@ -52,8 +51,8 @@ function paint(g: Ctx, full: boolean) {
     if (G.news >= NEWS.wait && since() >= 0) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
     if (G.spot) spot(g, G.spot, ui.spot(), G.spun)
-    if (G.chase >= 0 && !TRY.train) chase(g, run.sim, G.chase)
-    if (TRY.train && (G.train >= 0 || G.chase >= 0 && G.chase < TRAIN.out)) train(g, run.sim, G.train >= 0 ? G.hot : null, G.train >= 0 ? clamp(G.train / TRAIN.in) : 1 - G.chase / TRAIN.out)
+    lesson(g, run.sim, since() < 0 || G.news >= 0 ? null : G.weary >= 0 ? TIRED.lines : G.half >= 0 ? TRAIN.say : null)
+    if (G.train >= 0 || G.taught < TRAIN.out) train(g, run.sim, G.train >= 0 ? G.hot : null, G.train >= 0 ? clamp(G.train / TRAIN.in) : 1 - G.taught / TRAIN.out)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
 }
@@ -76,7 +75,7 @@ export const stage1: Scene = {
     if (fate.on() || omen.on() || rise.dark()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
-    if (TRY.train && G.train < 0 && !bound() && !save.caught.fruitfly && !save.tips.includes('chase')) G.train = 0
+    if (G.train < 0 && !bound() && !save.caught.fruitfly && !save.tips.includes('train')) G.train = 0, ui.hover(-9, -9)
     if (G.train >= 0) return void (G.train += real, save.time += dt)
     if (G.spot) {
       if (G.spun >= 0 && !sim.crew.some(m => m.jaw < CLAMP.shut)) return void (G.spun += real, save.time += dt)
@@ -102,12 +101,13 @@ export const stage1: Scene = {
       if (!save.ended && past('evolve') && since() >= 0) save.ended = true, ui.end()
     }
     const hurt = sim.health < G.hale
-    Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt, fled: G.fled + dt })
+    Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt, fled: G.fled + dt, taught: G.taught + dt })
     if (G.flee >= 0 && (G.here || sim.away)) G.flee = -1
     else if (G.flee >= 0 && (G.flee += real) >= UNKNOWN.hold) [G.flee, G.fled] = [-1, 0], save.tips.includes('retreat') || save.tips.push('retreat'), depart()
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
     else if (G.cast >= 0 && (G.cast += dt) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
-    if (G.chase >= 0 && (G.chase = Math.max(G.chase + dt, save.caught.fruitfly ? TRAIN.hold - TRAIN.out : 0)) >= TRAIN.hold) G.chase = -1
+    if (sim.stamina <= TRAIN.half && !sim.rest && quiet() && !save.tips.includes('half')) save.tips.push('half'), G.half = 0
+    if (G.half >= 0 && since() >= 0 && (G.half += dt) > TRAIN.hold || G.weary >= 0) G.half = -1
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]

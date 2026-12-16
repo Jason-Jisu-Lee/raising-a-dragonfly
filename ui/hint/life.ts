@@ -8,6 +8,7 @@ import { text } from '../text/text'
 const S = { t: -1, x: 0, y: 0, pay: 0 }
 
 export const teach = (x: number, y: number, pay: number) => Object.assign(S, { t: 0, x, y, pay })
+export const quiet = () => S.t < 0
 export const owing = () => S.t >= 0 && S.t < L.fly ? S.pay : 0
 export const flash = () => S.t >= L.fly && S.t < L.fly + L.flash
 

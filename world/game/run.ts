@@ -14,7 +14,7 @@ export function restart(edge = false, keep = false, crew = own('mates') + 1, got
   run.sim = hunt()
   for (let i = 1; i < crew; i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })
   claim()
-  Object.assign(G, { cast: -1, flee: -1, train: -1, chase: -1, hale: run.sim.health, bird: -99 })
+  Object.assign(G, { cast: -1, flee: -1, weary: -1, train: -1, taught: 9, half: -1, hale: run.sim.health, bird: -99 })
   if (edge) run.sim.crew.forEach((m, i) => Object.assign(m.fly, { x: 10, ang: 0, y: run.sim.fly.y + 22 * i * (i % 2 ? 1 : -1) }))
   store()
 }

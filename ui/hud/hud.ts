@@ -52,7 +52,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       if (held) x = y = -9
       molts.hover(x, y)
       const all = parts.map(p => live(p) && p.hover(x, y)), lid = levels.open() || all[1], on = [...all, lid ? shop.hover(-9, -9) : shop.hover(x, y)].some(Boolean)
-      exact = !kills.hover(x, y) && !held && !cd.on() && x < 72 && y < 28
+      exact = !kills.hover(x, y) && !held && !cd.on() && x >= 0 && x < 72 && y < 28
       if (levels.open()) songs.shut()
       return on || held
     },

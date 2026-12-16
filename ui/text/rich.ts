@@ -7,6 +7,8 @@ type Word = [string, string][]
 
 const LINE = 12, GAP = 5, HANG = 6, made = new Map<string, Word[][]>(), wide = (w: Word) => w.reduce((s, [t]) => s + width(t) + 1, -1)
 
+export const bare = (str: string) => str.replace(/\{(\w:)?|\}/g, '')
+
 function rows(str: string, max: number) {
   const key = max + str, hit = made.get(key)
   if (hit) return hit
@@ -26,12 +28,12 @@ function rows(str: string, max: number) {
   return out
 }
 
-export function rich(g: Ctx | null, str: string, x: number, y: number, max: number) {
+export function rich(g: Ctx | null, str: string, x: number, y: number, max: number, edge?: string) {
   const list = rows(str, max)
   if (g) list.forEach((row, k) => {
     let at = x + (k ? HANG : 0)
     for (const w of row) {
-      for (const [t, col] of w) text(g, t, at, y + k * LINE, col), at += width(t) + 1
+      for (const [t, col] of w) text(g, t, at, y + k * LINE, col, undefined, edge), at += width(t) + 1
       at += GAP - 1
     }
   })

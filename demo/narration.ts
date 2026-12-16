@@ -1,4 +1,4 @@
-import piece from '../assets/audio/soundtrack/13_theirs_again.ogg'
+import piece from '../assets/audio/soundtrack/14_ancient_bloodline.ogg'
 import { FADE } from '../audio/player/music'
 import { ctx } from '../core/screen/canvas'
 import SCREENS from '../data/game/narration.json'

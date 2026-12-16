@@ -6,7 +6,7 @@ import { GHOST } from './ghost'
 type Block = [head: string, lines: (string | [before: string, after: string])[], ink?: string]
 export type Page = [cat: string, sub: string, blocks: Block[], table?: boolean]
 
-export const TINT: Record<string, string> = { g: UI.gold, r: UI.foe, o: UI.rare }
+export const TINT: Record<string, string> = { g: UI.gold, r: UI.foe, o: UI.rare, b: UI.aim, y: UI.vigor }
 
 const LOSS = `{r:lose ${FIGHT.loss}%}`
 

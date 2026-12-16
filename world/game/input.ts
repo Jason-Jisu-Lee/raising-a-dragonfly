@@ -12,7 +12,8 @@ import { G } from './state'
 const DEV = import.meta.env.DEV
 const onFly = (x: number, y: number) => [run.sim, ...run.sim.crew].find(m => Math.hypot(x - m.fly.x, y - m.fly.y + m.fly.h * .7) < 13) ?? null
 
-export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | 'roll' | 'away'> = {
+export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | 'roll' | 'away' | 'leave'> = {
+  leave: () => void (top() || G.fade > 0 || ui.hover(-9, -9)),
   away: () => void (story.on() || omen.on() || rise.on() || fate.on() || bound() || top() || G.fade > 0 || G.spot && G.spun >= 0 || G.train >= 0 || (run.paused = true)),
   lift: () => (ui.lift(), sure.lift()),
   unkey: k => void ((!k || k === '5') && ui.drop()),

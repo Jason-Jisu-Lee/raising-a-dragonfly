@@ -13,6 +13,7 @@ export function listen() {
   })
   canvas.addEventListener('pointerleave', () => {
     at = undefined
+    current().leave?.()
   })
   canvas.addEventListener('pointerdown', e => {
     wake()

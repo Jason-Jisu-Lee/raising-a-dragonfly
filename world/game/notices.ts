@@ -54,7 +54,7 @@ export function attack(p: Prey | null) {
   if (run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
   G.train = -1
-  if (!save.caught.fruitfly && !save.tips.includes('chase')) save.tips.push('chase'), G.chase = 0
+  if (!save.caught.fruitfly && !save.tips.includes('train')) save.tips.push('train'), G.taught = 0
 }
 
 export function inspect(p: Prey | null) {
