@@ -25,6 +25,7 @@ export function start(s: Scene) {
   scene = s
   s.enter()
   requestAnimationFrame(frame)
+  if (import.meta.env.DEV) return
   for (const e of ['blur', 'focus']) addEventListener(e, check)
   document.addEventListener('visibilitychange', check)
 }

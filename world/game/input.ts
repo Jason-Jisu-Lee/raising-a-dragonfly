@@ -1,4 +1,5 @@
 import { toggle } from '../../audio/player/music'
+import { sound } from '../../audio/player/sound'
 import type { Scene } from '../../core/loop/scene'
 import { progress } from '../../core/save/save'
 import { rise } from './evolve'
@@ -12,7 +13,7 @@ const DEV = import.meta.env.DEV
 const onFly = (x: number, y: number) => [run.sim, ...run.sim.crew].find(m => Math.hypot(x - m.fly.x, y - m.fly.y + m.fly.h * .7) < 13) ?? null
 
 export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | 'roll' | 'away'> = {
-  away: () => void (story.on() || omen.on() || rise.on() || fate.on() || bound() || top() || G.fade > 0 || G.spot && G.spun >= 0 || (run.paused = true)),
+  away: () => void (story.on() || omen.on() || rise.on() || fate.on() || bound() || top() || G.fade > 0 || G.spot && G.spun >= 0 || G.train >= 0 || (run.paused = true)),
   lift: () => (ui.lift(), sure.lift()),
   unkey: k => void ((!k || k === '5') && ui.drop()),
   roll: d => top() ? top() === lair && lair.roll(d) : G.fade <= 0 && ui.roll(d),
@@ -24,6 +25,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | '
     if (G.fade > 0) return title.hover(x, y)
     G.hot = null
     if (G.spot && G.spun >= 0) return false
+    if (G.train >= 0) return !!(G.hot = run.sim.prey.at(x, y, was))
     if (ui.hover(x, y)) return true
     G.hot = run.sim.prey.at(x, y, was)
     G.me = G.hot ? null : onFly(x, y)
@@ -37,6 +39,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | '
     if (top()) return top()!.click(x, y)
     if (G.fade > 0) return void title.click(x, y)
     if (G.spot && G.spun >= 0) return
+    if (G.train >= 0) return sound('tired')
     if (ui.click(x, y, b) || inspect(run.sim.prey.at(x, y, G.hot))) return
     if (onFly(x, y)) progress('self'), self.open()
     else if (!run.paused) run.sim.mark = null
@@ -51,6 +54,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | '
     if (k === 'm') return toggle(), true
     if (G.fade > 0) return title.key(k)
     if (G.spot && G.spun >= 0 && k !== '1') return true
+    if (G.train >= 0) return k === 'a' ? (G.hot ? attack(G.hot) : sound('tired'), false) : true
     if ((run.paused || run.sim.away && !run.sim.herd.onward) && (k === 's' || k >= '1' && k <= '9')) return true
     if (k >= '1' && k <= '9') return ui.cast(+k - 1), true
     if (k === 'a') return attack(G.hot), false

@@ -1,9 +1,13 @@
 import '../core/boot/main'
+import { save } from '../core/save/save'
 import { canvas } from '../core/screen/display'
 import { TRY } from '../data/game/demo'
 import { H, W } from '../data/look/screen'
+import { nearest } from '../ui/hint/hint'
+import { age } from '../ui/hint/life'
 import { tabY } from '../ui/shop/tabs'
-import { run } from '../world/game/run'
+import { attack } from '../world/game/notices'
+import { restart, run } from '../world/game/run'
 import { G } from '../world/game/state'
 
 G.fade = 0
@@ -15,7 +19,22 @@ function point(kind: string, x: number, y: number) {
 }
 const press = (x: number, y: number) => ['pointermove', 'pointerdown', 'pointerup'].forEach(kind => point(kind, x, y))
 
+function first(look: number) {
+  Object.assign(save, { caught: {}, tips: [], quest: 0, count: 0, blood: 0 })
+  restart(false, true)
+  for (let i = 240; i--;) run.sim.step(1 / 60, G.clock += 1 / 60)
+  age(9)
+  TRY.train = look
+}
+
 const SHOWS: Record<string, () => void> = {
+  '1. Spotlight': () => first(1),
+  '2. Dialog box': () => first(2),
+  '3. Spotlight and box': () => first(3),
+  'Chase message'() {
+    first(0)
+    attack(nearest(run.sim))
+  },
   'In the hunt'() {
     for (const i of [1, 2]) press(W - 22, tabY(i) + 13)
     point('pointermove', W / 2, H / 4)

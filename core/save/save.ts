@@ -21,10 +21,11 @@ function read(key = KEY, none = '{}') {
 }
 
 const SLOTS = KEY + '-slots'
-export const slots:(Record<string, any> | null)[] = Array.from({ length: 5 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
+export const slots:(Record<string, any> | null)[] = Array.from({ length: 3 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
 
 const { morph: was, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
+save.slot = Math.min(save.slot, slots.length - 1)
 if (save.started) slots[save.slot] ??= { ...save, morph: was }
 export const own = (s: Stat) => STAT[s]
 const purse = () => Math.round(save.blood)

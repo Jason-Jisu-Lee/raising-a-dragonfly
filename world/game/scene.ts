@@ -12,13 +12,17 @@ import { gate, owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
-import { NEWS, SPOT, TIPS } from '../../data/game/hints'
+import { TRY } from '../../data/game/demo'
+import { NEWS, SPOT, TIPS, TRAIN } from '../../data/game/hints'
 import { UNKNOWN } from '../../data/game/unknown'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
+import { clamp } from '../../core/math/clamp'
+import { chase } from '../../ui/hint/chase'
 import { age, teach } from '../../ui/hint/life'
 import { spot } from '../../ui/hint/spot'
 import { tip } from '../../ui/hint/tip'
+import { train } from '../../ui/hint/train'
 import { unlocked } from '../../ui/hint/unlock'
 import { since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
@@ -40,7 +44,7 @@ const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(), wa
 function paint(g: Ctx, full: boolean) {
   const home = indoors()
   if (home && !lair.viewing()) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
-  else render(g, run.sim, G.clock, full && G.fade <= 0 && !asleep(), top() ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound(), G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
+  else render(g, run.sim, G.clock, full && G.fade <= 0 && !asleep(), top() || G.train >= 0 ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound() && G.train < 0, G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
   if (G.fade > 0) title.draw(g, G.fade)
   else if (!home && full) {
     if (G.bird > 0) shadow(g, G.bird)
@@ -48,6 +52,8 @@ function paint(g: Ctx, full: boolean) {
     if (G.news >= NEWS.wait && since() >= 0) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
     if (G.spot) spot(g, G.spot, ui.spot(), G.spun)
+    if (G.chase >= 0) chase(g, run.sim, G.chase)
+    if (TRY.train && (G.train >= 0 || G.chase >= 0 && G.chase < TRAIN.out)) train(g, run.sim, G.train >= 0 ? G.hot : null, G.train >= 0 ? clamp(G.train / TRAIN.in) : 1 - G.chase / TRAIN.out)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
 }
@@ -70,6 +76,8 @@ export const stage1: Scene = {
     if (fate.on() || omen.on() || rise.dark()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
+    if (TRY.train && G.train < 0 && !bound() && !save.caught.fruitfly && !save.tips.includes('chase')) G.train = 0
+    if (G.train >= 0) return void (G.train += real, save.time += dt)
     if (G.spot) {
       if (G.spun >= 0 && !sim.crew.some(m => m.jaw < CLAMP.shut)) return void (G.spun += real, save.time += dt)
       if (G.spun >= 0) G.spun = -SPOT.out
@@ -99,6 +107,7 @@ export const stage1: Scene = {
     else if (G.flee >= 0 && (G.flee += real) >= UNKNOWN.hold) [G.flee, G.fled] = [-1, 0], save.tips.includes('retreat') || save.tips.push('retreat'), depart()
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
     else if (G.cast >= 0 && (G.cast += dt) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
+    if (G.chase >= 0 && (G.chase = Math.max(G.chase + dt, save.caught.fruitfly ? TRAIN.hold - TRAIN.out : 0)) >= TRAIN.hold) G.chase = -1
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]

@@ -5,6 +5,7 @@ import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 import { hovered } from './hovered'
 import { box } from './panel'
+import { sheet } from './sheet'
 import { side } from './side'
 
 const MIN = 54, BH = 15, GAP = 8, TOP = 240, WIDE = 290, GUARD = 300
@@ -44,13 +45,7 @@ export function dialog() {
     draw(g: Ctx) {
       if (!shown) return
       const w = Math.max(...lines.map(width), acts.length * (BW + GAP)) + 24, x = W - w >> 1, y = TOP, by = y + h() - BH - 6
-      g.globalAlpha = .8
-      g.fillStyle = UI.panel
-      g.fillRect(x + 2, y, w - 4, h())
-      for (const i of [0, 1]) for (const e of [x + i, x + w - 1 - i]) g.fillRect(e, y + 2 - i, 1, h() - 4 + 2 * i)
-      g.globalAlpha = 1
-      g.fillStyle = UI.dim
-      g.fillRect(x + 1, y, w - 2, 1)
+      sheet(g, x, y, w, h())
       lines.forEach((l, i) => text(g, l, W / 2, y + 15 + i * 12, UI.text, 'c'))
       acts.forEach(([label], i) => {
         const col = i === sel ? UI.border : UI.line
