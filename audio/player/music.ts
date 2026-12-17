@@ -56,7 +56,7 @@ export function wake() {
   scope = Object.assign(ac.createAnalyser(), { fftSize: 1024, smoothingTimeConstant: .5, maxDecibels: -10 })
   out.gain.value = level()
   ac.createMediaElementSource(el).connect(scope).connect(out).connect(ac.destination)
-  el.onended = () => play(after())
+  el.onended = () => list === STORY || play(after())
   play(at)
 }
 

@@ -12,6 +12,7 @@ TRAIN.say[1] = 'Help your {b:dragonfly} be the {apex predator}!'
 TIRED.stay = 2
 
 function play(tips: string[], kills: number, stamina = 84) {
+  G.worn = 0
   Object.assign(save, { caught: kills ? { fruitfly: kills } : {}, tips, tired: false, quest: 0, count: kills, blood: kills })
   since()
   restart(false, true)
@@ -31,8 +32,8 @@ const SHOWS: Record<string, () => void> = {
     Object.assign(save, { quest: 1, count: 0, blood: 8 })
   },
   '4. Out of stamina': () => {
-    play(['train', 'aviator'], 3, 1)
-    Object.assign(save, { quest: 1, count: 0, blood: 8 })
+    play(['train', 'aviator'], 3, 30)
+    Object.assign(save, { quest: 2, count: 0, blood: 13 })
     since()
     skip()
     Object.assign(globalThis, { ahead: (globalThis as unknown as { ahead: number }).ahead + 4000 })

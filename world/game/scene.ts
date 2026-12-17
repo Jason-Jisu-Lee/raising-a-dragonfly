@@ -111,14 +111,16 @@ export const stage1: Scene = {
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]
+    if (!save.tired && save.quest > 1 && idle() && quiet() && G.pep < 0 && G.news < 0 && since() >= 0) sim.stamina *= 1 - Math.min(1, dt / Math.max(dt, TIRED.after - (G.worn += dt)))
+    sim.low = +(!save.tired && G.worn < TIRED.after)
     if (sim.spent) {
       sim.spent = false
-      if (!save.tired && idle() && quiet() && G.pep < 0 && G.news < 0 && since() >= 0) [save.tired, G.weary] = [true, 0]
+      if (!save.tired) [save.tired, G.weary] = [true, 0]
     }
     if (sim.herd.crunch) sim.herd.crunch = false, sound('crunch')
     if (G.back < 0 && G.back + dt >= 0) sound('cork')
     G.back += dt
-    if (G.weary >= 0 && (G.weary += dt, sim.rest ? !(G.woke = TIRED.stay) : (G.woke -= dt) < 0)) G.weary = -1
+    if (G.weary >= 0 && (G.weary += dt, sim.rest ? (G.woke = TIRED.stay, false) :(G.woke -= dt) < 0)) G.weary = -1
     if (sim.herd.lost) sound('fall')
     if (sim.herd.lost && !sim.herd.fell && !save.mourned) save.mourned = true, ask.open(["You've lost a Dragonfly", '', instore() ? `Fallen Dragonflies respawn in ${LIFE.egg - own('egg')} seconds` : 'Fallen Dragonflies always return on the next run', `If all of your Dragonflies fall, you will lose ${FIGHT.loss}% of your lifeblood`], [['Got it', () => {}]])
     if (sim.herd.fell) mourn()

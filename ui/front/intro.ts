@@ -1,4 +1,4 @@
-import { FADE, GAP } from '../../audio/player/music'
+import { FADE } from '../../audio/player/music'
 import SCREENS from '../../data/game/narration.json'
 import { REST, story, type Page } from '../parts/story'
 
@@ -15,6 +15,6 @@ const PAGES = SCREENS.map(({ lines, end }, i): Page => {
 })
 
 export function intro(done: () => void, open: () => void, cue: () => void) {
-  const tale = story(PAGES, done, LEAD, 0, undefined, cue, (FADE + GAP) / 1000, 34)
+  const tale = story(PAGES, done, LEAD, 0, undefined, cue, FADE / 1000, 34)
   return { ...tale, begin: () => (open(), tale.begin()) }
 }

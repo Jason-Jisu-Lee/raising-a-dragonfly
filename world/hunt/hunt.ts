@@ -81,7 +81,7 @@ export function hunt(lead?: Sim) {
     fly.step(dt, t)
     if (fly.out && !s.away && fly.x >= 0) fly.out = false
     if (fly.perched || s.away) return
-    s.stamina = clamp(s.stamina - STAMINA.drain / own('stamina') * (place().wet(fly.x, fly.y) ? 1 - PACE.calm * own('calm') : 1) * dt, 0, 100)
+    s.stamina = clamp(s.stamina - STAMINA.drain / own('stamina') * (place().wet(fly.x, fly.y) ? 1 - PACE.calm * own('calm') : 1) * dt, s.low, 100)
     if (own('wind') && s.wind <= 0 && s.stamina <= WIND.at && !s.rest) [s.wind, s.gasp] = [WIND.cool, WIND.time]
     if (s.gasp > 0) [s.gasp, s.stamina] = [s.gasp - dt, Math.min(100, s.stamina + WIND.add / WIND.time * dt)]
     if (s.stamina > 0) s.clutch = 0

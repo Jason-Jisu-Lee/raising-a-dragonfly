@@ -23,7 +23,7 @@ type Base = { prey: ReturnType<typeof swarm>; fx: ReturnType<typeof effects>; cr
 export function sim(lead?: Base) {
   const fly = flight(HOME.x, HOME.y), crew = lead?.crew ?? []
   const s = {
-    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, mists: 0, clamp: 0, fell: false, lost: false, onward: false, safe: false, crunch: false, eggs: [] as number[] }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, took: 0, side: -1, lag: [0, 0],
+    fly, roam: brain(fly), prey: lead?.prey ?? swarm(roster(where.stage)), fx: lead?.fx ?? effects(), crew, herd: lead?.herd ?? { mark: null as Prey | null, kills: 0, mists: 0, clamp: 0, fell: false, lost: false, onward: false, safe: false, crunch: false, eggs: [] as number[] }, mate: !!lead, led: false, twin: false, wind: 0, gasp: 0, clutch: 0, held: null as Prey | null, mark: null as Prey | null, stamina: 100, low: 0, took: 0, side: -1, lag: [0, 0],
     health: own('health'), cap: own('health'), rest: null as Perch | null, bite: 0, extra: 0,hold: 0, strike: 0, hurt: 0, away: false, heal: 0,
     aim: null as Prey | null, hand: false, used: false, primed: false, jolt: false, darted: false, ready: false, spent: false, keen: false, miss: 9, boost: 0, cool: 0, jaw: 9, snap: false, tight: 0, clip: 0, steps: 0, lull: 0, riled: false, rage: 0, mine: false, had: null as Prey | null, lift: null as { r: Perch; d: number; h: number } | null,
   }
