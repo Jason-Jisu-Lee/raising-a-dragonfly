@@ -1,11 +1,15 @@
 import '../core/boot/main'
 import { save } from '../core/save/save'
+import { LIFE, TIRED, TRAIN } from '../data/game/hints'
 import { age, teach } from '../ui/hint/life'
 import { since, skip } from '../ui/quest/quest'
 import { restart, run } from '../world/game/run'
 import { G } from '../world/game/state'
 
 G.fade = 0
+LIFE.lines = ['Killing prey gives {lifeblood}']
+TRAIN.say[1] = 'Help your {b:dragonfly} be the {apex predator}!'
+TIRED.stay = 2
 
 function play(tips: string[], kills: number, stamina = 84) {
   Object.assign(save, { caught: kills ? { fruitfly: kills } : {}, tips, tired: false, quest: 0, count: kills, blood: kills })

@@ -1,4 +1,4 @@
-import guitar from '../assets/audio/soundtrack/14_story_guitar.ogg'
+import './times'
 import piano from '../assets/audio/soundtrack/15_story_piano.ogg'
 import { FADE } from '../audio/player/music'
 import { ctx } from '../core/screen/canvas'
@@ -9,17 +9,16 @@ import { intro } from '../ui/front/intro'
 import { text } from '../ui/text/text'
 
 const LEAD = (FADE + 50) / 1000, LAST = (SCREENS.at(-2)?.end ?? 1) - 1
-const c = document.querySelector('canvas')!, g = ctx(c), songs = [guitar, piano].map(s => Object.assign(new Audio(s), { volume: .6 })), tale = intro(() => {}, () => {}, () => {})
-let last = 0, wait = 0, name = '', song = songs[0]
+const c = document.querySelector('canvas')!, g = ctx(c), song = Object.assign(new Audio(piano), { volume: .6 }), tale = intro(() => {}, () => {}, () => {})
+let last = 0, wait = 0, name = ''
 c.width = W
 c.height = H
 
 function show(pick: string) {
-  const from = pick.endsWith('Ending') ? LAST : 0
+  const from = pick === 'Ending' ? LAST : 0
   name = pick
   clearTimeout(wait)
-  songs.forEach(s => s.pause())
-  song = songs[+pick.startsWith('2')]
+  song.pause()
   song.currentTime = Math.max(0, from - LEAD)
   tale.begin()
   tale.update(from)
