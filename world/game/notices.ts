@@ -14,7 +14,7 @@ import { lairScreen } from '../../ui/lair/lair'
 import { rareIntro } from '../../ui/rare/intro'
 import { beingCard } from '../../ui/unknown/card'
 import type { Prey } from '../creatures/prey'
-import { restart, run } from './run'
+import { fresh, restart, run } from './run'
 import { G } from './state'
 
 const LINE = [''], READ = () => START.base + LINE[0].length * START.each
@@ -54,7 +54,7 @@ export function attack(p: Prey | null) {
   if (run.sim.crew.some(m => m.held === p)) return
   Object.assign(run.sim, { mark: p, hand: true })
   G.train = -1
-  if (!save.caught.fruitfly && !save.tips.includes('train')) save.tips.push('train'), G.taught = 0
+  if (fresh()) save.tips.push('train'), G.taught = 0, p.pin = 1
 }
 
 export function inspect(p: Prey | null) {

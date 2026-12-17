@@ -65,7 +65,7 @@ export function swarm(kinds: Kind[]) {
       }
       return best
     },
-    step(dt: number, t: number, crew: { fly: { x: number; y: number }; held: Prey | null }[]) {
+    step(dt: number, t: number, crew: { fly: { x: number; y: number }; held: Prey | null; mark?: Prey | null }[]) {
       now = t
       if (own('spray') && list.length && t >= (next < 0 ? next = t + MIST.first : next)) {
         const e = MIST.edge + MIST.reach
@@ -92,6 +92,7 @@ export function swarm(kinds: Kind[]) {
         }
         if (held) [p.mend, p.calm] = [0, 0]
         if (held || !dt) continue
+        if (p.pin === 1 && !crew.some(m => m.mark === p)) p.pin = .99
         heal(p, dt)
         const near = crew.reduce((a, m) => Math.hypot(m.fly.x - x, m.fly.y - y) < Math.hypot(a.x - x, a.y - y) ? m.fly : a, FAR)
         if (move(p, dt, t, near.x, near.y)) drop(p, t)

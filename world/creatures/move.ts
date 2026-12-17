@@ -19,8 +19,10 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
   p.tired -= dt
   if (k.zone === 'swarm') {
     const far = 1 + 9 * Math.exp(-p.age * 1.6), u = t * quick, n = (o: number) => (vnoise(u * 1.4 + p.seed * 50, o, 3) - .5) * 2 * SWARM.r * far
-    p.x = p.gx + (vnoise(u * .12 + p.gx, 1, 8) - .5) * SWARM.drift * 2 + n(0)
-    p.y = p.gy + (vnoise(u * .12 + p.gx, 5, 8) - .5) * SWARM.drift + n(7) * .7
+    const x = p.gx + (vnoise(u * .12 + p.gx, 1, 8) - .5) * SWARM.drift * 2 + n(0), y = p.gy + (vnoise(u * .12 + p.gx, 5, 8) - .5) * SWARM.drift + n(7) * .7, m = p.pin ?? 0
+    if (m && m < 1) p.pin = Math.max(0, m - dt * 2)
+    p.x = x + (p.x - x) * m
+    p.y = y + (p.y - y) * m
     p.h = k.h + Math.sin(t * 3 + p.seed * 9) * 2
     return false
   }

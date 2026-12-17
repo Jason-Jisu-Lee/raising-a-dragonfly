@@ -33,7 +33,7 @@ import { depart, halt, info, layers, story, title, top, ui } from './menus'
 import { ask, card, dread, fate, herald, indoors, lair, mourn, omen, self } from './notices'
 import { render } from './render'
 import { advance, alone, asleep, born, bound, reveal } from './opening'
-import { onward, restart, run } from './run'
+import { fresh, onward, restart, run } from './run'
 import { place, settle, where } from '../place/place'
 import { unknown } from '../unknown/unknown'
 import { G } from './state'
@@ -72,10 +72,10 @@ export const stage1: Scene = {
     if (still !== G.calm) hush(G.calm = still)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
-    if (fate.on() || omen.on() || rise.dark()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
+    if (fate.on() || omen.on() || rise.dark() || bound() && fresh()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
     if (run.paused) return
     if (halt() || (G.halt -= dt) > 0) return void (save.time += dt)
-    if (G.train < 0 && !bound() && !save.caught.fruitfly && !save.tips.includes('train')) G.train = 0, ui.hover(-9, -9)
+    if (G.train < 0 && !bound() && fresh()) G.train = 0, ui.hover(-9, -9)
     if (G.train >= 0) return void (G.train += real, save.time += dt)
     if (G.spot) {
       if (G.spun >= 0 && !sim.crew.some(m => m.jaw < CLAMP.shut)) return void (G.spun += real, save.time += dt)

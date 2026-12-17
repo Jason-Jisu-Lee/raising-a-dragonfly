@@ -5,12 +5,13 @@ import { hunt } from '../hunt/hunt'
 import { rotate, settle } from '../place/place'
 import { G } from './state'
 
+export const fresh = () => !save.caught.fruitfly && !save.tips.includes('train')
 export const run = { sim: hunt(), rate: 1, paused: false }
 
 export function restart(edge = false, keep = false, crew = own('mates') + 1, got = 0) {
   if (!keep) Object.assign(save, { got, haul: 0, lap: 0, deep: 0, tally: {}, runs: save.runs + +edge }), settle(), shed()
   if (edge && !keep) reshuffle()
-  rotate()
+  rotate(fresh())
   run.sim = hunt()
   for (let i = 1; i < crew; i++) Object.assign(hunt(run.sim).fly, { x: run.sim.fly.x + 18 * i, y: run.sim.fly.y + 22 * (i % 2 ? 1 : -1) })
   claim()

@@ -15,7 +15,7 @@ function play(tips: string[], kills: number, stamina = 84) {
   Object.assign(save, { caught: kills ? { fruitfly: kills } : {}, tips, tired: false, quest: 0, count: kills, blood: kills })
   since()
   restart(false, true)
-  for (let i = 240; i--;) run.sim.step(1 / 60, G.clock += 1 / 60)
+  for (let i = 240; i--;) (tips.length ? run.sim.step : run.sim.idle)(1 / 60, G.clock += 1 / 60)
   age(9)
   run.sim.stamina = stamina
 }
