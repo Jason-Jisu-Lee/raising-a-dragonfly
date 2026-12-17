@@ -118,16 +118,16 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       })
     },
     tips(g: Ctx) {
-      const u = Math.min(age(), now() - fresh), [k, v] = hot.split(':'), it = rows[+v], c = it && bill(it.name)
+      const p = now() - fresh, u = Math.min(age(), p), dim = DIM + +(u === p) * NEWS.dark, [k, v] = hot.split(':'), it = rows[+v], c = it && bill(it.name)
       acts.over(g, hot, mx, my)
       if (!names().length) return
-      if (u < DIM) {
+      if (u < dim) {
         g.save()
         g.beginPath()
         g.rect(0, 0, W, H)
         for (const [x, y, w, h] of lit.filter(r => r.length)) g.rect(x, y, w, h)
         g.clip('evenodd')
-        g.globalAlpha = clamp(Math.min(u / .4, (DIM - u) / .5)) * SEE
+        g.globalAlpha = clamp(Math.min(u / .4, (dim - u) / .5)) * SEE
         g.fillStyle = UI.night
         g.fillRect(0, 0, W, H)
         g.restore()
