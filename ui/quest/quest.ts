@@ -36,6 +36,8 @@ function sync() {
 
 export const skip = () => turn()
 export const said = () => seen
+export const opening = () => done === QUESTS[0]
+export const reach = () => Math.max(...[QUESTS[save.quest], done].map(q => q ? L + wide(q) : 0))
 
 export const unpaid = () => QUESTS.slice(seen, save.quest).reduce((s, q) => s + q.blood, 0)
 
@@ -62,7 +64,7 @@ export function quest(g: Ctx, born: number) {
   const q = QUESTS[save.quest], t = now() - at
   if (done && t < HOLD + SLIDE) {
     track(g, done, done.n, UI.gold, -ease((t - HOLD) / SLIDE) * FAR, true)
-    banner(g, DONE, [], t, HOLD)
+    if (done !== QUESTS[0]) banner(g, DONE, [], t, HOLD)
   } else if (q && born >= 0 && seen === save.quest) {
     const u = Math.min(born, now() - come)
     if (!rung) sound('cork')

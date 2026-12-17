@@ -12,18 +12,18 @@ import { gate, owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
 import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
-import { NEWS, SPOT, TIPS, TIRED, TRAIN } from '../../data/game/hints'
+import { LIFE as TOLD, NEWS, SPOT, TIPS, TIRED, TRAIN } from '../../data/game/hints'
 import { UNKNOWN } from '../../data/game/unknown'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
 import { clamp } from '../../core/math/clamp'
-import { lesson } from '../../ui/hint/lesson'
-import { age, quiet, teach } from '../../ui/hint/life'
+import { idle, lesson } from '../../ui/hint/lesson'
+import { age, quiet, teach, telling } from '../../ui/hint/life'
 import { spot } from '../../ui/hint/spot'
 import { tip } from '../../ui/hint/tip'
 import { train } from '../../ui/hint/train'
 import { unlocked } from '../../ui/hint/unlock'
-import { since } from '../../ui/quest/quest'
+import { opening, since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
 import { shadow, watch } from './bird'
 import { rise } from './evolve'
@@ -51,7 +51,7 @@ function paint(g: Ctx, full: boolean) {
     if (G.news >= NEWS.wait && since() >= 0) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
     if (G.spot) spot(g, G.spot, ui.spot(), G.spun)
-    lesson(g, run.sim, since() < 0 || G.news >= 0 ? null : G.weary >= 0 ? TIRED.lines : G.half >= 0 ? TRAIN.say : null)
+    lesson(g, run.sim, G.news >= 0 ? null : telling() ? TOLD.lines : G.pep >= 0 ? TRAIN.say : since() < 0 ? null : G.weary >= 0 ? TIRED.lines : null)
     if (G.train >= 0 || G.taught < TRAIN.out) train(g, run.sim, G.train >= 0 ? G.hot : null, G.train >= 0 ? clamp(G.train / TRAIN.in) : 1 - G.taught / TRAIN.out)
     if (G.dusk > 0) veil(g, Math.min(1, G.dusk))
   }
@@ -106,14 +106,14 @@ export const stage1: Scene = {
     else if (G.flee >= 0 && (G.flee += real) >= UNKNOWN.hold) [G.flee, G.fled] = [-1, 0], save.tips.includes('retreat') || save.tips.push('retreat'), depart()
     if (G.cast >= 0 && (hurt || sim.away)) [G.part, G.cast, G.cut] = [G.cast / RECALL.time, -1, sim.away ? 9 : 0]
     else if (G.cast >= 0 && (G.cast += dt) >= RECALL.time) [G.cast, G.lit] = [-1, 0], depart()
-    if (sim.stamina <= TRAIN.half && !sim.rest && quiet() && !save.tips.includes('half')) save.tips.push('half'), G.half = 0
-    if (G.half >= 0 && since() >= 0 && (G.half += dt) > TRAIN.hold || G.weary >= 0) G.half = -1
+    if (opening() && !save.tips.includes('aviator')) save.tips.push('aviator'), G.pep = 0
+    if (G.pep >= 0 && (G.pep += dt) > TRAIN.hold) G.pep = -1
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]
     if (sim.spent) {
       sim.spent = false
-      if (!save.tired) [save.tired, G.weary] = [true, 0]
+      if (!save.tired && idle() && quiet() && G.pep < 0 && G.news < 0 && since() >= 0) [save.tired, G.weary] = [true, 0]
     }
     if (sim.herd.crunch) sim.herd.crunch = false, sound('crunch')
     if (G.back < 0 && G.back + dt >= 0) sound('cork')

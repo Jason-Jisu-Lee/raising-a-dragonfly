@@ -65,7 +65,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       const shown = save.blood - owed() - owing(), edge = blood(g, shown, exact, lit() || flash()), room = kills.draw(g, edge + 6)
       if (sim) cd.draw(g, sim, 24 + width(short(Math.round(shown), true)) + room)
       change(g, shown, edge + 6 + room, 19)
-      life(g, edge)
+      life(g)
       quest(g, born)
       if (sim) shop.draw(g, sim)
       molts.draw(g)

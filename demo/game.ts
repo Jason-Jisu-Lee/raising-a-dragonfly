@@ -1,13 +1,15 @@
 import '../core/boot/main'
 import { save } from '../core/save/save'
-import { age } from '../ui/hint/life'
+import { age, teach } from '../ui/hint/life'
+import { since, skip } from '../ui/quest/quest'
 import { restart, run } from '../world/game/run'
 import { G } from '../world/game/state'
 
 G.fade = 0
 
-function play(tips: string[], stamina: number) {
-  Object.assign(save, { caught: tips.length ? { fruitfly: 1 } : {}, tips, tired: false, quest: 0, count: tips.length ? 1 : 0, blood: tips.length ? 1 : 0 })
+function play(tips: string[], kills: number, stamina = 84) {
+  Object.assign(save, { caught: kills ? { fruitfly: kills } : {}, tips, tired: false, quest: 0, count: kills, blood: kills })
+  since()
   restart(false, true)
   for (let i = 240; i--;) run.sim.step(1 / 60, G.clock += 1 / 60)
   age(9)
@@ -15,9 +17,22 @@ function play(tips: string[], stamina: number) {
 }
 
 const SHOWS: Record<string, () => void> = {
-  '1. First fruit fly': () => play([], 84),
-  '2. Half stamina': () => play(['train'], 50),
-  '3. Out of stamina': () => play(['train', 'half'], 0),
+  '1. First fruit fly': () => play([], 0),
+  '2. First kill': () => {
+    play(['train'], 1)
+    teach(run.sim.fly.x, run.sim.fly.y - 10, 1)
+  },
+  '3. First objective complete': () => {
+    play(['train'], 3, 60)
+    Object.assign(save, { quest: 1, count: 0, blood: 8 })
+  },
+  '4. Out of stamina': () => {
+    play(['train', 'aviator'], 3, 1)
+    Object.assign(save, { quest: 1, count: 0, blood: 8 })
+    since()
+    skip()
+    Object.assign(globalThis, { ahead: (globalThis as unknown as { ahead: number }).ahead + 4000 })
+  },
 }
 
 Object.assign(globalThis, {
