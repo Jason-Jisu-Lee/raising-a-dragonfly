@@ -22,7 +22,7 @@ const game = set => 'game.html?set=' + encodeURIComponent(JSON.stringify(set))
 const NEW = { quest: 0, blood: 0, earned: 0, far: 1, got: 0, most: 0, runs: 0, time: 0, fed: false, tired: false, told: false, bird: false, mourned: false, looked: false, marked: false, rare: false, tips: [], caught: {}, levels: {} }
 const GROUPS = [
   ['First tutorial', game(NEW), ['1. First fruit fly', '2. First kill', '3. First objective complete', '4. Out of stamina']],
-  ['Narration', 'narration.html', ['From the start', 'Last page']],
+  ['Narration', 'narration.html', ['1. Guitar and flute', '1. Ending', '2. Piano and drums', '2. Ending']],
 ]
 const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')
 let ready = false, name = ''

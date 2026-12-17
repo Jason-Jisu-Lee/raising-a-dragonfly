@@ -119,42 +119,6 @@ function shaku({ f, vel, dur }) {
   return out
 }
 
-const cycle = (f, amp) => {
-  const t = new Float32Array(2049)
-  for (let k = 1; k * f < 5000; k++) for (let i = 0, a = amp(k * f, k); i < 2049; i++) t[i] += a * Math.sin(TAU * k * i / 2048)
-  return t
-}
-const read = (t, p) => {
-  const x = (p - Math.floor(p)) * 2048, i = x | 0
-  return t[i] + (t[i + 1] - t[i]) * (x - i)
-}
-
-function strings({ f, vel, dur }, { swell = .35 } = {}) {
-  const n = Math.ceil((dur + .6) * SR), out = new Float32Array(n), wave = cycle(f, (fk, k) => 1 / k / (1 + (fk / (500 + 900 * vel)) ** 2)), rise = Math.min(swell, dur * .6)
-  for (const [cents, rate] of [[-11, 4.4], [-5, 5.1], [0, 4.8], [6, 5.4], [12, 4.6]]) {
-    let p = rand()
-    for (let i = 0; i < n; i++) {
-      const t = i / SR
-      p += f * 2 ** (cents / 1200) * (1 + .0025 * Math.min(1, t / .8) * Math.sin(TAU * rate * t + cents)) / SR
-      out[i] += .3 * vel * read(wave, p) * (.5 - .5 * Math.cos(Math.PI * Math.min(1, t / rise))) * (t > dur ? Math.max(0, 1 - (t - dur) / .6) ** 2 : 1)
-    }
-  }
-  return out
-}
-
-function horn({ f, vel, dur }) {
-  const n = Math.ceil((dur + .35) * SR), out = new Float32Array(n), [soft, full] = [420, 1100].map(cut => cycle(f, (fk, k) => k ** -.5 / Math.sqrt(1 + (fk / cut) ** 4)))
-  for (const cents of [-7, 0, 6]) {
-    let p = rand()
-    for (let i = 0; i < n; i++) {
-      const t = i / SR, env = (.5 - .5 * Math.cos(Math.PI * Math.min(1, t / .12))) * (.85 + .15 * Math.exp(-t / .3)) * (t > dur ? Math.max(0, 1 - (t - dur) / .35) ** 2 : 1), b = vel * env
-      p += f * 2 ** (cents / 1200) * (1 - .015 * Math.exp(-t / .04)) * (1 + .002 * Math.min(1, t / 1.2) * Math.sin(TAU * 4.7 * t)) / SR
-      out[i] += .4 * vel * env * (read(soft, p) * (1 - b) + read(full, p) * b)
-    }
-  }
-  return out
-}
-
 function bass({ f, vel, dur }) {
   const n = Math.ceil((dur + .15) * SR), out = new Float32Array(n)
   let ph = 0
@@ -259,14 +223,6 @@ function kit({ m, vel }) {
       return Math.sin(ph) * Math.min(1, t / .003) * Math.exp(-t / .17)
     })
   }
-  if (m === 'T') {
-    let ph = 0
-    const skin = lp1(420)
-    return make(2, t => {
-      ph += TAU * (48 + 55 * Math.exp(-t / .05)) / SR
-      return Math.tanh(1.5 * Math.sin(ph) * Math.min(1, t / .003) * Math.exp(-t / .42)) + 1.2 * skin(white()) * Math.exp(-t / .05)
-    })
-  }
   throw Error('no drum ' + m)
 }
 
@@ -276,7 +232,7 @@ const INST = {
   harp: n => pluck(n, { sustain: 4.5, bright: .62, ring: 2.4, pos: .36 }),
   vibes: (n, o) => modal(n, [[1, 1, 2.4], [4, .15, .7, 1], [10, .04, .14, 1]], o),
   marimba: n => modal(n, [[1, 1, .5], [3.98, .28, .11, 1], [9.7, .09, .03, 1]], { click: .2 }),
-  flute, bass, pulse, piano, kit, shaku, strings, horn,
+  flute, bass, pulse, piano, kit, shaku,
   guitar: (n, o) => pluck(n, o),
   koto: n => pluck(n, { sustain: 1.9, bright: .6, ring: .5, pos: .13 }),
 }
