@@ -5,10 +5,11 @@ import { keyed } from '../text/keyed'
 import { sum as total, type Part } from '../text/sum'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
+import { harm } from './harm'
 import { pearl } from './icons'
 import { panel } from './panel'
 
-export type Details = { name: string; col: string; about: string; rows: [string, string, string?, Part[]?, string?][]; skills: [string, string][] }
+export type Details = { name: string; col: string; about: string; harm?: string; rows: [string, string, string?, Part[]?, string?][]; skills: [string, string][] }
 
 export const DW = 200, ORB_ROW = '*'
 const IN = 12, SEE = .84, GAP = 12, MIN = 150, ROOM = 23, APART = 22, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
@@ -49,6 +50,7 @@ export function details(g: Ctx, d: Details, at: (tall: number, wide: number) => 
     const ry = y + i * 12, on = mx >= x + IN && mx < x + w - IN && my >= ry - 9 && my < ry + 3, sum = !!split && on && mx >= x + w - IN - width(v) - 2, hot = !!say && on && !sum
     if (hot) hover = [[say], mx + 6, my + 8]
     if (n === ORB_ROW) pearl(g, x + IN + 3, ry - 4)
+    else if (n === d.harm) harm(g, n, x + IN, ry, w - IN * 2, hot)
     else text(g, n, x + IN, ry, hot ? UI.accent : UI.text)
     if (sum) total(g, split!, x + w - IN, ry)
     else text(g, v, x + w - IN, ry, col ?? UI.text, 'r')

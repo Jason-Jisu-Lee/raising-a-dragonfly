@@ -5,6 +5,7 @@ import { afford, save } from '../../core/save/save'
 import { barred, early, fee, lacks, need, owed } from '../../core/save/wild'
 import type { Ctx } from '../../core/screen/canvas'
 import { PREY } from '../../data/enemies/enemies'
+import { HARM } from '../../data/game/hints'
 import { QUOTA, WILD, type Wild } from '../../data/game/wild'
 import { UI } from '../../data/look/palette'
 import { H } from '../../data/look/screen'
@@ -61,7 +62,7 @@ export function preyCards(buy: () => void) {
       const w = coming()[seen], first = coming()[0], since = now() - (no[0] ?? -9), k = owed(w)
       if (!w?.kind) open = false
       if (open) lane = [x, at(seen), TALL, IN + 2], veil(g, to => {
-        pane = details(to, foe(w.kind!), (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my, 1)
+        pane = details(to, { ...foe(w.kind!), harm: w.kind === HARM.kind ? HARM.row : '' }, (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my, 1)
         if (!seen && barred(w)) demand(to, BAR, pane[0], pane[1] - 21)
         if (k) demand(to, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
       })

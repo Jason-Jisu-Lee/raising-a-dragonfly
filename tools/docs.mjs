@@ -64,29 +64,11 @@ function lair(file) {
   return tabs
 }
 
-function narration(file) {
-  const screens = [], bad = (line, why) => Error(`docs/Narration.md: "${line}" ${why}`)
-  let last = 0
-  for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const line = raw.trim(), [at, say] = line.split('|').slice(1, -1).map(c => c.trim()), now = screens.at(-1)
-    if (/^## Screen \d/.test(line)) screens.push({ lines: [], end: 0 })
-    if (line[0] !== '|' || !now || at === 'Appears at' || !/[^-: ]/.test(at + say)) continue
-    if (!say || !/^\d*\.?\d+$/.test(at)) throw bad(line, 'needs a time in seconds, then the line')
-    if (+at < last) throw bad(line, 'comes before the row above it. Times must go up')
-    if (now.end) throw bad(line, 'sits under "Screen ends"')
-    last = +at
-    if (say === 'Screen ends') now.end = last
-    else now.lines.push([say, last])
-  }
-  if (!screens.length || screens.some(s => !s.end || !s.lines.length)) throw Error('docs/Narration.md: every screen needs a heading like "## Screen 1", at least one line and a "Screen ends" row')
-  return screens
-}
-
 const rows = v => Array.isArray(v) ? '[\n' + v.map(x => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n'
   : '{\n' + Object.entries(v).map(([k, x]) => `  ${JSON.stringify(k)}: ${JSON.stringify(x)}`).join(',\n') + '\n}\n'
 
 export function sync(root) {
-  for (const [doc, out, read] of [['prey', 'data/enemies/list.json', enemies], ['Lair', 'data/lair/list.json', lair], ['Narration', 'data/game/narration.json', narration]]) {
+  for (const [doc, out, read] of [['prey', 'data/enemies/list.json', enemies], ['Lair', 'data/lair/list.json', lair]]) {
     const from = join(root, 'docs', doc + '.md'), to = join(root, out)
     if (!existsSync(from)) continue
     const made = rows(read(from, root))

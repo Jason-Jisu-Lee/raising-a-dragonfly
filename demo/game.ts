@@ -1,6 +1,8 @@
 import '../core/boot/main'
 import { save } from '../core/save/save'
-import { LIFE, TIRED, TRAIN } from '../data/game/hints'
+import { HARM, LIFE, TIRED, TRAIN } from '../data/game/hints'
+import { WILD } from '../data/game/wild'
+import { input } from '../world/game/input'
 import { age, teach } from '../ui/hint/life'
 import { since, skip } from '../ui/quest/quest'
 import { restart, run } from '../world/game/run'
@@ -20,7 +22,19 @@ function play(tips: string[], kills: number, stamina = 84) {
   run.sim.stamina = stamina
 }
 
+const harm = (look: number) => () => {
+  HARM.look = look
+  Object.assign(save, { got: WILD.findIndex(w => w.kind === HARM.kind), caught: { ...save.caught, bumblebee: 0 } })
+  restart(false, true)
+  input.hover!(530, 66)
+}
+
 const SHOWS: Record<string, () => void> = {
+  '1. Gold word': harm(1),
+  '2. Red word': harm(2),
+  '3. New tag': harm(3),
+  '4. Pulsing word': harm(4),
+  '5. Row band': harm(5),
   '1. First fruit fly': () => play([], 0),
   '2. First kill': () => {
     play(['train'], 1)
