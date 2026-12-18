@@ -18,8 +18,8 @@ export type Place = {
   hid?(x: number, y: number): boolean
 }
 
-function base(seed: number, L: Look, scale: number) {
-  const R = rng(seed), b = board(ramps(L)), k = key(L), later: [number, () => void][] = [], S = (v: number) => Math.round(v * scale)
+function base(seed: number, L: Look, scale: number, more: string[][]) {
+  const R = rng(seed), b = board([...ramps(L), ...more]), k = key(L), later: [number, () => void][] = [], S = (v: number) => Math.round(v * scale)
   const zones: Zone[] = [], perches: Perch[] = [], flowers: number[][] = [], sites: number[][] = [], swarms: number[][] = [], cover: number[][] = [], rafts: number[][] = []
   let land: Mask = new Uint8Array(W * H)
   const pick = <T>(list: T[]) => list[R() * list.length | 0]
@@ -47,8 +47,8 @@ function base(seed: number, L: Look, scale: number) {
 
 export type Base = ReturnType<typeof base>
 
-export function kit(seed: number, L: Look, scale = 1) {
-  const K = base(seed, L, scale)
+export function kit(seed: number, L: Look, scale = 1, more: string[][] = []) {
+  const K = base(seed, L, scale, more)
   return { ...K, ...water(K, scale), ...props(K) }
 }
 

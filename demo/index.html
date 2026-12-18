@@ -20,7 +20,7 @@ iframe{flex:1;border:0}
 <script>
 const game = set => 'game.html?set=' + encodeURIComponent(JSON.stringify(set))
 const GROUPS = [
-  ['Pond shoreline', game({}), ['Now', '1. Smooth curve', '2. Coves and points', '3. Coves, points and a stream']],
+  ['Pond water', game({}), ['Now', '1. Flat bands', '2. Reflections', '3. Lit surface']],
 ]
 const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')
 let ready = false, name = ''
