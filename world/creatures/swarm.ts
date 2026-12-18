@@ -41,7 +41,6 @@ export function swarm(kinds: Kind[]) {
     if (PREY[kind].stay) due.push({ kind, at: now + PREY[kind].back * .4 })
     else for (let i = 0; i < (PREY[kind].stage < where.stage ? CARRY : PREY[kind].count); i++) add(kind, edge)
   }
-  kinds.forEach(k => have.add(k))
   for (const kind of kinds) bring(kind, false)
   return {
     list,
@@ -87,7 +86,9 @@ export function swarm(kinds: Kind[]) {
         add(due.splice(i, 1)[0].kind, true)
       }
       for (let i = list.length; i--;) {
-        const p = list[i], { x, y } = p, held = crew.some(m => m.held === p)
+        const p = list[i], { x, y } = p
+        let held = false
+        for (const m of crew) held ||= m.held === p
         p.age += dt
         p.flash -= dt
         if (p.knock) p.knock -= dt
@@ -99,9 +100,13 @@ export function swarm(kinds: Kind[]) {
         if (held || !dt) continue
         if (p.pin === 1 && !crew.some(m => m.mark === p)) p.pin = .99
         heal(p, dt)
-        const near = crew.reduce((a, m) => Math.hypot(m.fly.x - x, m.fly.y - y) < Math.hypot(a.x - x, a.y - y) ? m.fly : a, FAR)
+        let near = FAR, d = Math.hypot(FAR.x - x, FAR.y - y)
+        for (const { fly } of crew) {
+          const e = Math.hypot(fly.x - x, fly.y - y)
+          if (e < d) near = fly, d = e
+        }
         if (move(p, dt, t, near.x, near.y)) drop(p, t)
-        else [p.vx, p.vy] = [(p.x - x) / dt, (p.y - y) / dt]
+        else p.vx = (p.x - x) / dt, p.vy = (p.y - y) / dt
       }
     },
   }

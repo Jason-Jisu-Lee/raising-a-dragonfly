@@ -8,8 +8,8 @@ import { DX, LOW, Y } from './plan'
 import { fits, row, TALL, WIDE, type Look } from './row'
 import type { Zones } from './zones'
 
-export const GAP = 3, PITCH = TALL + GAP, IN = 4
-const MOST = LOW - Y - IN * 2
+export const IN = 4, PITCH = TALL + 3
+const GAP = PITCH - TALL, MOST = LOW - Y - IN * 2
 
 export function drawer(g: Ctx, z: Zones, looks: [string, Look, number][], locks: number[], top: number) {
   const wide = looks.length ? Math.max(...looks.map(([, k]) => fits(k))) : WIDE, full = (looks.length + locks.length) * PITCH - GAP

@@ -30,20 +30,22 @@ export function dissolve(g: Ctx, src: HTMLCanvasElement, x: number, y: number, l
 }
 
 export function veil(g: Ctx, level: number) {
-  shade.n = Math.max(shade.n, Math.round(level * 16))
-  g.fillStyle = mask(Math.round(level * 16))
+  const n = Math.round(level * 16)
+  shade.n = Math.max(shade.n, n)
+  g.fillStyle = mask(n)
   g.fillRect(0, 0, W, H)
 }
 
 export function etch(g: Ctx, left: number, top: number, wide: number, tall: number, keep: number, dark: number) {
   g.setTransform(1, 0, 0, 1, 0, 0)
   g.imageSmoothingEnabled = false
-  for (const [n, how] of [[keep % 16, 'destination-in'], [dark, 'destination-out']] as const) {
+  for (let i = 0; i < 2; i++) {
+    const n = i ? dark : keep % 16
     if (!n) continue
     cut.clearRect(left, top, wide, tall)
     cut.fillStyle = mask(n)
     cut.fillRect(left, top, wide, tall)
-    g.globalCompositeOperation = how
+    g.globalCompositeOperation = i ? 'destination-out' : 'destination-in'
     g.drawImage(cut.canvas, left, top, wide, tall, 0, 0, g.canvas.width, g.canvas.height)
   }
   g.globalCompositeOperation = 'source-over'

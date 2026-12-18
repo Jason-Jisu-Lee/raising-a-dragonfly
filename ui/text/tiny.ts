@@ -16,7 +16,7 @@ export function tiny(g: Ctx, s: string, x: number, top: number, col: string) {
     g.fillStyle = ink
     for (const ch of s) {
       const art = GLYPHS[ch] ?? []
-      art.forEach((row, j) => [...row].forEach((c, i) => c === '1' && g.fillRect(at + i - +edge, top + j - +edge, edge ? 3 : 1, edge ? 3 : 1)))
+      for (let j = 0; j < art.length; j++) for (let i = 0; i < art[j].length; i++) if (art[j][i] === '1') g.fillRect(at + i - +edge, top + j - +edge, edge ? 3 : 1, edge ? 3 : 1)
       at += (art[0]?.length ?? 3) + 1
     }
   }

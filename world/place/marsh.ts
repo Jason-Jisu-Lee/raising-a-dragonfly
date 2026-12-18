@@ -16,7 +16,7 @@ const BEDS = 5
 const LAND = [{ x: 120, y: 170, rx: 200, ry: 190 }, { x: 580, y: 200, rx: 130, ry: 160 }, { x: 380, y: 40, rx: 70, ry: 40 }]
 const FLATS = [{ x: 176, y: 112, rx: 72, ry: 38, k: 1.2, more: 1 }, { x: 110, y: 264, rx: 46, ry: 24, k: .7, bare: 1 }, { x: 572, y: 240, rx: 56, ry: 40, more: 2, bare: 1, plain: 1 }, { x: 250, y: 286, rx: 26, ry: 15 }, { x: 520, y: 96, rx: 30, ry: 18, k: .8, plain: 1 }]
 const SPLAT = [{ x: 246, y: 288, rx: 17, ry: 11 }, { x: 268, y: 280, rx: 11, ry: 8 }, { x: 228, y: 293, rx: 9, ry: 6 }]
-const WEEDS =[{ x: 400, y: 230, rx: 40, ry: 40 }]
+const WEEDS = [{ x: 400, y: 230, rx: 40, ry: 40 }]
 
 export function marsh(seed: number) {
   const K = kit(seed, MARSH, .55), { R } = K, Q = rng(seed + 77), s = seed % 997

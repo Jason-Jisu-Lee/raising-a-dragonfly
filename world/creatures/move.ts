@@ -26,7 +26,7 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
     p.h = k.h + Math.sin(t * 3 + p.seed * 9) * 2
     return false
   }
-  if (k.stay && p.age > k.stay) [p.gx, p.gy] = [p.x < W / 2 ? -60 : W + 60, p.y]
+  if (k.stay && p.age > k.stay) p.gx = p.x < W / 2 ? -60 : W + 60, p.gy = p.y
   const free = p.stray || p.pass, sit = free ? 0 : k.sit, land = !free
   const dx = p.x - tx, dy = p.y - ty, near = Math.hypot(dx, dy), gd = Math.hypot(p.gx - p.x, p.gy - p.y), sat = !!sit && p.wait > 0 && gd < 4 + k.spot
   if (near < k.flee * (sat ? .7 : 1) && p.tired <= 0) {
@@ -43,7 +43,7 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
     sp = p.fear > 0 ? k.fast : k.speed
     for (const [cx, cy] of place().cover) {
       const d = Math.hypot(cx - p.x, cy - p.y)
-      if (d < reach && (cx - p.x) * dx + (cy - p.y) * dy > 0) [reach, want] = [d, Math.atan2(cy - p.y, cx - p.x)]
+      if (d < reach && (cx - p.x) * dx + (cy - p.y) * dy > 0) reach = d, want = Math.atan2(cy - p.y, cx - p.x)
     }
     if (k.cover && reach < 5) return true
   } else if (p.fear > 0) sp = k.fast
@@ -55,7 +55,7 @@ export function move(p: Prey, dt: number, t: number, tx: number, ty: number) {
   } else if (gd < (sit ? 4 : 16)) {
     if (sit) p.wait = k.rest ? sit + R() * k.rest : sit * (.5 + R())
     else errand(p)
-  } else if (walk && land && gd < SWING.near && !place().wet(p.x, p.y)) [low, sp] = [true, walk]
+  } else if (walk && land && gd < SWING.near && !place().wet(p.x, p.y)) low = true, sp = walk
   else low = land && gd < 16
   if (sp) {
     p.ang = turn(p.ang, want + (vnoise(t * 3, p.seed * 99, 3) - .5) * 2 * k.jink, k.turn * dt)

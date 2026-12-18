@@ -7,7 +7,7 @@ import { own, save } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, CLAMP, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
-import { cast, PREY, type Kind } from '../../data/enemies/enemies'
+import { PREY, type Kind } from '../../data/enemies/enemies'
 import { SWING } from '../../data/enemies/moves'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
@@ -17,7 +17,7 @@ import { span } from '../../world/creatures/span'
 import { jaws } from '../../world/dragonfly/jaws'
 import { wear } from '../../world/dragonfly/sprite/sheet'
 import type { Perch, Place } from '../../world/place/kit'
-import { place, where } from '../../world/place/place'
+import { place } from '../../world/place/place'
 import { bar, LIFE } from '../parts/bar'
 import { key } from '../parts/key'
 import { marks } from '../parts/marks'
@@ -25,8 +25,8 @@ import { rear } from '../parts/rear'
 import { squeeze } from '../parts/squeeze'
 import { pair } from '../text/pair'
 import { text } from '../text/text'
-import { bled } from './bled'
-import { chain, CHAIN } from './chain'
+import { bled, quarry } from './bled'
+import { chain, CHAIN, STREAKS } from './chain'
 import { frenzy, FRENZIED } from './frenzy'
 import { spook } from './spook'
 
@@ -83,7 +83,7 @@ function roost() {
 }
 
 function frame(act: Act, t: number) {
-  const kind = act.kind ?? cast(where.stage).find(k => PREY[k].zone !== 'swarm')!, k = PREY[kind], bit = t >= act.hit, n = DF.flapFrames, mouth = DF.mouth * DF.scale + k.len / 2, u = Math.min(1, t / act.hit), cue = act.cue ?? 2
+  const kind = act.kind ?? quarry(), k = PREY[kind], bit = t >= act.hit, n = DF.flapFrames, mouth = DF.mouth * DF.scale + k.len / 2, u = Math.min(1, t / act.hit), cue = act.cue ?? 2
   const pre = cue / (cue + DART.speed * (1 - cue)), pace = u < cue ? u * pre / cue : pre + (u - cue) / (1 - cue) * (1 - pre), glide = act.slide * (1 - (1 - Math.min(1, Math.max(0, t - act.hit) / GLIDE)) ** 2)
   const lift = act.perch, sit = lift === undefined ? undefined : roost(), still = lift !== undefined && t < lift, go = clamp((t - (lift ?? 0)) / (act.hit - (lift ?? 0)))
   const tall = lift === undefined ? FLY.height : (sit?.h ?? 1) + (FLY.height - (sit?.h ?? 1)) * (1 - (1 - clamp((t - lift) / RISE)) ** 2), fy = Math.round(MID + (FLY.height - tall) * .7)
@@ -96,9 +96,9 @@ function frame(act: Act, t: number) {
   if (act.scene) return act.scene(stage, t), stage.canvas
   if (!dead) drawPrey(stage, foe, t, true)
   stage.drawImage(shade, Math.round(fx + tall * .45) - half, LOW - half)
-  if ((act.rush || u >= cue) && !bit) for (const [dx, dy, len] of [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]) {
+  if ((act.rush || u >= cue) && !bit) {
     stage.fillStyle = place().look.water[4]
-    stage.fillRect(Math.round(fx + dx - len), MID + dy, len, 1)
+    for (const [dx, dy, len] of STREAKS) stage.fillRect(Math.round(fx + dx - len), MID + dy, len, 1)
   }
   if (!dead) drawPrey(stage, foe, t)
   if (act.cue && !bit) marks(stage, Math.round(ex), Math.round(ey), squeeze(span(foe), far), act.quiet ? UI.aim : UI.foe)

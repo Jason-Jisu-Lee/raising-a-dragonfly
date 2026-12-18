@@ -4,9 +4,9 @@ import { badge } from '../parts/badge'
 import { text } from '../text/text'
 import { CATS, type Node, type Tree } from '../../data/evolution/tree'
 import { icon, ICONS } from './icons'
-import { flash, lv, rim, sway, tone, zone, type State } from './kit'
+import { flash, lv, rim, root, sway, tone, zone, type State } from './kit'
 
-export const R = 35, HALF = 9
+const R = 35, HALF = 9
 
 export function cell(g: Ctx, s: State, n: Node, cx: number, cy: number, hot: string) {
   const k = tone(s, n, hot === n.id), x = cx - HALF + sway(s, n.id), y = cy - HALF
@@ -22,7 +22,7 @@ function diamond(g: Ctx, cx: number, cy: number, r: number, col: string) {
   for (let j = 0; j < r; j++) g.fillRect(cx - r + j, cy + j, 2 * (r - j), 1), g.fillRect(cx - r + j, cy - 1 - j, 2 * (r - j), 1)
 }
 
-export const named = (s: State, n: Node) => n.name + (n.id[0] === 'r' && lv(s, n.id) ? ` (${lv(s, n.id)})` : '')
+export const named = (s: State, n: Node) => n.name + (root(n.id) && lv(s, n.id) ? ` (${lv(s, n.id)})` : '')
 
 export function crest(g: Ctx, s: State, tree: Tree, c: number, cx: number, cy: number, hot: string, ly: number) {
   const n = tree.by['r' + c], on = hot === n.id, has = lv(s, n.id) > 0, edge = flash(s, n.id) ? UI.text : on ? UI.gold : has ? CATS[c].ink : UI.faint, x = cx + sway(s, n.id)

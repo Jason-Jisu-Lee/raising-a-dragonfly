@@ -22,8 +22,6 @@ export function evolution() {
   const choose = (i: number) => (sound('tap'), leave(i))
   const ready = () => now() - began >= FADE
   return {
-    tree,
-    state: () => s,
     shown: () => shown,
     open(done?: (i?: number) => void, points = ep(save.earned)) {
       ;[s, shown, began, sel, then] = [fresh(points), true, now(), -1, done]

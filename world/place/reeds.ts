@@ -20,7 +20,7 @@ export const RUSH: Blade[][] = [
   [[-4, 0, 4, -1, 0], [-1, 0, 8, 0, -1], [2, 0, 6, 0, 0], [4, 0, 9, 1, 3], [7, 0, 5, 1, 1]],
 ]
 
-const fat =(set: Blade[], scale: number) => scale > .8 && set[0][2] > 12
+const fat = (set: Blade[], scale: number) => scale > .8 && set[0][2] > 12
 const base = (set: Blade[], dx: number, x: number, flip: boolean, scale: number) => x + Math.round((flip ? -dx : dx) * (fat(set, scale) ? 1 : Math.max(.7, scale)))
 
 export const heads = (set: Blade[], x: number, y: number, flip: boolean, scale: number) =>

@@ -43,7 +43,7 @@ export function pools(b: Board, lobes: number[][], L: Look) {
     pond[y * W + x] = +(tall && (l && r || l && wet(x - 2, y) || r && wet(x + 2, y)))
   }
   for (let n = 0; n < 2; n++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) && +at(x - 1, y) + +at(x + 1, y) + +at(x, y - 1) + +at(x, y + 1) < 2) pond[y * W + x] = 0
-  for (let i = 0; i < W * H; i++) damp[i] =+(!pond[i] && !!bed[i] && g[i] + (vnoise(i % W / 8, (i / W | 0) / 8, 32) - .5) * .6 >= T)
+  for (let i = 0; i < W * H; i++) damp[i] = +(!pond[i] && !!bed[i] && g[i] + (vnoise(i % W / 8, (i / W | 0) / 8, 32) - .5) * .6 >= T)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, speck = hash(x, y, 8)
     if (pond[i]) {

@@ -16,11 +16,11 @@ import { marks } from '../parts/marks'
 import { squeeze } from '../parts/squeeze'
 import { pair } from '../text/pair'
 
-const MID = 60, GAP = 46, TILT = 15 * Math.PI / 180, HIT = 1.5, CUE = .86, TURN = .15, PRESS = .1, SLIDE = 12, GLIDE = .6, HOLD = DART.freeze + GLIDE, STREAKS = [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]
+const MID = 60, GAP = 46, TILT = 15 * Math.PI / 180, HIT = 1.5, CUE = .86, TURN = .15, PRESS = .1, SLIDE = 12, GLIDE = .6, HOLD = DART.freeze + GLIDE
 const k = PREY.fruitfly, MOUTH = DF.mouth * DF.scale + k.len / 2, A = [70, MID], B = [A[0] + SLIDE + GAP * Math.cos(TILT), MID - GAP * Math.sin(TILT)]
 const PRE = CUE / (CUE + DART.speed * (1 - CUE)), START = -14, END = A[0] - MOUTH, SPEED = (END - START) * (1 - PRE) / (HIT * (1 - CUE))
-const DROP = HIT + HOLD, GO = DROP + TURN, HIT2 = GO + GAP / SPEED
-export const CHAIN = HIT2 + 1.1
+const DROP = HIT + HOLD, GO = DROP + TURN, HIT2 = GO + GAP / SPEED, HITS = [[HIT, A], [HIT2, B]] as const
+export const CHAIN = HIT2 + 1.1, STREAKS = [[-22, -5, 9], [-28, 1, 13], [-21, 6, 8]]
 
 const pull = (s: number) => SLIDE * (1 - (1 - clamp((s - DART.freeze) / GLIDE)) ** 2), grip = (s: number) => s >= 0 && s < HOLD
 const fly = (x: number, y: number, ang: number, flash: number) => ({ kind: 'fruitfly', x, y: y + k.h * .7, h: k.h, ang, hp: k.hp, wings: true, flash, seed: .3 }) as Prey
@@ -51,7 +51,7 @@ export function chain(g: Ctx, t: number) {
     if (far <= DART.far && (first || t < GO + PRESS)) key(g, Math.round(fx) - 5, Math.round(fy) - 30, 'S', first ? u >= CUE : t >= GO)
   }
   g.drawImage(sprite, Math.round(fx) - half, Math.round(fy) - half)
-  for (const [at, [x, y]] of [[HIT, A], [HIT2, B]] as const) {
+  for (const [at, [x, y]] of HITS) {
     const s = t - at
     if (s >= 0 && s < .7) pair(g, num(own('power') * 2), num(own('power')) + '+' + num(own('power')), Math.round(x) + 10, Math.round(y - 12 - s * 22))
   }

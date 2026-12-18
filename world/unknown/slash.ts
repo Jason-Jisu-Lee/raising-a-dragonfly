@@ -8,7 +8,7 @@ type Ring = { x: number; y: number; life: number }
 const FAR = 60
 
 export function slash() {
-  let cuts: Cut[] = [], bits: Bit[] = [], rings: Ring[] = []
+  const cuts: Cut[] = [], bits: Bit[] = [], rings: Ring[] = []
   const half = (c: Cut, side: number) => {
     const k = c.life / U.fall, nx = -Math.sin(c.a) * side, ny = Math.cos(c.a) * side
     return [c.x + nx * (2 + k * 10), c.y + ny * (2 + k * 10) + k * k * 26, k, nx, ny]
@@ -28,9 +28,9 @@ export function slash() {
         c.life += dt
         if (c.life >= U.fall) for (const side of [1, -1]) rings.push({ x: half(c, side)[0], y: half(c, side)[1], life: 0 })
       }
-      bits = bits.filter(b => b.life < b.max)
-      rings = rings.filter(r => r.life < U.ripple)
-      cuts = cuts.filter(c => c.life < U.fall)
+      for (let i = bits.length; i--;) if (bits[i].life >= bits[i].max) bits.splice(i, 1)
+      for (let i = rings.length; i--;) if (rings[i].life >= U.ripple) rings.splice(i, 1)
+      for (let i = cuts.length; i--;) if (cuts[i].life >= U.fall) cuts.splice(i, 1)
     },
     under(g: Ctx) {
       g.strokeStyle = '#bfe3f2'

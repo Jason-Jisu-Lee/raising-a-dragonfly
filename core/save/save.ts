@@ -20,16 +20,15 @@ function read(key = KEY, none = '{}') {
   }
 }
 
-const SLOTS = KEY + '-slots'
-export const slots:(Record<string, any> | null)[] = Array.from({ length: 3 }, (_, i) => read(SLOTS, '[]')[i] ?? null)
+const SLOTS = KEY + '-slots', had = read(SLOTS, '[]')
+export const slots: (Record<string, any> | null)[] = Array.from({ length: 3 }, (_, i) => had[i] ?? null)
 
 const { morph: was, ...kept } = read()
 export const save = { ...fresh(), ...kept, ...import.meta.env.DEV && { vol: 0 } } as ReturnType<typeof fresh>
 save.slot = Math.min(save.slot, slots.length - 1)
 if (save.started) slots[save.slot] ??= { ...save, morph: was }
 export const own = (s: Stat) => STAT[s]
-const purse = () => Math.round(save.blood)
-export const afford = (cost = Infinity) => purse() >= cost
+export const afford = (cost = Infinity) => Math.round(save.blood) >= cost
 export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost), bought: save.bought + 1 })
 export const level = (name: string) => save.levels[name] ?? 0
 export const price = (name = '') => cost(name, level(name))

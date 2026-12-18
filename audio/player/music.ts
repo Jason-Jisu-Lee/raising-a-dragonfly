@@ -1,31 +1,24 @@
+import { shuffle } from '../../core/math/shuffle'
 import { save, store } from '../../core/save/save'
 import { hear } from './hear'
 import { FRONT, GAME, STORY } from './tracks'
 
-export const GAP = 2600, FADE = 1500
-const bins = new Uint8Array(512), LOUD = .6, OPEN = 20000, SHUT = 450, DIP = .55
-let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, low: BiquadFilterNode, dip: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = []
+export const FADE = 1500
+const bins = new Uint8Array(512), GAP = 2600, LOUD = .6, OPEN = 20000, SHUT = 450, DIP = .55
+let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, low: BiquadFilterNode, dip: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = [], quiet = false, turn = 0, nap = 0, gone = false
 
 const level = () => save.mute ? 0 : (save.vol / 5) ** 2 * LOUD
 const go = () => void (save.vol && !quiet && !turn && !gone && list.length && el.play().catch(() => {}))
-let quiet = false, turn = 0, nap = 0, gone = false
-
-function shuffle(n: number[]) {
-  for (let i = n.length; i-- > 1;) {
-    const j = Math.random() * (i + 1) | 0
-    ;[n[i], n[j]] = [n[j], n[i]]
-  }
-  return n
-}
+const deal = () => shuffle(list.map((_, i) => i))
 
 function begin(next: typeof list) {
   list = next
-  bag = shuffle(list.map((_, i) => i))
+  bag = deal()
   at = bag.shift()!
 }
 
 function after() {
-  if (!bag.length) bag = shuffle(list.map((_, i) => i))
+  if (!bag.length) bag = deal()
   if (bag[0] === at && bag.length > 1) bag.push(bag.shift()!)
   return bag.shift()!
 }
@@ -79,7 +72,7 @@ export function mood(game?: boolean) {
 }
 
 export function reshuffle() {
-  bag = shuffle(list.map((_, i) => i))
+  bag = deal()
   const i = after()
   ac ? play(i) : (at = i)
 }

@@ -11,8 +11,9 @@ import { gem } from '../parts/icons'
 import { note } from '../parts/note'
 import { SPOT } from '../recall/button'
 import { text } from '../text/text'
+import { DEEP, LIT } from './kit'
 
-const R = 16, [CX, CY] = SPOT, FILL = 1.2, LIT = '#ffb35c', DEEP = '#a54d03', LOW = CY - R - 10, BAND: number[][] = [], COST = short(E.cost) + ' lifeblood'
+const R = 16, [CX, CY] = SPOT, FILL = 1.2, LOW = CY - R - 10, BAND: number[][] = [], COST = short(E.cost) + ' lifeblood'
 for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
   const d = Math.hypot(i, j)
   if (d > R - 3.4 && d <= R + .4) BAND.push([i, j, (Math.atan2(i, -j) / (Math.PI * 2) + 1) % 1])

@@ -17,7 +17,7 @@ import { text, width } from '../text/text'
 
 type Item = { name: string; text: string; off?: boolean }
 
-const WIDE = 193, IN = 6, tables = new Map<string, ReturnType<typeof stats>>()
+const WIDE = 193, IN = 6
 
 export function upgradeCard(g: Ctx, it: Item, table: boolean, right: number, top: number, cost: number | undefined, ok: boolean, need: string) {
   table &&= sways(it.name)
@@ -40,9 +40,5 @@ export function upgradeCard(g: Ctx, it: Item, table: boolean, right: number, top
     g.translate(x + (WIDE - 176 >> 1) - 394, at - 46)
     skill(g, it.name)
     g.restore()
-  } else if (table) {
-    const key = x + ' ' + at
-    if (!tables.has(key)) tables.set(key, stats(x + IN, at - 8, WIDE - IN * 2))
-    tables.get(key)!.draw(g, it.name)
-  }
+  } else if (table) stats(x + IN, at - 8, WIDE - IN * 2).draw(g, it.name)
 }

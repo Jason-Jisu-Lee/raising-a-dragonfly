@@ -19,35 +19,12 @@ const WIPE = ['Are you sure?', 'This will delete all progress.'], QUIT = wrap(`T
 
 export function settings(toMenu: () => void, reset: () => void) {
   let shown = false, stats = false, play = false, hot = false, mx = 0, my = 0, sure: [ReturnType<typeof menu>, string[]] | undefined
-  const shut = () => {
-    shown = stats = false
-    sure = undefined
-  }
-  const check = (m: ReturnType<typeof menu>, lines: string[]) => {
-    sure = [m, lines]
-    m.focus(-1)
-  }
-  const item = (label: string, run: () => void) => ({ label, run })
-  const ask = item('Hard Reset', () => check(wipe, WIPE))
-  const tally = item('Statistics', () => {
-    stats = true
-  })
-  const game = menu([tally, item('Main Menu', () => check(quit, QUIT))], MX, B - 14)
-  const home = menu([tally, ask], MX, B - 14)
-  const no = item('Cancel', () => {
-    sure = undefined
-  })
-  const wipe = menu([item('Hard Reset', () => {
-    shut()
-    reset()
-  }), no], MX, B - 14)
-  const quit = menu([item('Continue', () => {
-    shut()
-    toMenu()
-  }), no], MX, B - 14)
-  const back = menu([item('Back', () => {
-    stats = false
-  })], MX, B - 14)
+  const shut = () => void (shown = stats = false, sure = undefined)
+  const check = (m: ReturnType<typeof menu>, lines: string[]) => void (sure = [m, lines], m.focus(-1))
+  const item = (label: string, run: () => void) => ({ label, run }), pane = (...items: ReturnType<typeof item>[]) => menu(items, MX, B - 14)
+  const tally = item('Statistics', () => void (stats = true)), no = item('Cancel', () => void (sure = undefined))
+  const game = pane(tally, item('Main Menu', () => check(quit, QUIT))), home = pane(tally, item('Hard Reset', () => check(wipe, WIPE)))
+  const wipe = pane(item('Hard Reset', () => (shut(), reset())), no), quit = pane(item('Continue', () => (shut(), toMenu())), no), back = pane(item('Back', () => void (stats = false)))
   const now = () => sure ? sure[0] : stats ? back : play ? game : home, top = () => now().top - (sure ? 18 + sure[1].length * 14 : stats ? ROWS * 11 + 29 : 76)
   const onX = (x: number, y: number) => !sure && x >= CX && x < CX + 11 && y >= top() + 6 && y < top() + 17
   const levels = (x: number, y: number, press = false) => !sure && !stats && mixer[press ? 'click' : 'on'](x, y, W - mixer.w >> 1, top() + 26)

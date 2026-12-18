@@ -11,8 +11,8 @@ import { panel } from './panel'
 
 export type Details = { name: string; col: string; about: string; harm?: string; rows: [string, string, string?, Part[]?, string?][]; skills: [string, string][] }
 
-export const DW = 200, ORB_ROW = '*'
-const IN = 12, SEE = .84, GAP = 12, MIN = 150, ROOM = 23, APART = 22, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
+export const ORB_ROW = '*'
+const DW = 200, IN = 12, SEE = .84, GAP = 12, MIN = 150, ROOM = 23, APART = 22, sheet = ctx(mk(DW, H)), lines = (s: string, w: number) => s.split('. ').flatMap(l => wrap(l, w))
 
 function tip(g: Ctx, lines: string[], x: number, y: number) {
   const w = Math.max(...lines.map(width)) + 10, left = Math.round(Math.min(x, W - w - 2)), top = Math.round(y)

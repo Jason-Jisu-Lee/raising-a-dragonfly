@@ -1,11 +1,12 @@
 import { white } from '../../core/draw/white'
 import { shake } from '../../core/math/shake'
-import type { Ctx } from '../../core/screen/canvas'
+import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { own, save } from '../../core/save/save'
 import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { MIST } from '../../data/game/mist'
 import { FOREST as C, UI } from '../../data/look/palette'
+import { H, W } from '../../data/look/screen'
 import { tag } from '../../ui/enemy/tag'
 import { hint } from '../../ui/hint/hint'
 import { tired } from '../../ui/hint/tired'
@@ -26,16 +27,18 @@ import type { hunt } from '../hunt/hunt'
 import type { Member } from '../hunt/sim'
 import { glints } from '../place/glints'
 import { UNDER } from '../place/grove'
-import { H, W } from '../../data/look/screen'
-import { ctx, mk } from '../../core/screen/canvas'
 import { place } from '../place/place'
 import { stems } from '../place/stems'
 
-const veil = ctx(mk(W, H))
+const veil = ctx(mk(W, H)), drawn = new Set<Prey>(), AROUND = [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]]
+function near(hid: (x: number, y: number) => boolean, x: number, y: number) {
+  for (const [dx, dy] of AROUND) if (hid(x + dx, y + dy)) return true
+  return false
+}
 
 function pose(m: Member) {
-  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean)
-  return { m, spr: m.hurt > 0 ? white(spr, C.white) : spr, sh, half: spr.width >> 1, x: Math.round(fly.x), y: Math.round(fly.y - fly.h * .7) }
+  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean), half = spr.width >> 1
+  return { m, spr: m.hurt > 0 ? white(spr, C.white) : spr, sh, half, x: Math.round(fly.x), y: Math.round(fly.y - fly.h * .7), sx: Math.round(fly.x + fly.h * .45) - half, sy: Math.round(fly.y) - half }
 }
 
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: Member | null, teach: boolean, weary: number, alone: boolean) {
@@ -47,11 +50,11 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   const seen = alone ? [] : prey.list
   for (const p of seen) drawPrey(g, p, clock, true)
   const fog = prey.mist, reeds = stems(place())
-  for (const c of crew) g.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
+  for (const c of crew) g.drawImage(c.sh, c.sx, c.sy)
   reeds.under(g)
   if (fog && !alone) specks(g, fog.x, fog.y, clock, Math.min(1, (clock - fog.from) / MIST.show, (fog.until - clock) / MIST.hide))
   for (const p of seen) drawPrey(g, p, clock)
-  const drawn = new Set<Prey>()
+  drawn.clear()
   for (const c of crew) {
     const h = c.m.held
     const low = !!h && !drawn.has(h) && under(h)
@@ -66,12 +69,12 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   for (const c of crew) jaws(g, c.x, c.y, c.m.fly.heading, c.m.jaw)
   const { roof, hid } = place()
   if (roof && hid) {
-    const near = (x: number, y: number) => [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]].some(([dx, dy]) => hid(x + dx, y + dy)), low = seen.filter(p => near(p.x, p.y - p.h * .35)), up = crew.filter(c => near(c.m.fly.x, c.m.fly.y - c.m.fly.h * .35))
+    const low = seen.filter(p => near(hid, p.x, p.y - p.h * .35)), up = crew.filter(c => near(hid, c.m.fly.x, c.m.fly.y - c.m.fly.h * .35))
     g.drawImage(roof, 0, 0)
     if (low.length || up.length) {
       veil.clearRect(0, 0, W, H)
       for (const p of low) drawPrey(veil, p, clock, true)
-      for (const c of up) veil.drawImage(c.sh, Math.round(c.m.fly.x + c.m.fly.h * .45) - c.half, Math.round(c.m.fly.y) - c.half)
+      for (const c of up) veil.drawImage(c.sh, c.sx, c.sy)
       for (const p of low) drawPrey(veil, p, clock)
       for (const c of up) veil.drawImage(c.spr, c.x - c.half, c.y - c.half)
       veil.globalCompositeOperation = 'destination-in'

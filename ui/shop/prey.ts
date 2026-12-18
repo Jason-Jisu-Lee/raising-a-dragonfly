@@ -21,7 +21,7 @@ import { IN } from './drawer'
 import { jig, now } from './plan'
 import { TALL, type Look } from './row'
 
-const BAR ='Requires a second Dragonfly', STAY = 1.5, FADE = 3
+const BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3
 const quota = (w: Wild, k = owed(w)) => k && `Requires ${QUOTA} ${PREY[k].name} kills`
 const lacking = (w: Wild) => early(w) ? NO[0] : quota(w) || `Requires ${need(w)![0]}${need(w)![1] > 1 ? ' level ' + need(w)![1] : ''}`
 

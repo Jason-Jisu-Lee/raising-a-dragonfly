@@ -26,10 +26,10 @@ import type { Zones } from './zones'
 const NAMES = ['Clamp', 'Nectar Mist', 'Standby', 'Retreat'], HOME = [0, 1, 1, 4], R = 3, IDLE = 2, N = 5, SIZE = 30, STEP = SIZE + 2, TALL = PAD * 2 + SIZE, X = SPOT[0] + SPOT[2] + 4, TOP = SPOT[1] + SPOT[3] - 2 - SIZE - PAD, Y = TOP + PAD, WIDE = PAD * 2 + N * STEP - 2, BUDGE = 3
 const SAYS = [[NAMES[0], 'Inflicts x2 damage', `${CLAMP.cool}s cooldown`], [NAMES[1], 'A prey with mist gives x2 LB', `${MIST.cool}s cooldown`], [NAMES[2], 'Dragonflies pick no new prey', 'Press again to end']]
 const K = [22 / 13, 2, 2], ends = (a: number[], k: number) => Math.round(SIZE / 2 - k * (Math.min(...a) + Math.max(...a) + 1) / 2), MID = NAMES.slice(0, R).map((n, i) => [ends(BADGES[n].flatMap(r => [...r].flatMap((c, i) => c === '.' ? [] : [i])), K[i]), ends(BADGES[n].flatMap((r, j) => /[^.]/.test(r) ? [j] : []), K[i])])
-const left = (i: number) => X + PAD + i * STEP
+const left = (i: number) => X + PAD + i * STEP, slot = (hot: string) => hot.startsWith('slot:') ? +hot.slice(5) : -1
 const HAS = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray'), () => own('standby') > 0, () => save.tips.includes('being') || G.eye >= U.card]
 
-export function seats() {
+function seats() {
   const at: number[] = Array(N).fill(-1), live = HAS.flatMap((has, id) => has() ? [id] : [])
   for (const id of live) {
     const s = save.seat[NAMES[id]]
@@ -81,7 +81,7 @@ export function skills() {
     up(hot: string) {
       lift(true)
       if (!drag) return
-      const { i, id, moved } = drag, t = hot.startsWith('slot:') ? +hot.slice(5) : -1, at = seats()
+      const { i, id, moved } = drag, t = slot(hot), at = seats()
       drag = null
       if (!moved) return void (id !== R && cast(i, true))
       if (t < 0 || t === i) return
@@ -114,7 +114,7 @@ export function skills() {
       for (let i = 0; i < N; i++) {
         const x = left(i) + jig(no[i]), y = Y, id = at[i], five = id === R, on = five ? !G.here && !sim!.away : id >= 0, part = on && !five ? cool[id]() : 0
         z.add('slot:' + i, left(i), y, SIZE, SIZE)
-        box(g, x, y, SIZE, SIZE, id === 1 && aim || five && G.flee >= 0 || id === IDLE && sim!.herd.idle ? UI.gold : !on ? UI.line : hot === 'slot:' + i || drag?.moved && hot === 'slot:' + i ? UI.text : UI.border, UI.panel)
+        box(g, x, y, SIZE, SIZE, id === 1 && aim || five && G.flee >= 0 || id === IDLE && sim!.herd.idle ? UI.gold : !on ? UI.line : hot === 'slot:' + i ? UI.text : UI.border, UI.panel)
         if (id >= 0 && i !== lift) {
           g.globalAlpha = part ? .45 : 1
           art(g, id, x, y, on)
@@ -128,7 +128,7 @@ export function skills() {
       return [X, TOP, WIDE, TALL]
     },
     over(g: Ctx, hot: string, mx: number, my: number) {
-      const i = hot.startsWith('slot:') ? +hot.slice(5) : -1, id = i >= 0 ? seats()[i] : -1, r = seats().indexOf(R)
+      const i = slot(hot), id = i >= 0 ? seats()[i] : -1, r = seats().indexOf(R)
       if (drag?.moved) return void (g.globalAlpha = .8, art(g, drag.id, mx - SIZE / 2, my - SIZE / 2, true), g.globalAlpha = 1)
       if (r >= 0 && save.tips.includes('being') && !save.tips.includes('retreat') && G.eye >= 0 && !G.here && sim && !sim.away) {
         const px = Math.round(left(r) + SIZE / 2 - (width(U.press) + 15) / 2), py = Y + SIZE / 2 - 28

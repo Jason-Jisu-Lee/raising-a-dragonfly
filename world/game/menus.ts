@@ -20,37 +20,20 @@ import { restart, run } from './run'
 import { load, stash } from './slots'
 import { G } from './state'
 
-const enter = () => {
-  G.fade = 0
-  save.started = true
-}
-const begin = () => {
-  enter()
-  mood(true)
-}
-export const story = intro(() => {
-  enter()
-  G.start = 0
-}, () => mood(), () => mood(true))
+const enter = () => void (G.fade = 0, save.started = true)
+export const story = intro(() => (enter(), G.start = 0), () => mood(), () => mood(true))
 const saves = slotPick(i => {
   if (i !== save.slot) load(i)
-  if (save.started) herald(begin, true)
+  if (save.started) herald(() => (enter(), mood(true)), true)
   else story.begin()
 })
 export const title = front(() => saves.open(), () => opts.open(false), () => saves.shown())
-const leave = () => {
-  fall(false)
+const quit = () => {
   restart()
   G.fade = 1
   run.paused = false
-  mood(false)
 }
-export const opts = settings(leave, () => {
-  wipe()
-  restart()
-  G.fade = 1
-  run.paused = false
-})
+export const opts = settings(() => (fall(false), quit(), mood(false)), () => (wipe(), quit()))
 export const info = infoBox((x, y) => ui.icon(x, y) === 1)
 export const sure = evolveBox(() => {
   run.paused = false
@@ -61,9 +44,7 @@ export const sure = evolveBox(() => {
 export const layers = [rite, ask, dread, sure, rare, saves, stash, lair, evo, card, self, info, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
 export const depart = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
-export const ui = hud(() => {
-  run.paused = !run.paused
-}, () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
+export const ui = hud(() => void (run.paused = !run.paused), () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
   const w = WILD[save.got]
   if (barred(w) || lacks(w) || !afford(fee(w))) return void (sound('tired'), ui.balk())
   grow()

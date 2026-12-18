@@ -29,7 +29,8 @@ function base(seed: number, L: Look, scale: number) {
     if (drop) b.cast(rows, x, y, drop, drop + 1, flip)
     b.art(rows, x, y, keys, flip)
   })
-  const all = (v: number) => (x: number, y: number, far = 0) => [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].every(([dx, dy]) => land[Math.min(H - 1, Math.max(0, Math.round(y + dy))) * W + Math.min(W - 1, Math.max(0, Math.round(x + dx)))] === v)
+  const at = (x: number, y: number) => land[Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))]
+  const all = (v: number) => (x: number, y: number, far = 0) => at(x, y) === v && at(x + far, y) === v && at(x - far, y) === v && at(x, y + far) === v && at(x, y - far) === v
   const wet = all(0), dry = all(1)
   return {
     R, b, k, L, S, zones, perches, flowers, sites, swarms, cover, rafts, pick, zone, queue, sprite, wet, dry,

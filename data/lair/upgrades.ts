@@ -59,14 +59,12 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Golden Luck': ['gold', .02],
   'Golden Blood': ['rich', .2],
 }
-const COST: Record<string, number[]> = {
-  ...Object.fromEntries(TABS.flatMap(t => t.items).filter(i => i.cost.length).map(i => [i.name, i.cost])),
-}
+const ITEMS = TABS.flatMap(t => t.items), COST: Record<string, number[]> = Object.fromEntries(ITEMS.filter(i => i.cost.length).map(i => [i.name, i.cost]))
 
 export const FLAT = ['Thick Skin']
 export const AREAS = ['Migration'], KINDS = ['First Blood']
 export const ALSO:Record<string, [stat: Stat, each: number]> = { 'Long Wings': ['turn', 10 / DEG], 'Migration': ['health', .25], 'First Blood': ['health', .05] }
 export const UPGRADES: Record<string, [stat: Stat, each: number, cost: number[]]> = Object.fromEntries(Object.entries(GIVES).map(([name, give]) => [name, [...give, COST[name] ?? []]]))
-const GROW: Record<string, number> = Object.fromEntries(TABS.flatMap(t => t.items).filter(i => i.grow).map(i => [i.name, i.grow]))
+const GROW: Record<string, number> = Object.fromEntries(ITEMS.filter(i => i.grow).map(i => [i.name, i.grow]))
 export const cost = (name: string, n: number) => GROW[name] ? Math.ceil(UPGRADES[name][2][0] * GROW[name] ** n) : UPGRADES[name]?.[2][n]
 export const levels = (name: string) => GROW[name] ? Infinity : UPGRADES[name]?.[2].length ?? 0

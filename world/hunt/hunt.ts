@@ -28,7 +28,7 @@ export function hunt(lead?: Sim) {
     const join = s.crew.some(m => m.held === p)
     if (join ? !lined(s, p) : Math.hypot(p.x - hx, p.y - hy) >= FLY.catch * own('reach')) return
     const fast = fly.top() / CM >= FIGHT.dive, behind = s.behind(p)
-    ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra] =[p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch')]
+    ;[s.held, s.clip, s.bite, s.hold, s.strike, s.extra] = [p, 0, +!s.primed * FIGHT.bite / own('bite'), 0, PREY[p.kind].strike * between(FIGHT.jitter), +fast * own('dive') + +s.primed * DART.bonus + +behind * own('ambush') + +s.keen * own('perch')]
     fire('ambush', behind && own('ambush'))
     fire('perch', s.keen && own('perch'))
     ;[p.rise, p.swing] = [MOVES[PREY[p.kind].shape]?.walk && p.h < 6 ? 0 : 1, 1]

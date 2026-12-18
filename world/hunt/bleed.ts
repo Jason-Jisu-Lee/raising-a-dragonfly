@@ -5,7 +5,9 @@ import { ring, slay } from './eat'
 import type { Sim } from './sim'
 
 export function bleed(s: Sim, dt: number, t: number) {
-  for (const p of [...s.prey.list]) {
+  const { list } = s.prey
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i]
     if (p.bleed <= 0) continue
     const was = p.bleed, k = PREY[p.kind]
     p.bleed -= dt
@@ -14,5 +16,6 @@ export function bleed(s: Sim, dt: number, t: number) {
     if (p.hp > 0) continue
     if (p.wings) s.fx.shed(p.x, p.y, p.h, k.wing)
     slay(s, p, t, p.x, p.y - p.h * .7 - 10, false)
+    i--
   }
 }

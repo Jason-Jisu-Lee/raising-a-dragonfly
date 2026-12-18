@@ -1,7 +1,7 @@
 import { clamp } from '../../../core/math/clamp'
 import { rgb } from '../../../core/screen/canvas'
 
-type Ink =Record<string, number[]>
+type Ink = Record<string, number[]>
 
 const hex = (o: Record<string, string>): Ink => Object.fromEntries(Object.entries(o).map(([k, h]) => [k, rgb(h)]))
 export const BASE = hex({ e: '#2e4c57', f: '#cfe6e4', h: '#5690a5', L: '#a5e1f6', t: '#61a1b8', D: '#385d6a', a: '#7fd4f2', b: '#355966', p: '#243b44', v: '#8fc4c2', c: '#344244', s: '#181e1e' })

@@ -11,7 +11,11 @@ function span(ch: string) {
   return spans[ch] = m ? 5 - Math.log2(m & -m) : 3
 }
 
-export const width = (str: string) => [...str].reduce((w, ch) => w + span(ch) + 1, -1)
+export function width(str: string) {
+  let w = -1
+  for (const ch of str) w += span(ch) + 1
+  return w
+}
 
 function raster(str: string, col: string, k: number) {
   const key = k + col + str, hit = cache.get(key)
@@ -32,6 +36,7 @@ function raster(str: string, col: string, k: number) {
 
 export function text(g: Ctx, str: string, x: number, y: number, col: string, align?: 'c' | 'r', edge?: string, k = 1) {
   const t = raster(str, col, k), left = align === 'c' ? Math.round(x - t.width / 2) : align === 'r' ? x - t.width : x, top = y - 7 * k
-  if (edge) for (let i = 0; i < 9; i++) g.drawImage(raster(str, edge, k), left + (i % 3 - 1) * k, top + ((i / 3 | 0) - 1) * k)
+  const e = edge && raster(str, edge, k)
+  if (e) for (let i = 0; i < 9; i++) g.drawImage(e, left + (i % 3 - 1) * k, top + ((i / 3 | 0) - 1) * k)
   g.drawImage(t, left, top)
 }

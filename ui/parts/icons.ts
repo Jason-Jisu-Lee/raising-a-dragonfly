@@ -9,8 +9,8 @@ const ART = {
   x: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
   back: ['...#....', '..##....', '.#######', '########', '.#######', '..##....', '...#....'],
   lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
-  tick: ['......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'],}
-const made = new Map<string, HTMLCanvasElement>(), PAD = 4, SOLID = /^(#[0-9a-f]{6}|)$/i
+  tick: ['......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'] }
+const made = new Map<string, HTMLCanvasElement>(), PAD = 4, SOLID = /^(#[0-9a-f]{6}|)$/i, INKS = Object.values(ORB)
 
 function stamp(g: Ctx, key: string, x: number, y: number, cols: string[], paint: (c: Ctx, x: number, y: number) => void) {
   if (!Number.isInteger(x) || !Number.isInteger(y) || !cols.every(c => SOLID.test(c)) || !exact(g)) return paint(g, x, y)
@@ -42,9 +42,9 @@ function bead(g: Ctx, x: number, y: number, flat = '', edge = '', art = BEAD) {
 
 export const icon = (g: Ctx, name: keyof typeof ART, x: number, y: number, col: string, edge = '') => stamp(g, `${name} ${col} ${edge}`, x, y, [col, edge], (c, x, y) => figure(c, name, x, y, col, edge))
 
-export const orb = (g: Ctx, x: number, y: number, flat = '', edge = '') => stamp(g, `orb ${flat} ${edge}`, x, y, [flat, edge, ...Object.values(ORB)], (c, x, y) => bead(c, x, y, flat, edge))
+export const orb = (g: Ctx, x: number, y: number, flat = '', edge = '') => stamp(g, `orb ${flat} ${edge}`, x, y, [flat, edge, ...INKS], (c, x, y) => bead(c, x, y, flat, edge))
 
-export const pearl = (g: Ctx, x: number, y: number) => stamp(g, 'pearl', x, y, Object.values(ORB), (c, x, y) => bead(c, x, y, '', '', PEARL))
+export const pearl = (g: Ctx, x: number, y: number) => stamp(g, 'pearl', x, y, INKS, (c, x, y) => bead(c, x, y, '', '', PEARL))
 
 export function gem(g: Ctx, x: number, y: number, col: string, r = 2) {
   g.fillStyle = col

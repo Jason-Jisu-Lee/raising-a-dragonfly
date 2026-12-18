@@ -7,32 +7,25 @@ import { drawPrey } from '../../world/creatures/draw'
 import type { Prey } from '../../world/creatures/prey'
 import { place } from '../../world/place/place'
 import { hovered } from '../parts/hovered'
-import { box } from '../parts/panel'
 import { text } from '../text/text'
+import { button, ok, sheet } from './sheet'
 
 const LINES = ['You will sometimes encounter rare prey.', 'They pay far more LB, but are stronger.', 'They can only be manually targeted.', 'But beware...']
-const CW = 280, CH = 212, CX = W - CW >> 1, CY = H - CH >> 1, BW = 54, BH = 15, BX = W - BW >> 1, BY = CY + CH - 22, ZW = 60, ZH = 50, GUARD = 300, FADE = 300
+const CW = 280, CH = 212, CX = W - CW >> 1, CY = H - CH >> 1, BY = CY + CH - 22, ZW = 60, ZH = 50, GUARD = 300, FADE = 300
 const shade = ctx(mk(W, H)), zoom = ctx(mk(ZW, ZH))
-
-function sheet(g: Ctx) {
-  const a = g.globalAlpha
-  g.globalAlpha = .9 * a
-  g.fillStyle = UI.panel
-  g.fillRect(CX + 2, CY, CW - 4, CH)
-  for (const i of [0, 1]) for (const e of [CX + i, CX + CW - 1 - i]) g.fillRect(e, CY + 2 - i, 1, CH - 4 + 2 * i)
-  g.globalAlpha = a
-  g.fillStyle = UI.dim
-  g.fillRect(CX + 1, CY, CW - 2, 1)
-}
+let hx = NaN, hy = NaN
 
 function light(g: Ctx, x: number, y: number, a: number) {
   const r = RARE.light
-  shade.clearRect(0, 0, W, H)
-  shade.fillStyle = UI.night
-  shade.fillRect(0, 0, W, H)
-  for (let dy = -r; dy <= r; dy++) {
-    const dx = Math.floor(Math.sqrt(r * r - dy * dy))
-    shade.clearRect(x - dx, y + dy, 2 * dx + 1, 1)
+  if (x !== hx || y !== hy) {
+    ;[hx, hy] = [x, y]
+    shade.clearRect(0, 0, W, H)
+    shade.fillStyle = UI.night
+    shade.fillRect(0, 0, W, H)
+    for (let dy = -r; dy <= r; dy++) {
+      const dx = Math.floor(Math.sqrt(r * r - dy * dy))
+      shade.clearRect(x - dx, y + dy, 2 * dx + 1, 1)
+    }
   }
   g.globalAlpha = .72 * a
   g.drawImage(shade.canvas, 0, 0)
@@ -40,7 +33,7 @@ function light(g: Ctx, x: number, y: number, a: number) {
 
 export function rareIntro() {
   let p: Prey | null = null, since = 0, sel = -1
-  const on = (x: number, y: number) => x >= BX && x < BX + BW && y >= BY && y < BY + BH
+  const on = (x: number, y: number) => ok(x, y, BY)
   const close = () => void (performance.now() - since > GUARD && (p = null))
   return {
     shown: () => !!p,
@@ -64,7 +57,7 @@ export function rareIntro() {
       for (let i = 0, n = Math.ceil(R * 7); i < n; i++) g.fillRect(Math.round(x + Math.cos(i / n * 6.283) * (R + 1)), Math.round(y + Math.sin(i / n * 6.283) * (R + 1)), 1, 1)
       const ax = x > W / 2 ? CX + CW : CX, ay = clamp(y, CY + 12, CY + CH - 12), d = Math.hypot(x - ax, y - ay), ex = x - (x - ax) * (R + 2) / d, ey = y - (y - ay) * (R + 2) / d
       for (let i = 0, n = Math.ceil(Math.max(Math.abs(ex - ax), Math.abs(ey - ay))); i <= n; i++) g.fillRect(Math.round(ax + (ex - ax) * i / n), Math.round(ay + (ey - ay) * i / n), 1, 1)
-      sheet(g)
+      sheet(g, CX, CY, CW, CH)
       text(g, 'Rare Prey', W / 2, CY + 16, UI.gold, 'c')
       zoom.setTransform(1, 0, 0, 1, 0, 0)
       zoom.clearRect(0, 0, ZW, ZH)
@@ -80,9 +73,7 @@ export function rareIntro() {
         text(g, `x${k.pay} LB`, CX + 192, ry + 15, UI.dim)
       })
       LINES.forEach((l, i) => text(g, l, W / 2, CY + 140 + i * 12, UI.text, 'c'))
-      const col = sel === 0 ? UI.border : UI.line
-      box(g, BX, BY, BW, BH, col, col)
-      text(g, 'Got it', W / 2, BY + 11, sel === 0 ? UI.panel : UI.text, 'c')
+      button(g, 'Got it', BY, sel === 0)
       g.globalAlpha = 1
     },
   }

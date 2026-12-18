@@ -6,7 +6,7 @@ import { pair } from '../../ui/text/pair'
 import { text } from '../../ui/text/text'
 
 export function effects() {
-  let nums: { x: number; y: number; s: string; col: string; tail: string; age: number }[] = [], bits: { x: number; y: number; h: number; vx: number; age: number; n: number }[] = [], drops: { x: number; y: number; h: number; v: number; age: number }[] = []
+  const nums: { x: number; y: number; s: string; col: string; tail: string; age: number }[] = [], bits: { x: number; y: number; h: number; vx: number; age: number; n: number }[] = [], drops: { x: number; y: number; h: number; v: number; age: number }[] = []
   return {
     hit: (x: number, y: number, s: string, col = UI.text, tail = '') => nums.push({ x, y, s, col, tail, age: 0 }),
     shed(x: number, y: number, h: number, n: number) {
@@ -26,9 +26,9 @@ export function effects() {
         if (d.h <= 0) d.age += dt
         else d.h = Math.max(0, d.h - (d.v += BLEED.fall * dt) * dt)
       }
-      nums = nums.filter(n => n.age < .7)
-      bits = bits.filter(b => b.age < 4)
-      drops = drops.filter(d => d.age < BLEED.stain)
+      for (let i = nums.length; i--;) if (nums[i].age >= .7) nums.splice(i, 1)
+      for (let i = bits.length; i--;) if (bits[i].age >= 4) bits.splice(i, 1)
+      for (let i = drops.length; i--;) if (drops[i].age >= BLEED.stain) drops.splice(i, 1)
     },
     litter(g: Ctx) {
       for (const b of bits) {

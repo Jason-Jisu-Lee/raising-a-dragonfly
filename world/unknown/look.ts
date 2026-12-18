@@ -6,10 +6,11 @@ const PAD = 16, SIZE = R * 2 + 1, WIDE = SIZE + PAD * 2, REACH = 9, BALLS = [[0,
 const STATIC = [[8, 8, 10], [138, 138, 138], [242, 242, 242]], RED = [255, 32, 80], CYAN = [32, 224, 255]
 const sheet = ctx(mk(WIDE, SIZE)), img = sheet.createImageData(WIDE, SIZE)
 
-function put(x: number, y: number, [r, g, b]: number[], a = 1) {
+function put(x: number, y: number, c: number[], a = 1) {
   if (x < 0 || x >= WIDE) return
   const j = (y * WIDE + x) * 4
-  ;[img.data[j], img.data[j + 1], img.data[j + 2], img.data[j + 3]] = [r, g, b, a * 255]
+  img.data.set(c, j)
+  img.data[j + 3] = a * 255
 }
 
 export function strange(g: Ctx, x: number, y: number, t: number) {

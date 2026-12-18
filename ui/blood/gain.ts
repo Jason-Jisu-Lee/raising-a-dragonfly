@@ -13,7 +13,7 @@ export function gain() {
     else if (d && top && now - top.at < MERGE && Math.sign(top.n) === Math.sign(d)) [top.n, top.at] = [top.n + d, now]
     else if (d) list.push({ n: d, at: now })
     ;[last, seen] = [value, now]
-    list = list.filter(p => now - p.at < LIFE)
+    while (list.length && now - list[0].at >= LIFE) list.shift()
     for (const p of list) {
       const u = (now - p.at) / LIFE
       g.globalAlpha = Math.min(1, (1 - u) * 3)

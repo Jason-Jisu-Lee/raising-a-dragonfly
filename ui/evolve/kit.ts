@@ -7,9 +7,10 @@ import { text } from '../text/text'
 
 export type Rect = [x: number, y: number, w: number, h: number]
 export type State = { hot: number; down: number; jolt: number }
-export type Mark = 'orb' | 'jaws' | 'fly'
+type Mark = 'orb' | 'jaws' | 'fly'
 
-const LIT = '#ffb35c', DEEP = '#a54d03', BLOOD = '#3a120c', RIGHT = ['....#..', '....##.', '#######', '....##.', '....#..']
+export const LIT = '#ffb35c', DEEP = '#a54d03'
+const BLOOD = '#3a120c', RIGHT = ['....#..', '....##.', '#######', '....##.', '....#..']
 
 export function art(g: Ctx, x: number, y: number, col: string, k = 1) {
   g.fillStyle = col

@@ -33,7 +33,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
   const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair), flow = glide(PITCH)
   let on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
   const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
-  const tab = () => names().includes(on) ? on : names()[0]
+  const tab = (n = names()) => n.includes(on) ? on : n[0]
   const rank = () => (listed(0, false).find(t => t.name === tab())?.items ?? []).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))
     .sort((a, b) => save.cheap && (bill(a.name) ?? Infinity) - (bill(b.name) ?? Infinity) || 0)
   let rows: ReturnType<typeof rank> = []
@@ -51,7 +51,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     cast: acts.cast,
     spot: acts.spot,
     place: acts.place,
-    cancel: () => acts.cancel(),
+    cancel: acts.cancel,
     lift: () => acts.up(hot),
     drop: () => acts.lift(false),
     roll(d: number) {
@@ -63,10 +63,10 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       const was = hot
       ;[mx, my, hot] = [x, y, z.at(x, y)]
       acts.move(hot, x, y)
-      const [k, v] = hot.split(':'), fresh = hot !== was && !(SWAP.test(hot) && SWAP.test(was))
-      if (fresh && (k === 'up' || k === 'prey' || k === 'slot' && acts.owns(+v))) sound('tap')
-      if (fresh && /^(tab|menu|fold|show)$/.test(k)) sound('hover')
-      if (fresh && (k === 'show' || k === 'tab' && !save.keep)) reopen()
+      const [k, v] = hot.split(':'), moved = hot !== was && !(SWAP.test(hot) && SWAP.test(was))
+      if (moved && (k === 'up' || k === 'prey' || k === 'slot' && acts.owns(+v))) sound('tap')
+      if (moved && /^(tab|menu|fold|show)$/.test(k)) sound('hover')
+      if (moved && (k === 'show' || k === 'tab' && !save.keep)) reopen()
       box.hover(x, y)
       held = prey.hover(k === 'prey' ? +v : -1, x, y) || !!hot
       been ||= held
@@ -98,7 +98,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       if (save.quest <= OPEN) lair = false
       else if (!lair && (last !== OPEN || since() >= 0)) [lair, born, popped, up, been] = [true, last === OPEN ? now() : -9, 0, up || last === OPEN, been && last !== OPEN]
       if (lair || save.quest <= OPEN) last = save.quest
-      const all = names(), u = age(), p = now() - fresh, fed = tab() === PREY
+      const all = names(), u = age(), p = now() - fresh, fed = tab(all) === PREY
       lit = []
       if (!all.length) return
       if (!held) arrange()

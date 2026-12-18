@@ -11,7 +11,7 @@ export const gate = (stage: number) => WILD.findIndex(w => !w.kind && w.stage ==
 export const reach = () => WILD.slice(0, save.got).reduce((n, w) => Math.max(n, w.stage), 1)
 export const owns = (kind: string) => WILD.findIndex(w => w.kind === kind) < save.got
 export const roster = (stage: number): Kind[] => [...stage > 1 ? [top(stage - 1)] : [], ...cast(stage).filter(k => stage > reach() || !PREY[k].unlock || owns(k))]
-export const free = (w?: Wild) => !!w && WILD.indexOf(w) < save.most
+const free =(w?: Wild) => !!w && WILD.indexOf(w) < save.most
 export const fee = (w?: Wild) => free(w) ? 0 : w?.cost
 export const barred = (w?: Wild) => !!w?.kind && !!BARRED[w.kind] && !level(BARRED[w.kind])
 export const early = (w?: Wild) => !!w && !free(w) && (WILD.indexOf(w) > MAYFLY && save.quest <= STUDY || shut(w))

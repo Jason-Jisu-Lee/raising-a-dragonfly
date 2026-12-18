@@ -24,8 +24,8 @@ export function now(g: Ctx, right: number) {
 export function glow(out: Ctx, k: number, level: number, dark: number) {
   const c = sharp.canvas, keep = Math.round(level * 16), left = Math.min(x < 0 ? W : x - PAD, spot.x - 2), wide = W - left
   if (!keep || dark > 15) return
-  c.width = wide * k
-  c.height = TALL * k
+  if (c.width !== (wide * k | 0) || c.height !== (TALL * k | 0)) [c.width, c.height] = [wide * k, TALL * k]
+  else sharp.clearRect(0, 0, c.width, c.height)
   sharp.setTransform(k, 0, 0, k, -left * k, -TOP * k)
   if (x >= 0) bars(sharp, x, k)
   sharp.shadowBlur = 0

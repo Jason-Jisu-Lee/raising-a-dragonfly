@@ -16,11 +16,11 @@ function halves(s: string) {
 }
 
 function plan(page: Page, fixed?: number) {
-  const lines: [string, number][] = []
+  const lines: [string[], number][] = []
   let t = 0
   page.forEach((p, i) => {
     if (typeof p === 'number') return void (t += p)
-    lines.push([p, t])
+    lines.push([halves(p), t])
     if (typeof page[i + 1] !== 'number') t += READ(p)
   })
   return { lines, end: fixed ?? t + REST }
@@ -64,10 +64,9 @@ export function story(pages: Page[], done: () => void, lead: number, back: numbe
       veil(g, t < lead ? t / lead : t > END ? 1 - (t - END) / back : 1)
       if (t < lead || t >= END) return
       const i = at(), { lines, end } = plans[i], u = t - starts[i]
-      lines.forEach(([line, a], j) => {
+      lines.forEach(([rows, a], j) => {
         if (u < a) return
         layer.clearRect(0, 0, W, H)
-        const rows = halves(line)
         rows.forEach((row, k) => text(layer, row, W / 2, H / 2 + 3 + (j - (lines.length - 1) / 2) * gap + (k - (rows.length - 1) / 2) * ROW, UI.text, 'c', undefined, 2))
         dissolve(g, layer.canvas, 0, 0, Math.min(1, (u - a) / EDGE, (end - u) / EDGE))
       })

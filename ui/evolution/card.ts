@@ -12,6 +12,7 @@ import { named } from './node'
 
 type Line = [say: string, col: string, mark?: 'lock' | 'gem', tail?: string]
 const EDGE = 432, PAD = 6, GAP = 4, WRAP = 150
+let fit = '', x = 4, y = 44
 
 export function marks(g: Ctx, s: State, tree: Tree, hot: string) {
   const e = now() % 1 < .5 ? 2 : 3
@@ -38,11 +39,14 @@ export function card(g: Ctx, s: State, tree: Tree, hot: string, mx: number, my: 
   for (const id of n.needs) if (!lv(s, id)) lines.push(['Requires ' + tree.by[id].name, UI.foe, 'lock'])
   if (!owned) lines.push([String(c), s.ep >= c && open(s, n) ? UI.text : UI.dim, 'gem'])
   const w = Math.max(...lines.map(l => width(l[0]) + (l[2] ? 11 : 0) + (l[3] ? width(l[3]) + 5 : 0))) + 2 * PAD, h = lines.length * 11 + 7
-  const busy = [z, ...n.needs.map(spot).filter(q => !!q)], cx = z[1] + z[3] / 2, cy = z[2] + z[4] / 2
-  let x = 4, y = 44, least = Infinity
-  for (let py = 44; py <= H - h - 4; py += 3) for (let px = 4; px <= EDGE - w; px += 3) {
-    const far = busy.reduce((t, q, i) => t + (px < q[1] + q[3] + GAP && px + w > q[1] - GAP && py < q[2] + q[4] + GAP && py + h > q[2] - GAP ? i ? 90 : 1e5 : 0), 0) + Math.abs(px + w / 2 - cx) + Math.abs(py + h / 2 - cy) * 2.5
-    if (far < least) [x, y, least] = [px, py, far]
+  const busy = [z, ...n.needs.map(spot).filter(q => !!q)], cx = z[1] + z[3] / 2, cy = z[2] + z[4] / 2, key = [hot, w, h, ...busy.flat()].join()
+  if (key !== fit) {
+    let least = Infinity
+    ;[fit, x, y] = [key, 4, 44]
+    for (let py = 44; py <= H - h - 4; py += 3) for (let px = 4; px <= EDGE - w; px += 3) {
+      const far = busy.reduce((t, q, i) => t + (px < q[1] + q[3] + GAP && px + w > q[1] - GAP && py < q[2] + q[4] + GAP && py + h > q[2] - GAP ? i ? 90 : 1e5 : 0), 0) + Math.abs(px + w / 2 - cx) + Math.abs(py + h / 2 - cy) * 2.5
+      if (far < least) [x, y, least] = [px, py, far]
+    }
   }
   panel(g, x, y, w, h, UI.faint, UI.panel)
   lines.forEach(([say, col, mark, tail], i) => {

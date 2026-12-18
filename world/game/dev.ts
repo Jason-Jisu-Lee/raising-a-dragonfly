@@ -9,31 +9,18 @@ import { restart, run } from './run'
 import { saved, stash } from './slots'
 
 export const tools: (Tool | null)[] = import.meta.env.DEV ? [
-  [() => 'x' + run.rate, () => {
-    run.rate = run.rate % 8 * 2 || 1
-  }],
-  [() => '+500', () => {
-    save.blood += 500
-  }],
-  [() => '+50k', () => {
-    save.blood += 50000
-  }],
-  [() => '+5k EP', () => {
-    save.points += 5000
-  }],
+  [() => 'x' + run.rate, () => void (run.rate = run.rate % 8 * 2 || 1)],
+  [() => '+500', () => void (save.blood += 500)],
+  [() => '+50k', () => void (save.blood += 50000)],
+  [() => '+5k EP', () => void (save.points += 5000)],
   [() => 'Refill', () => Object.assign(run.sim, { stamina: 100, health: own('health') })],
   [() => 'Shop', () => lair.open(0)],
   [() => 'Evo', () => evo.open(() => {})],
   [() => 'Die', () => run.sim.die()],
-  [() => PLACES[where.stage - 1], () => {
-    where.stage = where.stage % PLACES.length + 1
-    restart(false, true)
-  }],
+  [() => PLACES[where.stage - 1], () => (where.stage = where.stage % PLACES.length + 1, restart(false, true))],
   [view.name, view.next],
   [() => performance.now() < saved.until ? saved.word : 'Save', stash.open],
-  [() => DEMO.blur ? 'Blur on' : 'Blur off', () => {
-    DEMO.blur = !DEMO.blur
-  }],
+  [() => DEMO.blur ? 'Blur on' : 'Blur off', () => void (DEMO.blur = !DEMO.blur)],
 ] : []
 
 if (import.meta.env.DEV) {
@@ -45,4 +32,5 @@ if (import.meta.env.DEV) {
     last = t
     return at
   }
-  Object.assign(globalThis, { peek: () => run.sim, run, save, morph })}
+  Object.assign(globalThis, { peek: () => run.sim, run, save, morph })
+}

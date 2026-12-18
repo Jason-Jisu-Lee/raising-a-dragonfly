@@ -33,7 +33,7 @@ const ALL: [label: string, stat: Stat, value: (v: number, speed: number) => numb
 const quiet = (s: Stat) => QUIET.includes(s) && STAT[s] <= BASE[s]
 export const rows = (hot = '') => [false, true].flatMap(q => ALL.filter(r => quiet(r[1]) === q && (q ? UPGRADES[hot]?.[0] === r[1] || ALSO[hot]?.[0] === r[1] : (r[1] !== 'health' || !before(ARMED)) && (r[1] !== 'mend' || !before('mayfly')))))
 export const sways = (name = '') => !name || ALL.some(r => r[1] === UPGRADES[name]?.[0])
-export const shown = (i: number, v: number, speed: number) => num(rows()[i][2](v, speed) + lift(rows()[i][1])) + rows()[i][3]
+export const shown = (i: number, v: number, speed: number) => (([, s, value, unit]) => num(value(v, speed) + lift(s)) + unit)(rows()[i])
 
 export function stats(x: number, y: number, wide = WIDE) {
   let over = -1, on = false

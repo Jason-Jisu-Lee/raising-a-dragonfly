@@ -1,13 +1,20 @@
-const EDGE = [1, 2, 3, 4, 5, 7, 9, 12, 16, 22, 30, 41, 56, 80, 128], N = EDGE.length - 1, peak = Array<number>(N).fill(4), slow = Array<number>(N).fill(0)
+const EDGE = [1, 2, 3, 4, 5, 7, 9, 12, 16, 22, 30, 41, 56, 80, 128], N = EDGE.length - 1, peak = Array<number>(N).fill(4), slow = Array<number>(N).fill(0), outs: Record<number, number[]> = {}
 let wait = 0, usual = 0
 
 export const sound = { bands: Array<number>(N).fill(0), pulse: 0 }
 
 export const ease = (now: number, want: number, dt: number, up = 30, down = 9) => now + (want - now) * (1 - Math.exp(-dt * (want > now ? up : down)))
-export const group = (n: number) => Array.from({ length: n }, (_, i) => {
-  const a = Math.floor(i * N / n), b = Math.max(a + 1, Math.floor((i + 1) * N / n))
-  return sound.bands.slice(a, b).reduce((x, y) => x + y) / (b - a)
-})
+
+export function group(n: number) {
+  const out = outs[n] ??= Array<number>(n)
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * N / n), b = Math.max(a + 1, Math.floor((i + 1) * N / n))
+    let s = 0
+    for (let k = a; k < b; k++) s += sound.bands[k]
+    out[i] = s / (b - a)
+  }
+  return out
+}
 
 export function hear(bins: Uint8Array, dt: number) {
   let flux = 0

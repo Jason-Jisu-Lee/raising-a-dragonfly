@@ -12,11 +12,13 @@ export function flight(x: number, y: number) {
   const n = DF.flapFrames, [close, open] = FLY.hover, rest = fidget(f)
   const top = () => FLY.top * own('speed') + f.pace
   let spin = 0, glide = between(VARY.glide), wall = false, away = false
-  const veer = () => Math.min(FLY.turn * own('turn'), top() / FLY.pivot)
+  const veer = () => Math.min(FLY.turn * own('turn'), top() / FLY.pivot), to: [number, number] = [0, 0]
   const reach = (tx: number, ty: number) => veer() * Math.hypot(tx - f.x, ty - f.y) / (2 * Math.abs(Math.sin(wrap(Math.atan2(ty - f.y, tx - f.x) - f.ang))) + 1e-6)
   const aim = (p: { x: number; y: number; vx: number; vy: number }) => {
     const lead = Math.min(FLY.lead, Math.hypot(p.x - f.x, p.y - f.y) / top())
-    return [p.x + p.vx * lead, p.y + p.vy * lead] as const
+    to[0] = p.x + p.vx * lead
+    to[1] = p.y + p.vy * lead
+    return to
   }
   function seek(tx: number, ty: number, max: number, dt: number, th = FLY.height, arc = false, rush = false) {
     const d = Math.hypot(tx - f.x, ty - f.y), want = Math.atan2(ty - f.y, tx - f.x), was = f.ang, rate = veer()

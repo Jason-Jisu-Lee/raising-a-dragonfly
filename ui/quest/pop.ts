@@ -4,7 +4,7 @@ import { H, W } from '../../data/look/screen'
 
 const HOP = [-2, -4, -4, -2, 0, 1], LINES = .28, tmp = ctx(mk(W, H))
 
-export function blank(draw: (g: Ctx) => void) {
+function blank(draw: (g: Ctx) => void) {
   tmp.clearRect(0, 0, W, H)
   draw(tmp)
   tmp.globalCompositeOperation = 'source-in'

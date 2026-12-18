@@ -5,21 +5,21 @@ import type { Ctx } from '../../core/screen/canvas'
 import { DF } from '../../data/dragonfly/body'
 import { FIGHT, FRENZY } from '../../data/dragonfly/fight'
 import { FLY } from '../../data/dragonfly/flight'
-import { cast, PREY } from '../../data/enemies/enemies'
+import { PREY } from '../../data/enemies/enemies'
 import { UI } from '../../data/look/palette'
 import { ease } from '../../world/creatures/blow'
 import { drawPrey } from '../../world/creatures/draw'
 import type { Prey } from '../../world/creatures/prey'
 import { wear } from '../../world/dragonfly/sprite/sheet'
-import { where } from '../../world/place/place'
 import { text } from '../text/text'
+import { quarry } from './bled'
 
 const MID = 60, A = 46, B = 116, IN = .9, MOVE = .6, SLIDE = 10, GLIDE = .6, GONE = .12, CHEW = .55, LOW = Math.round(MID + FLY.height * .7), N = [0, 1, 2]
 const KILL = IN + 2 * FIGHT.bite, CATCH = KILL + MOVE, FAST = FIGHT.bite / FRENZY.speed, BITES = [N.map(i => IN + i * FIGHT.bite), N.map(i => CATCH + i * FAST)]
 export const FRENZIED = CATCH + 2 * FAST + .8
 
 export function frenzy(g: Ctx, t: number) {
-  const kind = cast(where.stage).find(k => PREY[k].zone !== 'swarm')!, k = PREY[kind], mouth = DF.mouth * DF.scale + k.len / 2, n = DF.flapFrames
+  const kind = quarry(), k = PREY[kind], mouth = DF.mouth * DF.scale + k.len / 2, n = DF.flapFrames
   const out = (s: number) => SLIDE * (1 - (1 - clamp(s / GLIDE)) ** 2)
   const fx = t < IN ? -14 + (A - mouth + 14) * t / IN : t < KILL ? A - mouth + out(t - IN) : t < CATCH ? A - mouth + SLIDE + (B - A - SLIDE) * ease((t - KILL) / MOVE) : B - mouth + out(t - CATCH)
   const bugs = BITES.map((hits, i) => {

@@ -8,9 +8,7 @@ import { text, width } from '../text/text'
 import { SW, X, Y } from './plan'
 import type { Zones } from './zones'
 
-const PAD = 5, TW = 26, TH = 26, STEP = TH + 2, RISE = .18, FLASH = .07, HOP = [-2, -4, -4, -2, 0, 1], ART: Record<string, string> = { Anatomy: 'Sharp Jaws', Instinct: 'Dart', Swarm: 'Dragonfly', Appetite: 'Siphon', Wildlife: 'Ghost Prey' }
-
-export const tabY = (i: number) => Y + PAD + i * STEP
+const PAD = 5, TW = 26, TH = 26, STEP = TH + 2, RISE = .18, FLASH = .07, HOP = [-2, -4, -4, -2, 0, 1], ART: Record<string, string> = { Anatomy: 'Sharp Jaws', Instinct: 'Dart', Swarm: 'Dragonfly', Appetite: 'Siphon', Wildlife: 'Ghost Prey' }, tabY = (i: number) => Y + PAD + i * STEP
 
 export function tabName(g: Ctx, name: string, i: number) {
   const w = width(name) + 10, y = tabY(i) + 1

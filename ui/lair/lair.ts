@@ -30,9 +30,9 @@ const WARN = ['You must fully return to the Lair to buy', 'Please return to the 
 
 export function lairScreen(peek = import.meta.env.DEV) {
   let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, knob = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
-  const kept = <T>(make: () => T) => {
-    let at = -1, v: T
-    return () => at === pass ? v : (at = pass, v = make())
+  const kept = <T>(make: (i: number) => T) => {
+    let at = -1, of = 0, v: T
+    return (i = 0) => at === pass && of === i ? v : (at = pass, of = i, v = make(i))
   }
   const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY, 'thrift'), body = () => tabs()[tab].name === 'Anatomy' && sways(items()[read]?.name), born = () => tabs()[tab].name === 'Instinct'
   const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
@@ -48,7 +48,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
   const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
   const skim = () => side || tabs()[tab].items.forEach(it => noted(it.name))
   const pick = (t: number) => (t === tab || skim(), [tab, top, hot, read] = [t, 0, -1, -1], arrange())
-  const keyword = (i: number) => words(items()[i], SIDE, R - SIDE)
+  const keyword = kept(i => words(items()[i], SIDE, R - SIDE))
   const settle = () => {
     read = hot >= 0 ? read !== hot && aim && keyword(read).length && clock() - eyed < DWELL ? read : hot : px >= LX && keyword(read).length ? read : -1
     tip = keyword(read).find(w => inside(px, py, w[0], w[1], w[2], w[3]))

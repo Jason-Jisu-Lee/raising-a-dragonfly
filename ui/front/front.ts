@@ -34,12 +34,12 @@ export function front(start: () => void, options: () => void, busy: () => boolea
     over(out: Ctx, k: number, level: number, dark: number) {
       const m = Math.max(1, Math.round(k * GROW)), keep = Math.round(level * 16), c = sharp.canvas
       s = m / k
-      const left = Math.floor(RIGHT - BW * s), top = Math.floor(BOTTOM - BH * s), wide = RIGHT - left, tall = BOTTOM - top
+      const left = Math.floor(RIGHT - BW * s), top = Math.floor(BOTTOM - BH * s), wide = RIGHT - left, tall = BOTTOM - top, cw = wide * k | 0, ch = tall * k | 0
       if (!keep || dark > 15 || busy()) return
       plate.clearRect(0, 0, BW, BH)
       buttons.draw(plate)
-      c.width = wide * k
-      c.height = tall * k
+      if (c.width !== cw || c.height !== ch) [c.width, c.height] = [cw, ch]
+      else sharp.clearRect(0, 0, cw, ch)
       sharp.imageSmoothingEnabled = false
       sharp.drawImage(plate.canvas, c.width - BW * m, c.height - BH * m, BW * m, BH * m)
       etch(sharp, left, top, wide, tall, keep, dark)

@@ -23,9 +23,10 @@ function seat(s: Sim, h: Prey, l: Member, k = s.side) {
 }
 
 export function lined(s: Sim, h: Prey) {
-  const { fly } = s, [x, y, a, out] = seat(s, h, biters(s, h)[0])
-  s.lag = [fly.x - x, fly.y - y]
-  return Math.hypot(...s.lag) < (s.boost > 0 ? FLY.catch * own('reach') : NEAR) && (out || Math.abs(wrap(fly.ang - a)) < FACE)
+  const { fly, lag } = s, [x, y, a, out] = seat(s, h, biters(s, h)[0])
+  lag[0] = fly.x - x
+  lag[1] = fly.y - y
+  return Math.hypot(lag[0], lag[1]) < (s.boost > 0 ? FLY.catch * own('reach') : NEAR) && (out || Math.abs(wrap(fly.ang - a)) < FACE)
 }
 
 export function approach(s: Sim, h: Prey, max: number, dt: number) {
