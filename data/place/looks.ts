@@ -14,6 +14,9 @@ export const POND = {
   weed: ['#3f7a44', '#6aa24e', '#9cc75f'],
   leaf: ['#16382a', '#235538', '#3a7a44', '#6fa556'],
   cap: ['#e8a078', '#c4532f', '#8a3420'],
+  ink: '#0e2622',
+  stalk: '#0e2623',
+  float: '#3d7457',
   tints,
 }
 
@@ -28,6 +31,7 @@ export const MARSH: Look = {
   pad: ['#24543a', '#357244', '#52924e', '#92bf62'],
   reed: ['#3f4a20', '#6b7830', '#a09a3c', '#e2cf6a'],
   weed: ['#3d6a3c', '#5a8a46', '#84ac58'],
+  ink: '',
 }
 
 export const ramps = (L: Look) => [L.water, L.grass, L.earth, L.pad, L.reed, L.stone, L.wood, L.head, L.shade, [L.water[1], ...L.weed], [L.earth[1], L.silt]]

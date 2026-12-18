@@ -7,7 +7,7 @@ const SEE = .5, BOX = 48, made = new WeakMap<Place, ReturnType<typeof build>>(),
 export const stems = (p: Place) => made.get(p) ?? made.set(p, build(p)).get(p)!
 
 function build(p: Place) {
-  const px = p.art.getContext('2d')!.getImageData(0, 0, W, H).data, tones = new Set([...p.look.reed, ...p.look.head].map(c => parseInt(c.slice(1), 16)))
+  const px = p.art.getContext('2d')!.getImageData(0, 0, W, H).data, tones = new Set([...p.look.reed, ...p.look.head, p.look.stalk].map(c => parseInt(c.slice(1), 16)))
   const reed = new Uint8Array(W * H), foot = new Int16Array(W * H), all = ctx(mk(W, H)), img = all.createImageData(W, H)
   for (let i = 0; i < W * H; i++) if (tones.has(px[i * 4] << 16 | px[i * 4 + 1] << 8 | px[i * 4 + 2])) reed[i] = 1, img.data.set(px.subarray(i * 4, i * 4 + 4), i * 4)
   for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) {

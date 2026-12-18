@@ -37,3 +37,8 @@ export function pad(rx: number, notch: number) {
   made.set(id, rows)
   return rows
 }
+
+export function flat(rows: string[]) {
+  const at = (x: number, y: number) => rows[y]?.[x] ?? '.'
+  return rows.map((row, y) => [...row].map((c, x) => c === '.' ? c : [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].includes('.') ? 'O' : 'M').join(''))
+}

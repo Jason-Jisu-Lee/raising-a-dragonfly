@@ -1,17 +1,20 @@
 import type { Key } from './board'
 import { flora, type Bloom } from './flora'
+import { inked } from './inked'
 import type { Base } from './kit'
+import { plain } from './plain'
 import { blades, TUFT } from './reeds'
 import { STONE } from './rocks'
 
 const PATCH = [[0, 0], [15, -6], [-14, -4], [8, 9], [-9, 11], [25, 5], [-26, 7], [3, -15], [31, -10], [-31, -8]]
 const ROCKS = [[0, 0, 0], [22, 8, 1], [-18, 10, 1], [10, 16, 2], [-8, -9, 2], [30, -2, 2]]
 
-export function props({ R, b, k, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
+export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
   return {
     tuft(x: number, y: number, flip = R() < .5) {
       cover.push([x, y - 3])
       queue(y, () => {
+        if (mode === 1 || mode === 2) return inked(b, L.stalk, c => blades(c, pick(TUFT), x, y, { ...k, 5: k[mode > 1 ? 7 : 6], 6: k[7], 8: k[7] }, flip))
         for (let i = -4; i < 6; i++) b.dim(x + i, y + 1)
         blades(b, pick(TUFT), x, y, k, flip)
       })
@@ -24,7 +27,7 @@ export function props({ R, b, k, pick, sprite, queue, dry, cover, flowers, sites
       })
       flora(x, y, n, old, dry).forEach(([, bx, by, fl, art]) => {
         const w = art[0].length, foot = art[art.length - 1].indexOf('6'), c = foot < 0 ? w >> 1 : foot
-        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1)
+        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1, mode === 1 || mode === 2)
         flowers.push([bx, by - art.length + 3])
       })
       zone('flowers', x, y - 8, n > 5 ? 40 : 26, n > 3 ? 22 : 16)
@@ -41,7 +44,7 @@ export function props({ R, b, k, pick, sprite, queue, dry, cover, flowers, sites
     },
     rock(x: number, y: number, rows: string[], perch: number, key: Key) {
       const w = rows[0].length, cx = x + (w >> 1), top = y + rows.findIndex(r => /[0-7m-q]/.test(r))
-      queue(y + rows.length, () => rows.forEach((r, j) => [...r].forEach((ch, i) => {
+      queue(y + rows.length, () => mode ? inked(b, L.ink, c => c.art(plain(rows, mode === 2 ? 1 : 2), x, y, { ...key, p: '#5e9047' })) : rows.forEach((r, j) => [...r].forEach((ch, i) => {
         if (ch === 'a' || ch === 'b') b.dim(x + i, y + j, ch === 'a' ? 1 : 2)
         else if (key[ch]) b.set(x + i, y + j, key[ch])
       })))
