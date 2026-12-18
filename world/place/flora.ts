@@ -17,6 +17,15 @@ export function flora(x: number, y: number, n: number, old: Bloom[], dry: (x: nu
     if (free(px, py) && dry(px, py, 6) && dry(px, py - 9, 5)) pts.push([px, py])
   }
   old.forEach(([, px, py]) => pts.length < old.length && free(px, py) && pts.push([px, py]))
-  const kinds = old.map(o => o[0]).sort(() => r() - .5)
+  const kinds: number[] = []
+  for (const [kind] of old) {
+    let lo = 0, hi = kinds.length
+    while (lo < hi) {
+      const mid = lo + (hi - lo >> 1)
+      if (r() < .5) hi = mid
+      else lo = mid + 1
+    }
+    kinds.splice(lo, 0, kind)
+  }
   return pts.map(([px, py], i) => pose([kinds[i], px, py, r() < .5, []])).sort((p, q) => p[2] - q[2])
 }

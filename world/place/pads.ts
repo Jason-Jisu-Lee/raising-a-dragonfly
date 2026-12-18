@@ -38,7 +38,15 @@ export function pad(rx: number, notch: number) {
   return rows
 }
 
-export function flat(rows: string[]) {
-  const at = (x: number, y: number) => rows[y]?.[x] ?? '.'
-  return rows.map((row, y) => [...row].map((c, x) => c === '.' ? c : [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].includes('.') ? 'O' : 'M').join(''))
+export function flat(rows: string[], notch: number, detail: number) {
+  const rx = rows[0].length / 2, ry = rows.length / 2, off = (x: number, y: number) => (rows[y]?.[x] ?? '.') === '.'
+  const veins = rx < 10 || detail < 2 ? [] : [3, 4, 5].map(t => DIRS[(notch + t) % 8])
+  return rows.map((row, y) => [...row].map((c, x) => {
+    if (c === '.') return c
+    if (off(x - 1, y) || off(x + 1, y) || off(x, y - 1) || off(x, y + 1)) return 'O'
+    if (detail && rx > 5 && (off(x + 2, y + 2) || rx > 11 && off(x + 3, y + 3))) return 'N'
+    if (detail > 1 && rx > 9 && off(x - 2, y - 2)) return 'H'
+    const dx = x - rx + 1, dy = y - ry + 1
+    return veins.some(([vx, vy]) => (vx ? dx * vx : dy * vy) > 1 && (vx ? dx * vx : dy * vy) <= (vy ? ry : rx) * .6 && dx * vy === dy * vx && (vx || !dx) && (vy || !dy)) ? 'N' : 'M'
+  }).join(''))
 }

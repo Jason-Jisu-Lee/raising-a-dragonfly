@@ -5,7 +5,7 @@ import { remake } from '../world/place/place'
 
 G.fade = 0
 
-const SHOWS = ['Now', '1. Dark outline on everything, 2 flat tones', '2. Dark outline on everything, 1 flat tone', '3. Dark outline on rocks and cattails only']
+const SHOWS = ['Now', 'Flat with outline', '1. Darker lower edge', '2. Darker lower edge, light top edge, thin veins', '3. Same as 2 with a small shadow']
 
 Object.assign(globalThis, {
   show(name: string) {

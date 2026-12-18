@@ -5,7 +5,7 @@ import { inked } from './inked'
 type Wet = (x: number, y: number, far?: number) => boolean
 type Leaf = { len: number; lean: number; bend: number; back: boolean }
 
-export function stand(x: number, y: number, n: number, scale: number, wet: Wet, tones: number) {
+export function stand(x: number, y: number, n: number, scale: number, wet: Wet, detail: number) {
   const r = rng(x * 613 + y * 389), u = (a: number, z: number) => a + r() * (z - a), S = (v: number) => Math.round(v * scale)
   const reach = S(12 + n * 8), spots: number[][] = []
   for (let t = 0; t < 1500 && spots.length < n * 4; t++) {
@@ -30,18 +30,19 @@ export function stand(x: number, y: number, n: number, scale: number, wet: Wet, 
     tops: plants.filter(p => p.tall).map(p => ({ x: p.hx, y: p.py, h: (p.tall - 5) / .7 })),
     plants: plants.map(({ px, py, tall, leaves, tilt, head, hx }) => [py, (b: Board, k: Key, ink: string) => inked(b, ink, c => {
       const leaf = (l: Leaf) => path(px, py, l).forEach(([lx, ly, a], i, all) => {
-        const ch = tones > 1 && l.back ? '6' : '7', wide = i < all.length * .75
+        const ch = detail > 1 && i > all.length * .85 ? '8' : l.back ? '6' : '7', wide = i < all.length * .75
         c.set(lx, ly, k[ch])
         if (wide) Math.abs(Math.sin(a)) < .7 ? c.set(lx + 1, ly, k[ch]) : c.set(lx, ly + 1, k[ch])
       })
+      if (detail > 2) for (let i = -2; i < 4; i++) b.dim(px + i, py + 2)
       leaves.filter(l => l.back).forEach(leaf)
       if (tall) {
         const from = tall - head - 3
         path(px, py, { len: tall, lean: tilt, bend: 0, back: false }).forEach(([sx, sy], i) => {
-          if (i < from) return c.set(sx, sy, k[tones > 1 ? '6' : '7'])
-          if (i >= tall - 3) return c.set(hx, sy, k[tones > 1 ? '6' : '7'])
+          if (i < from) return c.set(sx, sy, k[6])
+          if (i >= tall - 3) return c.set(hx, sy, k[6])
           const end = i === from || i === tall - 4
-          for (let j = end ? 0 : -1; j <= (end ? 0 : 1); j++) c.set(hx + j, sy, k.j)
+          for (let j = end ? 0 : -1; j <= (end ? 0 : 1); j++) c.set(hx + j, sy, k[detail && j > 0 ? 'i' : 'j'])
         })
       }
       leaves.filter(l => !l.back).forEach(leaf)
