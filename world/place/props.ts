@@ -1,6 +1,5 @@
-import { BLOOM } from './blooms'
 import type { Key } from './board'
-import { flora, type Bloom, type Flora } from './flora'
+import { flora, type Bloom } from './flora'
 import type { Base } from './kit'
 import { blades, TUFT } from './reeds'
 import { STONE } from './rocks'
@@ -18,12 +17,12 @@ export function props({ R, b, k, pick, sprite, queue, dry, cover, flowers, sites
       })
     },
     blooms(x: number, y: number, n: number, kinds: number[]) {
-      const flip = R() < .5 ? -1 : 1, f = (globalThis as { flora?: Flora }).flora, old: Bloom[] = []
+      const flip = R() < .5 ? -1 : 1, old: Bloom[] = []
       PATCH.slice(0, n).forEach(([dx, dy], i) => {
         const kind = kinds[i % kinds.length], bx = x + dx * flip, by = y + dy
-        if (dry(bx, by, 6)) old.push([kind, bx, by, R() < .5, BLOOM[kind]])
+        if (dry(bx, by, 6)) old.push([kind, bx, by, R() < .5, []])
       })
-      ;(f ? flora(f, x, y, n, old, dry) : old).forEach(([, bx, by, fl, art]) => {
+      flora(x, y, n, old, dry).forEach(([, bx, by, fl, art]) => {
         const w = art[0].length, foot = art[art.length - 1].indexOf('6'), c = foot < 0 ? w >> 1 : foot
         sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1)
         flowers.push([bx, by - art.length + 3])
