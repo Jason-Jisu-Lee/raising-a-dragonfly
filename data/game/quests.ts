@@ -20,6 +20,6 @@ export const QUESTS: { kind: Kind | 'look' | 'self' | 'lair' | 'dart' | 'auto' |
   { kind: 'bumblebee', n: 3, blood: 500, text: 'Kill 3 Bumblebees' },
   { kind: 'marsh', n: 1, blood: 0, gives: 'Lair Expansion', text: 'Reach Marsh for the first time' },
   { kind: 'molts', n: 1, blood: 2500, text: 'Learn Molts' },
-  { kind: 'giant', n: 1, blood: 4000, text: 'Kill 1 Giant Cicada' },
+  { kind: 'giant', n: 1, blood: 4000, text: 'Kill 1 Giant Cicada', hint: '(Hint: Hard Shell)' },
   { kind: 'evolve', n: 1, blood: 0, gives: '???', text: 'Evolve' },
 ]

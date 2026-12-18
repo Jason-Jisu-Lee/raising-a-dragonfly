@@ -5,6 +5,7 @@ import { age, teach } from '../ui/hint/life'
 import { since, skip } from '../ui/quest/quest'
 import { restart, run } from '../world/game/run'
 import { G } from '../world/game/state'
+import { LOOKS } from './looks'
 
 G.fade = 0
 LIFE.lines = ['Killing prey gives {lifeblood}']
@@ -22,6 +23,7 @@ function play(tips: string[], kills: number, stamina = 84) {
 }
 
 const SHOWS: Record<string, () => void> = {
+  ...LOOKS,
   '1. First fruit fly': () => play([], 0),
   '2. First kill': () => {
     play(['train'], 1)

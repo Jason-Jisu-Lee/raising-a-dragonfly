@@ -1,12 +1,13 @@
 import type { Ctx } from '../../core/screen/canvas'
 import { UI } from '../../data/look/palette'
 import { dot } from '../parts/dot'
+import { pulse } from '../parts/pulse'
 import { icon, orb } from '../parts/icons'
 import { box } from '../parts/panel'
 import { text, width } from '../text/text'
 import { wrap } from '../text/wrap'
 
-export type Look = { art?: (g: Ctx, cx: number, cy: number) => void; wide: number; name: string; ink: string; lv: number; of: number; price: string; ok: boolean; hot: boolean; mark: '' | 'tick' | 'lock'; dot: boolean; edge: string }
+export type Look = { glow?: number; art?: (g: Ctx, cx: number, cy: number) => void; wide: number; name: string; ink: string; lv: number; of: number; price: string; ok: boolean; hot: boolean; mark: '' | 'tick' | 'lock'; dot: boolean; edge: string }
 
 export const TALL = 28, WIDE = 136, PAD = 5
 const BW = 36, PIPS = 70, bare = (k: Look) => !k.price && !k.mark, lead = (k: Look) => PAD + (k.art ? k.wide + PAD : 0)
@@ -25,4 +26,5 @@ export function row(g: Ctx, k: Look, x: number, y: number, w: number) {
   if (k.mark) icon(g, k.mark, Math.round(cx) - 4, y + (k.mark === 'tick' ? 11 : 10), k.mark === 'tick' ? UI.accent : UI.faint)
   else orb(g, right - width(k.price) - 5, y + 13, k.ok ? '' : UI.dim), text(g, k.price, right, y + 17, k.ok ? k.hot ? UI.gold : UI.text : UI.dim, 'r')
   if (k.dot) dot(g, bx + BW - 3, y + 2)
+  if (k.glow !== undefined) pulse(g, k.glow, [bx, y + 3, BW, TALL - 6], [x, y, w, TALL])
 }

@@ -1,3 +1,4 @@
+import { muffle } from '../../../audio/player/music'
 import { clamp } from '../../../core/math/clamp'
 import { ctx, mk, type Ctx } from '../../../core/screen/canvas'
 import { UI } from '../../../data/look/palette'
@@ -7,7 +8,7 @@ import { text, width } from '../../text/text'
 import { trail } from './blend'
 import { FH, FW } from './stages'
 
-const SAY = 'You feel a change in the air...', TO = [320, 166], Z = 4, AT = .8, END = 7.8, DONE = 10, BOX = 2, TYPE = BOX + .2, RATE = 45
+const SAY = 'You feel a change in the air...', MUTE = .5, LEAVE = .8, TO = [320, 166], Z = 4, AT = .8, END = 7.8, DONE = 10, BOX = 2, TYPE = BOX + .2, RATE = 45
 const BW = width(SAY) + 24, BH = 26, BX = W - BW >> 1, BY = 278, OH = FH + 3
 const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a))
 const clock = () => performance.now() / 1000
@@ -15,12 +16,16 @@ let at = -DONE, from = [0, 0], o: Ctx | undefined, box: HTMLCanvasElement | unde
 
 export const rite = {
   shown: () => clock() - at < DONE,
-  start: (x: number, y: number) => void ([at, from] = [clock(), [x, y]]),
+  start(x: number, y: number) {
+    ;[at, from] = [clock(), [x, y]]
+    muffle(true, MUTE)
+    setTimeout(() => muffle(false, LEAVE), (DONE - LEAVE) * 1000)
+  },
   hover: () => false,
   click() {},
   key: () => true,
   draw(g: Ctx) {
-    const t = clock() - at, leave = 1 - span(t, DONE - .8, DONE)
+    const t = clock() - at, leave = 1 - span(t, DONE - LEAVE, DONE)
     if (t >= DONE) return
     g.globalAlpha = .72 * span(t, 0, .3) * leave
     g.fillStyle = '#000'

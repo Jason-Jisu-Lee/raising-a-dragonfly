@@ -3,8 +3,8 @@ import { hear } from './hear'
 import { FRONT, GAME, STORY } from './tracks'
 
 export const GAP = 2600, FADE = 1500
-const bins = new Uint8Array(512), LOUD = .6
-let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = []
+const bins = new Uint8Array(512), LOUD = .6, OPEN = 20000, SHUT = 450, DIP = .55
+let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, low: BiquadFilterNode, dip: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = []
 
 const level = () => save.mute ? 0 : (save.vol / 5) ** 2 * LOUD
 const go = () => void (save.vol && !quiet && !turn && !gone && list.length && el.play().catch(() => {}))
@@ -38,14 +38,14 @@ function play(i: number) {
   go()
 }
 
-function fade(to: number, rest = false) {
+function fade(to: number, rest = false, ms = FADE) {
   const g = out.gain, t = ac!.currentTime
   g.cancelScheduledValues(t)
   g.setValueAtTime(g.value, t)
   if (to) g.setTargetAtTime(to, t, .1)
-  else g.linearRampToValueAtTime(0, t + FADE / 1000)
+  else g.linearRampToValueAtTime(0, t + ms / 1000)
   clearTimeout(nap)
-  if (rest) nap = setTimeout(() => el.pause(), FADE + 50)
+  if (rest) nap = setTimeout(() => el.pause(), ms + 50)
 }
 
 export function wake() {
@@ -54,8 +54,11 @@ export function wake() {
   el = new Audio()
   out = ac.createGain()
   scope = Object.assign(ac.createAnalyser(), { fftSize: 1024, smoothingTimeConstant: .5, maxDecibels: -10 })
+  low = Object.assign(ac.createBiquadFilter(), { type: 'lowpass' })
+  low.frequency.value = OPEN
+  dip = ac.createGain()
   out.gain.value = level()
-  ac.createMediaElementSource(el).connect(scope).connect(out).connect(ac.destination)
+  ac.createMediaElementSource(el).connect(scope).connect(low).connect(dip).connect(out).connect(ac.destination)
   el.onended = () => list === STORY || play(after())
   play(at)
 }
@@ -86,10 +89,10 @@ export function away(on: boolean) {
   if (ac) void (on ? el.pause() : go())
 }
 
-export function hush(on: boolean) {
+export function hush(on: boolean, ms = FADE) {
   quiet = on
   if (!ac) return
-  fade(on ? 0 : level(), on)
+  fade(on ? 0 : level(), on, ms)
   if (!on) go()
 }
 
@@ -112,6 +115,16 @@ function apply() {
   if (was) play(at)
   else if (save.vol) go()
   else el.pause()
+}
+
+export function muffle(on: boolean, s: number) {
+  if (!ac) return
+  const t = ac.currentTime
+  for (const [p, v] of [[low.frequency, on ? SHUT : OPEN], [dip.gain, on ? DIP : 1]] as const) {
+    p.cancelScheduledValues(t)
+    p.setValueAtTime(p.value, t)
+    p.exponentialRampToValueAtTime(v, t + s)
+  }
 }
 
 export function listen(dt: number) {

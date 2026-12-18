@@ -11,9 +11,7 @@ import { text, width } from '../text/text'
 
 const CW = Math.max(260, Math.max(...U.lines.map(width)) + 24 & ~1), CH = 154 + U.lines.length * 12, CX = W - CW >> 1, CY = H - CH >> 1, BW = 54, BH = 15, BX = W - BW >> 1, BY = CY + CH - 22, ZW = 120, ZH = 56, ZX = W - ZW >> 1, ZY = CY + 26, GUARD = 300, FADE = 300
 const shade = ctx(mk(W, H))
-shade.fillStyle = UI.night
-shade.fillRect(0, 0, W, H)
-shade.clearRect(FIVE[0], FIVE[1], FIVE[2], FIVE[3])
+let hole = -1
 
 function sheet(g: Ctx) {
   const a = g.globalAlpha
@@ -40,6 +38,8 @@ export function beingCard(done: () => void) {
       if (!open) return
       const now = performance.now(), a = clamp((now - since) / FADE)
       g.globalAlpha = .72 * a
+      const [fx, fy, fw, fh] = FIVE()
+      if (fx !== hole) hole = fx, shade.fillStyle = UI.night, shade.fillRect(0, 0, W, H), shade.clearRect(fx, fy, fw, fh)
       g.drawImage(shade.canvas, 0, 0)
       g.globalAlpha = a
       sheet(g)

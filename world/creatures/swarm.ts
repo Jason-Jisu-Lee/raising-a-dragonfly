@@ -86,6 +86,7 @@ export function swarm(kinds: Kind[]) {
         const p = list[i], { x, y } = p, held = crew.some(m => m.held === p)
         p.age += dt
         p.flash -= dt
+        if (p.knock) p.knock -= dt
         if (p.ghost && !held && (p.ghost.left -= dt) <= 0) {
           drop(p, t)
           continue

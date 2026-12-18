@@ -14,6 +14,7 @@ import { GOALS } from '../../data/lair/open'
 import { CLAMP, DART, FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { LIFE as TOLD, NEWS, SPOT, TIPS, TIRED, TRAIN } from '../../data/game/hints'
 import { UNKNOWN } from '../../data/game/unknown'
+import { EVOLVE } from '../../data/game/evolve'
 import { timer } from '../../ui/dev/timer'
 import { DUSK, RECALL } from '../../data/game/map'
 import { clamp } from '../../core/math/clamp'
@@ -25,6 +26,8 @@ import { train } from '../../ui/hint/train'
 import { unlocked } from '../../ui/hint/unlock'
 import { opening, since } from '../../ui/quest/quest'
 import { glow, tick } from '../../ui/track/track'
+import { huge } from '../../ui/hint/huge'
+import { BIRD } from '../../data/game/bird'
 import { shadow, watch } from './bird'
 import { rise } from './evolve'
 import { summon } from './giant'
@@ -43,10 +46,10 @@ const darting = () => QUESTS[save.quest]?.kind === 'dart', thing = unknown(), wa
 function paint(g: Ctx, full: boolean) {
   const home = indoors()
   if (home && !lair.viewing()) for (const art of [place().art, place().roof]) art && g.drawImage(art, 0, 0)
-  else render(g, run.sim, G.clock, full && G.fade <= 0 && !asleep(), top() || G.train >= 0 ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound() && G.train < 0, G.weary, alone() || G.fade > 0, darting()), thing.draw(g)
+  else render(g, run.sim, G.clock, full && G.fade <= 0 && !asleep(), top() || G.train >= 0 ? null : G.hot, top() ? null : G.me, !save.caught.fruitfly && !bound() && G.train < 0, G.weary, alone() || G.fade > 0), thing.draw(g)
   if (G.fade > 0) title.draw(g, G.fade)
   else if (!home && full) {
-    if (G.bird > 0) shadow(g, G.bird)
+    if (G.bird > 0) shadow(g, G.bird), huge(g, G.bird - BIRD.shadow)
     ui.draw(g, run.paused, run.sim, darting() && !save.fed ? -1 : Math.min(born(), G.back))
     if (G.news >= NEWS.wait && since() >= 0) unlocked(g, G.news - NEWS.wait)
     if (G.tip >= 0) tip(g, G.say, G.tip, G.span)
@@ -68,8 +71,8 @@ export const stage1: Scene = {
     omen.update(dt)
     rise.update(dt)
     if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
-    const { sim } = run, peek = lair.viewing(), still = sim.away || indoors() && !peek
-    if (still !== G.calm) hush(G.calm = still)
+    const { sim } = run, peek = lair.viewing(), still = sim.away || rise.on() || indoors() && !peek
+    if (still !== G.calm) hush(G.calm = still, rise.on() ? (EVOLVE.gone + EVOLVE.fade) * 1000 : undefined)
     if (G.fade > 0) return sim.hover(dt, G.clock += dt)
     if (advance(dt)) return
     if (fate.on() || omen.on() || rise.dark() || bound() && fresh()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
@@ -92,7 +95,8 @@ export const stage1: Scene = {
       watch(sim, dt)
       summon(dt)
       if (G.news >= 0 && (G.news < NEWS.wait || since() >= 0) && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
-      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (save.caught[h.kind] ?? 0) >= (h.n ?? 1) && !save.tips.includes(h.kind))
+      if (TIPS.list.some(h => h.at && save.quest >= h.at && !save.tips.includes(h.kind))) G.late += dt
+      const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (h.at ? save.quest >= h.at && G.late >= h.wait! : (save.caught[h.kind] ?? 0) >= (h.n ?? 1)) && !save.tips.includes(h.kind))
       if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]
       const ripe = !G.spot && own('clamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
       if (ripe) [G.spot, G.spun] = [ripe.held, 0]

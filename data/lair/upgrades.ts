@@ -40,6 +40,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Frenzy': ['frenzy', 1],
   'Blood Rush': ['rush', 1],
   'Formation': ['form', 1],
+  'Standby': ['standby', 1],
   'Surround': ['ring', 1],
   'Scavenger': ['scavenge', 1],
   'Overkill': ['overkill', 1],

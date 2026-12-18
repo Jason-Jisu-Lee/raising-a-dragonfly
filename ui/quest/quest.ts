@@ -71,7 +71,7 @@ export function quest(g: Ctx, born: number) {
     if (u < 1) [still, counted] = [now() - u, save.count]
     else if (save.count !== counted) [still, hopped, counted] = [now(), now(), save.count]
     const idle = now() - still, every = save.quest > LATE ? 240 : 60
-    slide(g, u, now() - hopped, idle < every ? -1 : idle % every, L + wide(q) + 8, up => track(g, q, save.count, UI.text, 0, false, up), q.text, L, T)
+    slide(g, u, now() - hopped, idle < every ? -1 : idle % every, L + wide(q) + 8, up => track(g, q, save.count, UI.text, 0, false, up))
   }
   rung ||= now() >= come
   if (!done) return

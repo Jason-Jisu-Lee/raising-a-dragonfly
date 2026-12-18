@@ -37,7 +37,7 @@ function pose(m: Member) {
   return { m, spr, sh, half: spr.width >> 1, x: Math.round(fly.x) + (m.hurt > 0 ? m.hurt * 40 & 1 || -1 : 0), y: Math.round(fly.y - fly.h * .7) }
 }
 
-export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: Member | null, teach: boolean, weary: number, alone: boolean, drill: boolean) {
+export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: Member | null, teach: boolean, weary: number, alone: boolean) {
   const { prey, fx, held } = sim, ready = own('dart') && !held && !sim.rest && !sim.used && sim.ready, jig = shake(sim.miss, DART.shake)
   const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = sim.hand || !sim.herd.mark && !sim.held && !sim.rest ? sim.mark : null
   g.drawImage(place().art, 0, 0)
@@ -89,7 +89,7 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   if (live && own('ambush') && m && !held && m.free <= 0 && sim.span() <= AMBUSH.near && sim.behind(m)) rear(g, Math.round(m.x), Math.round(m.y - m.h * .7), sim.toward(m), UI.foe)
   const who = crew.find(c => c.m === me)
   if (live && who) marks(g, who.x, who.y, 13, UI.accent)
-  if (live && drill && own('dart') && !own('autodart') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= DART.far * cut()) key(g, x - 5, y - 42, 'S', !!ready)
+  if (live && own('dart') && !own('autodart') && sim.mark && !held && !sim.rest && !sim.used && !sim.primed && sim.span() <= DART.far * cut()) key(g, x - 5, y - 42, 'S', !!ready)
   if (live && teach) hint(g, sim, hot, clock)
   if (live && weary >= 0) tired(g, sim, weary)
   if (live) fx.numbers(g)

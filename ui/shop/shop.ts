@@ -52,7 +52,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     spot: acts.spot,
     place: acts.place,
     cancel: () => acts.cancel(),
-    lift: () => acts.lift(true),
+    lift: () => acts.up(hot),
     drop: () => acts.lift(false),
     roll(d: number) {
       if (!/^(list|more|up|prey|lock)/.test(hot) || view[1] <= view[0]) return false
@@ -62,7 +62,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     hover(x: number, y: number) {
       const was = hot
       ;[mx, my, hot] = [x, y, z.at(x, y)]
-      if (hot !== 'slot:4') acts.lift(true)
+      acts.move(hot, x, y)
       const [k, v] = hot.split(':'), fresh = hot !== was && !(SWAP.test(hot) && SWAP.test(was))
       if (fresh && (k === 'up' || k === 'prey' || k === 'slot' && acts.owns(+v))) sound('tap')
       if (fresh && /^(tab|menu|fold|show)$/.test(k)) sound('hover')
@@ -83,7 +83,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       else if (k === 'fold' || k === 'tab' && v === tab() && up) [up, been] = [false, true]
       else if (k === 'show') reopen()
       else if (k === 'tab') [on, top, up] = [v, 0, true], arrange()
-      else if (k === 'slot') acts.press(+v)
+      else if (k === 'slot') acts.press(+v, x, y)
       else if (k === 'prey') prey.click(+v)
       else if (k === 'lock') prey.click(+v + 2)
       else if (k === 'up') purchase(+v)

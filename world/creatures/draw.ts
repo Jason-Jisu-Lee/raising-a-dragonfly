@@ -9,6 +9,7 @@ import { blow } from './blow'
 import { seen, top } from './ghost'
 import type { Prey } from './prey'
 import { size, tint } from './rare'
+import { nudge } from './knock'
 import { SHAPES } from './shapes'
 import { INK } from './strokes'
 
@@ -117,6 +118,15 @@ function specks(g: Ctx, p: Prey, r: Rare, t: number) {
 }
 
 export function drawPrey(g: Ctx, p: Prey, t: number, shadow = false) {
+  const [dx, dy] = nudge(p, t)
+  p.x += dx
+  p.y += dy
+  body(g, p, t, shadow)
+  p.x -= dx
+  p.y -= dy
+}
+
+function body(g: Ctx, p: Prey, t: number, shadow: boolean) {
   if (p.ghost) return spirit(g, p, t, shadow)
   const batch = exact(g) && !p.rare
   drawBug(g, PREY[p.kind], p, cells(p), t, shadow, batch)

@@ -1,3 +1,4 @@
+import { back } from '../../ui/shop/skills'
 import { toggle } from '../../audio/player/music'
 import { sound } from '../../audio/player/sound'
 import type { Scene } from '../../core/loop/scene'
@@ -16,7 +17,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | '
   leave: () => void (top() || G.fade > 0 || ui.hover(-9, -9)),
   away: () => void (story.on() || omen.on() || rise.on() || fate.on() || bound() || top() || G.fade > 0 || G.spot && G.spun >= 0 || G.train >= 0 || (run.paused = true)),
   lift: () => (ui.lift(), sure.lift()),
-  unkey: k => void ((!k || k === '5') && ui.drop()),
+  unkey: k => void ((!k || k === back()) && ui.drop()),
   roll: d => top() ? top() === lair && lair.roll(d) : G.fade <= 0 && ui.roll(d),
   hover(x, y) {
     const was = G.hot

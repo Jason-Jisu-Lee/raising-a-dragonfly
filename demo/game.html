@@ -7,9 +7,9 @@
 <script>
 const BASE = {
   started: true, quest: 18, count: 0, blood: 60000, earned: 90000, far: 2, got: 8, most: 8, runs: 12, time: 3000, fed: true, tired: true, told: true, bird: true, mourned: true, looked: true, marked: true, rare: true, all: true,
-  tips: ['butterfly', 'cicada', 'wasp', 'clamp', 'being', 'retreat', 'train', 'aviator'],
+  tips: ['butterfly', 'cicada', 'wasp', 'stronger', 'clamp', 'being', 'retreat', 'train', 'aviator'],
   caught: { fruitfly: 60, moth: 40, mayfly: 30, ladybug: 25, butterfly: 20, junebeetle: 15, bumblebee: 30, cicada: 12 },
-  levels: { 'Sharp Jaws': 8, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1 },
+  levels: { 'Sharp Jaws': 7, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, Clamp: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2, Molts: 1 },
 }
 const ask = new URLSearchParams(location.search), game = JSON.stringify({ ...BASE, ...JSON.parse(ask.get('set') ?? '{}') })
 Storage.prototype.setItem = () => {}
