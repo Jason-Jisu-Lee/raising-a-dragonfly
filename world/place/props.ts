@@ -4,18 +4,10 @@ import type { Base } from './kit'
 import { blades, TUFT } from './reeds'
 import { STONE } from './rocks'
 
-export type Rocks = { art: string[][][]; dry: Key; wet: Key }
-
 const PATCH = [[0, 0], [15, -6], [-14, -4], [8, 9], [-9, 11], [25, 5], [-26, 7], [3, -15], [31, -10], [-31, -8]]
 const ROCKS = [[0, 0, 0], [22, 8, 1], [-18, 10, 1], [10, 16, 2], [-8, -9, 2], [30, -2, 2]]
 
-export function props({ R, b, k, pick, sprite, queue, dry, wet, cover, flowers, sites, perches, zone }: Base) {
-  const used = [0, 0, 0], old: Rocks = { art: STONE.map(a => [a]), dry: k, wet: k }
-  const rock = (set: Rocks, s: number) => set.art[s][used[s]++ % set.art[s].length]
-  const lay = (set: Rocks, art: string[], x: number, y: number, turn: boolean, drop: number, flip = turn && set === old) => queue(y + art.length, () => {
-    b.cast(art.map(r => r.replace(/[rs]/g, '.')), x, y, drop, drop + 1, flip)
-    b.art(art, x, y, (px, py) => py > y + art.length - 4 && wet(px, py) ? set.wet : set.dry, flip)
-  })
+export function props({ R, b, k, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
   return {
     tuft(x: number, y: number, flip = R() < .5) {
       cover.push([x, y - 3])
@@ -34,18 +26,26 @@ export function props({ R, b, k, pick, sprite, queue, dry, wet, cover, flowers, 
       })
       zone('flowers', x, y - 8, n > 5 ? 40 : 26, n > 3 ? 22 : 16)
     },
-    stones(x: number, y: number, n: number, set = old) {
+    stones(x: number, y: number, n: number) {
       ROCKS.slice(0, n).forEach(([dx, dy, s]) => {
-        const art = rock(set, s), sx = x + dx - (art[0].length >> 1), sy = y + dy - art.length
-        lay(set, art, sx, sy, R() < .5, s < 2 ? 3 : 1)
+        const art = STONE[s], sx = x + dx - (art[0].length >> 1), sy = y + dy - art.length
+        sprite(art, sx, sy, R() < .5, k, s < 2 ? 3 : 1)
         if (s > 1) return
         sites.push([x + dx, sy + 4])
         perches.push({ x: x + dx, y: sy + 5, h: 2 })
       })
       zone('stones', x + 4, y - 2, 30, 20)
     },
-    pebble(x: number, y: number, flip: boolean, set = old) {
-      lay(set, rock(set, 2), x, y, flip, 1)
+    rock(x: number, y: number, rows: string[], perch: number, key: Key) {
+      const w = rows[0].length, cx = x + (w >> 1), top = y + rows.findIndex(r => /[0-7m-q]/.test(r))
+      queue(y + rows.length, () => rows.forEach((r, j) => [...r].forEach((ch, i) => {
+        if (ch === 'a' || ch === 'b') b.dim(x + i, y + j, ch === 'a' ? 1 : 2)
+        else if (key[ch]) b.set(x + i, y + j, key[ch])
+      })))
+      if (!perch) return
+      zone('stones', cx, y + (rows.length >> 1), (w >> 1) + 2, (rows.length >> 1) + 2)
+      sites.push([cx, top + 4])
+      perches.push({ x: cx, y: top + 5, h: 2 })
     },
   }
 }

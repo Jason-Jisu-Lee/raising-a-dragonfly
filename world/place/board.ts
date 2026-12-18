@@ -13,8 +13,10 @@ export function board(ramps: string[][]) {
     p.u[y * W + x] = u32(col)
     dimmed[y * W + x] = 0
   }
-  const dim = (x: number, y: number) => {
-    const i = y * W + x, to = on(x, y) && !dimmed[i] && darker.get(p.u[i])
+  const dim = (x: number, y: number, n = 1) => {
+    const i = y * W + x
+    let to = on(x, y) && !dimmed[i] && darker.get(p.u[i])
+    for (let k = 1; to && k < n; k++) to = darker.get(to) ?? to
     if (to) [p.u[i], dimmed[i]] = [to, 1]
   }
   const each = (rows: string[], x: number, y: number, flip: boolean, f: (px: number, py: number, ch: string) => void) => rows.forEach((row, j) => {
@@ -23,14 +25,11 @@ export function board(ramps: string[][]) {
   return {
     set, dim, done: p.done,
     is: (x: number, y: number, cols: string[]) => on(x, y) && cols.some(c => u32(c) === p.u[y * W + x]),
-    art(rows: string[], x: number, y: number, key: Key | ((x: number, y: number) => Key), flip = false) {
-      each(rows, x, y, flip, (px, py, ch) => {
-        const c = (typeof key === 'function' ? key(px, py) : key)[ch]
-        if (c) set(px, py, c)
-      })
+    art(rows: string[], x: number, y: number, key: Key, flip = false) {
+      each(rows, x, y, flip, (px, py, ch) => key[ch] && set(px, py, key[ch]))
     },
     cast(rows: string[], x: number, y: number, dx: number, dy: number, flip = false) {
-      each(rows, x + dx, y + dy, flip, dim)
+      each(rows, x + dx, y + dy, flip, (px, py) => dim(px, py))
     },
   }
 }
