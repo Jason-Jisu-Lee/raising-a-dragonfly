@@ -97,7 +97,7 @@ export const stage1: Scene = {
       if (G.news >= 0 && (G.news < NEWS.wait || since() >= 0) && (G.news += dt) > NEWS.wait + NEWS.hold) G.news = -1
       if (TIPS.list.some(h => h.at && save.quest >= h.at && !save.tips.includes(h.kind))) G.late += dt
       const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (h.at ? save.quest >= h.at && G.late >= h.wait! : (save.caught[h.kind] ?? 0) >= (h.n ?? 1)) && !save.tips.includes(h.kind))
-      if (due) save.tips.push(due.kind), [G.tip, G.say, G.span] = [0, due.say, due.hold ?? TIPS.hold]
+      if (due) save.tips.push(due.kind), [G.tip, G.say, G.span, G.late] = [0, due.say, due.hold ?? TIPS.hold, due.at ? 0 : G.late]
       const ripe = !G.spot && own('clamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
       if (ripe) [G.spot, G.spun] = [ripe.held, 0]
       if (G.tip >= 0 && (G.tip += dt) > G.span) G.tip = -1
