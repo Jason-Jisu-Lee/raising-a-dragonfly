@@ -7,7 +7,7 @@ let scene: Scene, t = 0, last = -1, gone = false
 export const current = () => scene
 
 function check() {
-  if (gone === (gone = document.hidden || !document.hasFocus())) return
+  if (gone === (gone = document.hidden)) return
   away(gone)
   if (gone) scene.away?.()
 }
@@ -26,6 +26,5 @@ export function start(s: Scene) {
   s.enter()
   requestAnimationFrame(frame)
   if (import.meta.env.DEV) return
-  for (const e of ['blur', 'focus']) addEventListener(e, check)
   document.addEventListener('visibilitychange', check)
 }
