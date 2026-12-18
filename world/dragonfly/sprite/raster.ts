@@ -9,10 +9,10 @@ export const gap = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1])
 
 export function raster(S: number) {
   const p = pixels(S, S), body = new Uint8Array(S * S), cover = new Uint8Array(S * S)
-  const put = ([x, y]: Pt, hex: string, bit: number, solid = 0) => {
+  const put = ([x, y]: Pt, hex: string, bit: number, solid = 0, alpha = 255) => {
     const ix = Math.floor(x), iy = Math.floor(y), i = iy * S + ix
     if (ix < 0 || iy < 0 || ix >= S || iy >= S) return
-    p.u[i] = u32(hex)
+    p.u[i] = (u32(hex) & 0xffffff | alpha << 24) >>> 0
     cover[i] |= bit
     body[i] = solid
   }
