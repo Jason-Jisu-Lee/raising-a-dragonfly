@@ -1,3 +1,4 @@
+import { cattail } from './cattail'
 import type { Base } from './kit'
 import { BUD, LILY, pad } from './pads'
 import { blades, heads, pool, STAND } from './reeds'
@@ -27,8 +28,10 @@ export function water({ R, b, k, S, sprite, queue, wet, sites, rafts, perches, f
     },
     reeds(x: number, y: number, n: number) {
       ;[0, -22, 20, -40, 38, -58, 56].slice(0, n).forEach((dx, i) => {
-        const set = STAND[i ? 1 + (i + (R() * 2 | 0)) % 2 : 0], flip = R() < .5, bx = x + S(dx), by = y + (i % 2 ? 3 : 0), tops = heads(set, bx, by, flip, scale)
+        const set = STAND[i ? 1 + (i + (R() * 2 | 0)) % 2 : 0], flip = R() < .5, bx = x + S(dx), by = y + (i % 2 ? 3 : 0), mode = (globalThis as { reedmode?: number }).reedmode
+        const c = mode ? cattail(bx, by, !i, scale, mode, wet) : null, tops = c ? c.tops : heads(set, bx, by, flip, scale)
         if (i % 3 === 0 && tops.length) perches.push(tops.reduce((p, q) => q.h > p.h ? q : p))
+        if (c) return queue(by + 4, () => c.draw(b, k))
         queue(by + 4, () => {
           pool(b, bx, by, S(i ? 10 : 15))
           blades(b, set, bx, by, k, flip, scale)
