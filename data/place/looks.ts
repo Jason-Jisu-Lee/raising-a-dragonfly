@@ -1,7 +1,7 @@
 const tints = { w: '#f4efe1', x: '#cfc8bb', p: '#f0a3b6', q: '#c96a8a', y: '#f4cf52', o: '#d9952f', v: '#a98be0', u: '#6e56b0', l: '#7fb6ea', r: '#d8442c' }
 
 export const POND = {
-  water: ['#0f2c40', '#163c53', '#1d5068', '#2a6a80', '#8fd0cc'],
+  water: ['#0b1d36', '#123853', '#1b5770', '#2d8089', '#addccb'],
   grass: ['#235239', '#2f6b41', '#3c7f49', '#62a855'],
   earth: ['#33252a', '#57423a', '#7a6148', '#a08a62'],
   silt: '#695242',
