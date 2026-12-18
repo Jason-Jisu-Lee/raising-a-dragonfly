@@ -44,7 +44,7 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | '
     if (G.train >= 0) return sound('tired')
     if (ui.click(x, y, b) || inspect(run.sim.prey.at(x, y, G.hot))) return
     if (onFly(x, y)) progress('self'), self.open()
-    else if (!run.paused) run.sim.mark = null
+    else if (!run.paused) run.sim.mark = run.sim.herd.mark = null
   },
   key(k) {
     if (story.on()) return DEV && (k === 'Escape' ? story.skip() : story.next()), true

@@ -63,7 +63,7 @@ export function eat(s: Sim, h: Prey, dt: number, t: number) {
     const miss = Math.random() < own('dodge'), lost = miss ? 0 : hit
     s.riled = true
     s.health -= lost
-    if (lost) s.hurt = FIGHT.flash
+    if (lost && s.hurt <= FIGHT.flash - KNOCK.cool) s.hurt = FIGHT.flash
     fx.hit(fly.x, fly.y - fly.h * .7 - 16, miss ? 'Miss' : lost ? '-' + num(lost) : '0', lost ? C.pink : UI.text)
     return s.health <= 0
   }

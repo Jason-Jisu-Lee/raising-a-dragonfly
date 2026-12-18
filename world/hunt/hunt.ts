@@ -34,7 +34,7 @@ export function hunt(lead?: Sim) {
     ;[p.rise, p.swing] = [MOVES[PREY[p.kind].shape]?.walk && p.h < 6 ? 0 : 1, 1]
     fly.speed = +!join * Math.min(fly.speed, FIGHT.slide, s.primed ? fly.top() * DART.skid : Infinity)
     s.mine = s.hand
-    ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.hand, s.twin, s.took, s.side] = [s.primed, s.primed, false, false, 0, false, false, t, join ? s.side : 0]
+    ;[s.jolt, s.darted, s.used, s.primed, s.boost, s.twin, s.took, s.side] = [s.primed, s.primed, false, false, 0, false, t, join ? s.side : 0]
     if (s.jolt) eat(s, p, 0, t)
     if (s.jolt && !s.held && own('again')) s.cool = 0, fire('again')
   }

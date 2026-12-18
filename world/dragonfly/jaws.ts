@@ -8,7 +8,6 @@ type Bez = { s: number; i: number[]; x: number; y: number; h: number; nx: number
 
 const HIT = Math.round(CLAMP.shut * J.fps), N = 56, LX = -Math.SQRT1_2, LY = -Math.SQRT1_2, PX = (J.inner[0][0] + J.outer[0][0]) / 2
 const CX = Math.round(PX + (J.inner[2][0] - PX) * J.size - 3), REACH = DF.mouth * DF.scale - 1, baked = new Map<number, { c: HTMLCanvasElement; x: number; y: number }>()
-export const rebake = () => baked.clear()
 const fade = (age: number) => age < HIT ? (age + 1) / HIT : Math.max(0, 1 - Math.max(0, age - HIT - J.hold) / J.out)
 const see = (s: number) => J.see.mouth + (J.see.rest - J.see.mouth) * (1 - (1 - Math.min(1, s / J.see.reach)) ** 3)
 const bz = (q: number[][], s: number) => { const u = 1 - s; return [u * u * q[0][0] + 2 * u * s * q[1][0] + s * s * q[2][0], u * u * q[0][1] + 2 * u * s * q[1][1] + s * s * q[2][1]] }

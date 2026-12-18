@@ -8,6 +8,6 @@ export const JAWS = {
     [[-3, -4, 1], [4, -4, 1], [-3, 3, 1], [4, 3, 1], [5, -1, .6], [5, 0, .6]],
     [[-4, -5, .6], [5, -5, .6], [-4, 4, .6], [5, 4, .6]],
   ],
-  ink: ['#3a3b40', '#5c5e64', '#7a7c83', '#9a9ca3', '#bcbec4', '#dcdde1', '#ffffff'], lit: '#8a8c92', tip: '#b8433f', glow: '#e8e8ea',
-  see: { mouth: .1, rest: .25, reach: 1 / 3 },
+  ink: ['#383c44', '#585f6a', '#837a75', '#a69992', '#cabbb1', '#ecd9cb', '#fffae7'], lit: '#948983', tip: '#b8433f', glow: '#f8e4d4',
+  see: { mouth: 0, rest: .15, reach: 1 / 3 },
 }

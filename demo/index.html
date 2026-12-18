@@ -23,9 +23,7 @@ const NEW = { quest: 0, blood: 0, earned: 0, far: 1, got: 0, most: 0, runs: 0, t
 const GROUPS = [
   ['First tutorial', game(NEW), ['1. First fruit fly', '2. First kill', '3. First objective complete', '4. Out of stamina']],
   ['Objective highlight', game({ quest: 11, count: 0, levels: { 'Sharp Jaws': 7, 'Strong Heart': 6, 'Long Wings': 6, 'Efficient Lungs': 8, 'Slow Mend': 1, Dart: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Wing Clip': 1, Dragonfly: 2 } }), ['1. Yellow fill', '2. Yellow outline', '3. Row tint', '4. Corner brackets', '5. Bouncing arrow']],
-  ['Bite shake', game({ quest: 13, far: 1, got: 0, most: 0, levels: { Dart: 1, 'Long Wings': 6, 'Efficient Lungs': 8 } }), ['1. Jitter', '2. Side shake', '3. Knock back', '4. Dip']],
-  ['Clamp color', game({ quest: 13, far: 1, got: 0, most: 0, levels: { Dart: 1, Clamp: 1, 'Long Wings': 6, 'Efficient Lungs': 8 } }), ['1. Now', '2. Warm gray', '3. Blue shade, brown light', '4. Stronger blue and brown']],
-  ['Bird line', game({}), ['1. Center', '2. Top', '3. Box']],
+  ['Bite shake', game({ quest: 13, far: 1, got: 0, most: 0, levels: { Dart: 1, 'Long Wings': 6, 'Efficient Lungs': 8 } }), ['1. Jitter', '2. Side shake']],
 ]
 const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')
 let ready = false, name = ''
