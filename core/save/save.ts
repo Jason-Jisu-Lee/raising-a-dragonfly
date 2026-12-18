@@ -8,7 +8,7 @@ import { QUESTS } from '../../data/game/quests'
 const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
   blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, thrift: false, all: false, keep: true,
-  time: 0, earned: 0, bought: 0, got: 0, deaths: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
+  time: 0, earned: 0, got: 0, evolved: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
   known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, deep: 0, mourned: false, looked: false, marked: false, rare: false, slot: 0, slain: [] as number[], luck: [] as number[], seat: {} as Record<string, number>, tips: [] as string[], most: 0, molts: 0, bulk: 0,
 })
 
@@ -29,7 +29,7 @@ save.slot = Math.min(save.slot, slots.length - 1)
 if (save.started) slots[save.slot] ??= { ...save, morph: was }
 export const own = (s: Stat) => STAT[s]
 export const afford = (cost = Infinity) => Math.round(save.blood) >= cost
-export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost), bought: save.bought + 1 })
+export const spend = (cost: number) => Object.assign(save, { blood: Math.max(0, save.blood - cost) })
 export const level = (name: string) => save.levels[name] ?? 0
 export const price = (name = '') => cost(name, level(name))
 const per = (name: string) => AREAS.includes(name) ? save.far : KINDS.includes(name) ? Object.keys(save.caught).length : 1
@@ -92,8 +92,7 @@ export function progress(kind: string, wait = false) {
   if (!wait) claim()
 }
 
-export function fall(death = true) {
-  save.deaths += +death
+export function fall() {
   save.blood = Math.floor(save.blood * (100 - FIGHT.loss) / 100)
   store()
 }

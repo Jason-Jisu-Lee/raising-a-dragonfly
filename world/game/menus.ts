@@ -33,7 +33,7 @@ const quit = () => {
   G.fade = 1
   run.paused = false
 }
-export const opts = settings(() => (fall(false), quit(), mood(false)), () => (wipe(), quit()))
+export const opts = settings(() => (fall(), quit(), mood(false)), () => (wipe(), quit()))
 export const info = infoBox((x, y) => ui.icon(x, y) === 1)
 export const sure = evolveBox(() => {
   run.paused = false
