@@ -6,12 +6,12 @@ import { LAND, ROWS, SHADES, TONES } from '../../data/place/pondart'
 import { baked, shore } from './baked'
 import { kit } from './kit'
 import { shape, tidy } from './land'
-import { STONE } from './rocks'
+import type { Rocks } from './props'
 
 const CW = 40, WIDE = 18.8, TALL = 10.4, CX = W / 2, CY = 182
 
 export function pond(seed: number) {
-  const K = kit(seed, POND, 1, SHADES), { R } = K, s = seed % 997
+  const K = kit(seed, POND, 1, SHADES), { R } = K, s = seed % 997, rocks = (globalThis as { rocks?: Rocks }).rocks
   const rim = (a: number, k: number): [number, number] => [Math.round(CX + Math.cos(a) * WIDE * 16 * k), Math.round(CY + Math.sin(a) * TALL * 16 * k)]
   const coast = (a: number, back: number): [number, number] => {
     let k = .4
@@ -27,14 +27,14 @@ export function pond(seed: number) {
   })
   ;[[2.5, .56, 7], [-.95, .52, 5], [1.25, .56, 6]].forEach(([a, k, n]) => K.pads(...rim(a, k), n))
   K.pads(...rim(.1, .66), 3, false)
-  K.stones(...coast(2.2, .03), 4)
+  K.stones(...coast(2.2, .03), 4, rocks)
   ;[[42, 114, 5, [0, 1, 5, 3]], [66, 326, 6, [1, 0, 2, 3]], [522, 338, 6, [5, 0, 1, 3]], [608, 200, 3, [2, 0]], [604, 92, 3, [0, 5]], [336, 352, 3, [1, 3]]].forEach(([x, y, n, kinds]) => K.blooms(x as number, y as number, n as number, kinds as number[]))
-  K.stones(590, 300, 2)
+  K.stones(590, 300, 2, rocks)
   for (let i = 0, n = 0; i < 400 && n < 26; i++) {
     const x = Math.round(10 + R() * (W - 20)), y = Math.round(20 + R() * (H - 24)), clear = K.zones.every(z => Math.abs(z.x - x) > z.rx + 2 || Math.abs(z.y - y) > z.ry + 6) && !(x > 330 && y < 60) && !(x < 70 && y < 30)
     if (!clear || !K.dry(x, y, 9)) continue
     if (++n % 4) K.tuft(x, y)
-    else K.sprite(STONE[2], x, y, R() < .5, K.k, 1)
+    else K.pebble(x, y, R() < .5, rocks)
   }
   for (let i = 0, last: number[][] = []; i < 500 && last.length < 14; i++) {
     const x = Math.round(8 + R() * (W - 16)), y = Math.round(40 + R() * (H - 48)), shore = K.wet(x, y - 6) || K.wet(x - 7, y - 2) || K.wet(x + 7, y - 2)
