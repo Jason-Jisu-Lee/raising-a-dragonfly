@@ -23,7 +23,8 @@ export function wing({ put, line }: Raster, T: Place, phF: number, phH: number, 
         const f = i / n, A = mix(lead[k], lead[k + 1], f), Z = mix(trail[k], trail[k + 1], f), u = (k + f) / 8, m = Math.ceil(gap(A, Z) * 2) || 1
         for (let j = 0; j <= m; j++) {
           const v = j / m
-          put(mix(A, Z, v), u < .1 || (u * L + (v > .42 ? .5 : 0)) % 1 < .3 || still && v > .5 && u * L * .7 % 1 < .2 ? VEIN : WING.fill, 1)
+          const vein = u < .1 || (u * L + (v > .42 ? .5 : 0)) % 1 < .3 || still && v > .5 && u * L * .7 % 1 < .2
+          put(mix(A, Z, v), vein ? VEIN : WING.fill, 1, 0, vein ? 255 : WING.glass)
         }
       }
     }

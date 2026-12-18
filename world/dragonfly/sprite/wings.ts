@@ -4,7 +4,6 @@ import type { Look } from './look'
 import { gap, mix, type Place, type Pt, type Raster } from './raster'
 
 export function wings({ put, line }: Raster, T: Place, col: Look, phF: number, phH: number, lean: number, still: boolean) {
-  const glass = (globalThis as { dfart?: { glass: boolean } }).dfart?.glass
   for (const kind of ['hind', 'fore'] as const) for (const s of [-1, 1]) {
     const w = DF[kind], L = w.L * (1 - LEAN.bank * Math.max(0, lean * s)), ph = kind === 'fore' ? phF : phH
     const dx = s * Math.cos(w.sweep), dy = Math.sin(w.sweep), flip = dx > 0 ? -1 : 1, nx = -dy * flip, ny = dx * flip
@@ -23,7 +22,7 @@ export function wings({ put, line }: Raster, T: Place, col: Look, phF: number, p
         const f = i / n, A = mix(lead[k], lead[k + 1], f), Z = mix(trail[k], trail[k + 1], f), u = (k + f) / 8, m = Math.ceil(gap(A, Z) * 2) || 1
         for (let j = 0; j <= m; j++) {
           const vein = u < .1 || still && j / m > .5 && u * w.L * .7 % 1 < .2
-          put(mix(A, Z, j / m), vein ? col.vein : col.fill, 1, 0, glass && !vein ? 95 : 255)
+          put(mix(A, Z, j / m), vein ? col.vein : col.fill, 1, 0, vein ? 255 : WING.glass)
         }
       }
     }

@@ -28,7 +28,7 @@ function sheet(col: Look, K: number) {
 const made = new Map<string, ReturnType<typeof sheet>>()
 
 export function wear(color: Color, K = DF.scale) {
-  const key = color + K + ((globalThis as { dfart?: { id: number } }).dfart?.id ?? '')
+  const key = color + K
   if (!made.has(key) && made.size > 4) made.clear()
   return made.get(key) ?? made.set(key, sheet(look(color), K)).get(key)!
 }
