@@ -12,7 +12,7 @@ INFO.forEach(([cat, sub], i) => {
   if (INFO.findIndex(p => p[0] === cat) === i) ROWS.push([cat, i, low, false]), low += CAT
   if (sub) ROWS.push([sub, i, low - 2, true]), low += SUB
 })
-const TALL = Math.max(low - 19, ...INFO.map(p => page(null, p, 0, 0))) + 16
+const TALL = Math.max(low - 19, ...INFO.flatMap(p => [page(null, p, 0, 0, 0), page(null, p, 0, 0, 1)])) + 16
 
 export function infoBox(icon: (x: number, y: number) => boolean) {
   let shown = false, at = 0, hot = -1

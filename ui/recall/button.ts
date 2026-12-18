@@ -11,7 +11,7 @@ import { tied } from '../lair/rules'
 import { note } from '../parts/note'
 import { width } from '../text/text'
 
-export const NO = ['You must complete the require objective first']
+export const NO = ['You must complete the required objective first']
 const TIP = ['Return to Lair'], STAY = 2.5, BOX = width(TIP[0]) + 10 | 1, R = 16, CX = (BOX >> 1) - 6, CY = H - 12 - R, LIFT = 11
 const INK: Record<string, string[]> = { '#': [UI.text, UI.gold], o: [UI.text, UI.gold], s: ['#a8a294', '#8f7642'] }
 

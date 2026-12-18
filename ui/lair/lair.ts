@@ -108,8 +108,12 @@ export function lairScreen(peek = import.meta.env.DEV) {
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()], sound('tired')
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && ([nudged, nudge] = [hot, clock()], sound('tired'))
-      else if (hot >= 0 && !held) buy(items()[hot].name), side || (noted(items()[hot].name), spot()), sound('buy'), progress(GOALS[items()[hot].name] ?? '', true), store(), SPECIAL.includes(items()[hot].name) && (rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1)
-      else if (go) shut()
+      else if (hot >= 0 && !held) {
+        const name = items()[hot].name
+        buy(name), side || (noted(name), spot()), sound('buy'), progress(GOALS[name] ?? '', true), store()
+        if (SPECIAL.includes(name)) rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1
+        if (!save.all && full(name)) arrange(), [top, hot, read] = [Math.min(top, room()), -1, -1]
+      } else if (go) shut()
       else if (must()) miss = clock()
     },
     key(k: string) {

@@ -45,6 +45,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     if (short(it.name).length || !c || !afford(c)) return void ([nudged, nudge] = [it.name, now()], sound('tired'))
     if (rare) rite.start(bx + IN + PAD + 6, rowY(i) + TALL / 2), hot = ''
     learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
+    if (!save.all && full(it.name)) arrange(), hot = ''
   }
   return {
     balk: prey.balk,

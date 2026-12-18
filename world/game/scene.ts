@@ -114,6 +114,7 @@ export const stage1: Scene = {
     if (first && h && Object.keys(save.caught).length) teach(h.x, h.y - h.h * .7, save.blood - was)
     age(dt)
     if (sim.jolt) [sim.jolt, G.halt] = [false, DART.freeze]
+    for (const m of sim.crew) m.jolt = false
     if (!save.tired && save.quest > 1 && idle() && quiet() && G.pep < 0 && G.news < 0 && since() >= 0) sim.stamina *= 1 - Math.min(1, dt / Math.max(dt, TIRED.after - (G.worn += dt)))
     sim.low = +(!save.tired && G.worn < TIRED.after)
     if (sim.spent) {
