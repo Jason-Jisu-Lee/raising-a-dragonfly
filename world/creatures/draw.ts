@@ -118,7 +118,7 @@ function specks(g: Ctx, p: Prey, r: Rare, t: number) {
 }
 
 export function drawPrey(g: Ctx, p: Prey, t: number, shadow = false) {
-  const [dx, dy] = nudge(p.knock ?? 0, p.kick ?? 0, t)
+  const [dx, dy] = nudge(p.knock ?? 0, p.kick ?? 0)
   p.x += dx
   p.y += dy
   body(g, p, t, shadow)

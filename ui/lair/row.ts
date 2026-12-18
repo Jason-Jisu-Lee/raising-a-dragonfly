@@ -6,6 +6,8 @@ import { COUNT, SPECIAL } from '../../data/lair/open'
 import { levels, UPGRADES } from '../../data/lair/upgrades'
 import { badge } from '../parts/badge'
 import { frame } from '../parts/frame'
+import { pulse } from '../parts/pulse'
+import { glow } from '../shop/goal'
 import { icon, orb } from '../parts/icons'
 import { text, width } from '../text/text'
 
@@ -14,6 +16,7 @@ export const CW = 196, CH = 17, NAME = 22
 export function row(g: Ctx, it: { name: string; off?: boolean }, x: number, y: number, hot: boolean, known: boolean, c: number | undefined, ok: boolean, shut: boolean, jig: number) {
   const p = short(c ?? 0), n = level(it.name), of = levels(it.name), rare = SPECIAL.includes(it.name)
   frame(g, x, y, CW, CH, hot)
+  pulse(g, glow(it.name), x, y, CW, CH)
   g.fillStyle = FOREST.pink
   if (!known) g.fillRect(x, y, 2, CH)
   badge(g, it.name, x + 5, y + 2)

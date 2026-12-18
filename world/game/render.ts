@@ -1,7 +1,8 @@
+import { white } from '../../core/draw/white'
 import { shake } from '../../core/math/shake'
 import type { Ctx } from '../../core/screen/canvas'
 import { own, save } from '../../core/save/save'
-import { AMBUSH, FIGHT, DART, KNOCK } from '../../data/dragonfly/fight'
+import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { MIST } from '../../data/game/mist'
 import { FOREST as C, UI } from '../../data/look/palette'
@@ -14,7 +15,6 @@ import { rear } from '../../ui/parts/rear'
 import { lock, marks } from '../../ui/parts/marks'
 import { squeeze } from '../../ui/parts/squeeze'
 import { drawPrey, under } from '../creatures/draw'
-import { nudge } from '../creatures/knock'
 import { top } from '../creatures/ghost'
 import { specks } from '../creatures/mist'
 import type { Prey } from '../creatures/prey'
@@ -33,14 +33,14 @@ import { stems } from '../place/stems'
 
 const veil = ctx(mk(W, H))
 
-function pose(m: Member, t: number) {
-  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean), [dx, dy] = KNOCK.look ? nudge(m.hurt, fly.ang, t) : [m.hurt > 0 ? m.hurt * 40 & 1 || -1 : 0, 0]
-  return { m, spr, sh, half: spr.width >> 1, x: Math.round(fly.x) + dx, y: Math.round(fly.y - fly.h * .7) + dy }
+function pose(m: Member) {
+  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean)
+  return { m, spr: m.hurt > 0 ? white(spr, C.white) : spr, sh, half: spr.width >> 1, x: Math.round(fly.x), y: Math.round(fly.y - fly.h * .7) }
 }
 
 export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live: boolean, hot: Prey | null, me: Member | null, teach: boolean, weary: number, alone: boolean) {
   const { prey, fx, held } = sim, ready = own('dart') && !held && !sim.rest && !sim.used && sim.ready, jig = shake(sim.miss, DART.shake)
-  const crew = (alone ? [sim] : sim.crew).map(m => pose(m, clock)).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = sim.hand || !sim.herd.mark && !sim.held && !sim.rest ? sim.mark : null
+  const crew = (alone ? [sim] : sim.crew).map(pose).sort((a, b) => +(a.m === sim) - +(b.m === sim)), { x, y } = crew.at(-1)!, marked = sim.hand || !sim.herd.mark && !sim.held && !sim.rest ? sim.mark : null
   g.drawImage(place().art, 0, 0)
   glints(g, clock)
   fx.litter(g)
