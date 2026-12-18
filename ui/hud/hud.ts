@@ -4,7 +4,6 @@ import { short } from '../../core/math/num'
 import type { Ctx } from '../../core/screen/canvas'
 import { instore } from '../../core/save/armed'
 import { save } from '../../core/save/save'
-import { DEMO } from '../../data/game/demo'
 import { QUESTS, REVEAL } from '../../data/game/quests'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
@@ -19,7 +18,6 @@ import { recallButton, SPOT } from '../recall/button'
 import { molts } from '../molt/bar'
 import { nav } from '../nav/nav'
 import { note } from '../parts/note'
-import { ribbon } from '../parts/ribbon'
 import { veil } from '../parts/veil'
 import { soundBox } from '../nav/sound'
 import { pop } from '../quest/pop'
@@ -35,7 +33,7 @@ import { now } from '../track/track'
 const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, about: () => void, reading: () => boolean, evolve: () => boolean) {
-  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), end = ribbon(DEMO.say, UI.gold, DEMO.stay), evo = evolveButton(evolve), parts = [levels, songs, bar, home, evo, cd], change = gain()
+  const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), evo = evolveButton(evolve), parts = [levels, songs, bar, home, evo, cd], change = gain()
   let exact = false, out = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p !== evo || evo.on()
   return {
@@ -46,7 +44,6 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
     icon: bar.at,
     cancel: shop.cancel,
     drop: shop.drop,
-    end: end.begin,
     hover(x: number, y: number) {
       const held = dev.hover(x, y)
       if (held) x = y = -9
@@ -80,7 +77,6 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       kills.tip(g)
       shop.tips(g)
       molts.tip(g)
-      end.draw(g, paused)
       dev.draw(g)
       side(g, G.eye)
       if (paused) text(g, 'Paused', W / 2, H / 2 + 7, UI.text, 'c', UI.panel, 2)

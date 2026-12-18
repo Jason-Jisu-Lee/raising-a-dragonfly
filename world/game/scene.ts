@@ -6,7 +6,7 @@ import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { H, W } from '../../data/look/screen'
 import { molt } from '../../core/save/molt'
 import { shed } from '../../core/save/shed'
-import { instore, past } from '../../core/save/armed'
+import { instore } from '../../core/save/armed'
 import { level, own, progress, save, store } from '../../core/save/save'
 import { gate, owns } from '../../core/save/wild'
 import { LINGER, QUESTS } from '../../data/game/quests'
@@ -102,7 +102,6 @@ export const stage1: Scene = {
       if (ripe) [G.spot, G.spun] = [ripe.held, 0]
       if (G.tip >= 0 && (G.tip += dt) > G.span) G.tip = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)
-      if (!save.ended && past('evolve') && since() >= 0) save.ended = true, ui.end()
     }
     const hurt = sim.health < G.hale
     Object.assign(G, { hale: sim.health, cut: G.cut + dt, lit: G.lit + dt, fled: G.fled + dt, taught: G.taught + dt })
