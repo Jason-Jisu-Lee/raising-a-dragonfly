@@ -4,7 +4,7 @@ import { afford, buy, level, price, progress, save, store } from '../../core/sav
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { FIRST, GOALS, LESSON, SPECIAL } from '../../data/lair/open'
+import { FIRST, GOALS, LESSON, SLIDE, SPECIAL } from '../../data/lair/open'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -29,7 +29,7 @@ const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
 export function lairScreen(peek = import.meta.env.DEV) {
-  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, knob = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, slid = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, knob = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: (i: number) => T) => {
     let at = -1, of = 0, v: T
     return (i = 0) => at === pass && of === i ? v : (at = pass, of = i, v = make(i))
@@ -106,13 +106,14 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (over >= 0) pick(over)
       else if (shelf.live(knob)) shelf.flip(knob), arrange(), [top, hot, read] = [Math.min(top, room()), -1, -1]
       else if (look && hot >= 0) [tries, warned] = [tries + 1, clock()], sound('tired')
+      else if (hot >= 0 && clock() - slid < SLIDE) return
       else if (hot >= 0 && !held && short(items()[hot].name).length) [nudged, nudge] = [hot, clock()], sound('tired')
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && ([nudged, nudge] = [hot, clock()], sound('tired'))
       else if (hot >= 0 && !held) {
         const name = items()[hot].name
         buy(name), side || (noted(name), spot()), sound('buy'), progress(GOALS[name] ?? '', true), store()
         if (SPECIAL.includes(name)) rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1
-        if (!save.all && full(name)) arrange(), [top, hot, read] = [Math.min(top, room()), -1, -1]
+        if (!save.all && full(name)) arrange(), [top, hot, read, slid] = [Math.min(top, room()), -1, -1, clock()]
       } else if (go) shut()
       else if (must()) miss = clock()
     },

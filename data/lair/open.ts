@@ -11,7 +11,7 @@ export const REQUIRES: Record<string, string[]> = {
 }, DEEP: Record<string, number> = { 'Strong Heart': 6, 'Slow Mend': 3, 'Second Helping': 2 }
 export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Clamp: 'clamp', Dragonfly: 'hatch', Molts: 'molts' }, BARRED: Record<string, string> = { bumblebee: 'Dragonfly' }
 export const NEEDS: Record<string, [name: string, level: number]> = { junebeetle: ['Wing Clip', 1], bumblebee: ['Strong Heart', 1], Marsh: ['Slow Mend', 1] }
-export const SPECIAL = ['Molts']
+export const SPECIAL = ['Molts'], SLIDE = .3
 export const ONCE: Record<string, [kind: string, say: string]> = { Molts: ['marsh', 'Reach Marsh once'] }
 export const LESSON = [['Anatomy', 'Sharp Jaws'], ['Anatomy', 'Long Wings'], ['Instinct', 'Dart']]
 export const FIRST: Record<string, string[]> = { Anatomy: ['Sharp Jaws', 'Long Wings', 'Efficient Lungs'], Instinct: ['Dart', 'Clamp', 'Ambush'] }

@@ -4,7 +4,7 @@ import { afford, buy as learn, progress, save, store } from '../../core/save/sav
 import type { Ctx } from '../../core/screen/canvas'
 import { NEWS } from '../../data/game/hints'
 import { QUESTS } from '../../data/game/quests'
-import { GOALS, SPECIAL } from '../../data/lair/open'
+import { GOALS, SLIDE, SPECIAL } from '../../data/lair/open'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { G } from '../../world/game/state'
@@ -31,7 +31,7 @@ type Entry = [string, Look, number]
 
 export function shopRail(buy: () => void, learned: (name: string) => void) {
   const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair), flow = glide(PITCH)
-  let on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
+  let slid = -9, on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = true, been = false, gone = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, sim: Sim | null = null, lit: number[][] = []
   const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
   const tab = (n = names()) => n.includes(on) ? on : n[0]
   const rank = () => (listed(0, false).find(t => t.name === tab())?.items ?? []).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))
@@ -42,10 +42,11 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
   const rowY = (i: number) => Math.max(Y + IN, Y + IN + i * PITCH - top), stuck = () => !!sim?.away && !sim.herd.onward
   const purchase = (i: number) => {
     const it = rows[i], c = bill(it.name), rare = SPECIAL.includes(it.name)
+    if (now() - slid < SLIDE) return
     if (short(it.name).length || !c || !afford(c)) return void ([nudged, nudge] = [it.name, now()], sound('tired'))
     if (rare) rite.start(bx + IN + PAD + 6, rowY(i) + TALL / 2), hot = ''
     learn(it.name), noted(it.name), sound('buy'), progress(GOALS[it.name] ?? '', rare), store(), learned(it.name)
-    if (!save.all && full(it.name)) arrange(), hot = ''
+    if (!save.all && full(it.name)) arrange(), [hot, slid] = ['', now()]
   }
   return {
     balk: prey.balk,
