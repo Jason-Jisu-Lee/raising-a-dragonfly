@@ -2,27 +2,24 @@ import { vnoise } from '../../core/math/noise'
 import { H, W } from '../../data/look/screen'
 import { NESTS } from '../../data/game/map'
 import { POND } from '../../data/place/looks'
-import { ROWS, SHADES, TONES } from '../../data/place/pondart'
-import { baked } from './baked'
+import { LAND, ROWS, SHADES, TONES } from '../../data/place/pondart'
+import { baked, shore } from './baked'
 import { kit } from './kit'
 import { shape, tidy } from './land'
 import { STONE } from './rocks'
 
-const CW = 40, CH = 23, WIDE = 18.8, TALL = 10.4, CX = W / 2, CY = 182
+const CW = 40, WIDE = 18.8, TALL = 10.4, CX = W / 2, CY = 182
 
 export function pond(seed: number) {
-  const art = (globalThis as { pondart?: { land?: Uint8Array; rows: string[] } }).pondart
   const K = kit(seed, POND, 1, SHADES), { R } = K, s = seed % 997
-  const pool = (i: number, j: number, k: number, c = 1) => i >= c && j >= c && i < (CW - 1) * c && j < (CH - 2) * c && (i / c / 17.5) ** 2 + (j / c / 6.4) ** 2 > 1 &&
-    (((i + .5) / c - CW / 2) / (WIDE * k)) ** 2 + (((j + .5) / c - 11.4) / (TALL * k)) ** 2 < .72 + vnoise(i / c / 3.2, j / c / 2.6, s) * .5
   const rim = (a: number, k: number): [number, number] => [Math.round(CX + Math.cos(a) * WIDE * 16 * k), Math.round(CY + Math.sin(a) * TALL * 16 * k)]
   const coast = (a: number, back: number): [number, number] => {
     let k = .4
     while (k < 1.3 && K.wet(...rim(a, k + .02), 4)) k += .02
     return rim(a, k - back)
   }
-  K.lay(art?.land ?? shape(tidy((i, j) => !pool(i, j, 1), CW, CH)), shape(tidy((i, j) => pool(i, j, .6, 2), CW * 2, 45), 8, 3), shape(tidy((i, j) => vnoise(i / 9, j / 7, s + 4) > .56, CW * 2, 45), 8, 3))
-  baked(K.b, art?.rows ?? ROWS, TONES)
+  K.lay(shore(LAND), null, shape(tidy((i, j) => vnoise(i / 9, j / 7, s + 4) > .56, CW * 2, 45), 8, 3))
+  baked(K.b, ROWS, TONES)
   ;[[2.95, 3], [1.78, 2], [.62, 3], [-.42, 2]].forEach(([a, n]) => {
     const [x, y] = coast(a, .07)
     K.reeds(x, y + 8, n)

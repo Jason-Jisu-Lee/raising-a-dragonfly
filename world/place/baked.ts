@@ -1,3 +1,4 @@
+import { H, W } from '../../data/look/screen'
 import type { Board } from './board'
 
 export function baked(b: Board, rows: string[], tones: string[]) {
@@ -9,4 +10,12 @@ export function baked(b: Board, rows: string[], tones: string[]) {
       x += n
     }
   })
+}
+
+export function shore(runs: number[][]) {
+  const m = new Uint8Array(W * H).fill(1)
+  runs.forEach((r, y) => {
+    for (let i = 0; i < r.length; i += 2) m.fill(0, y * W + r[i], y * W + r[i + 1])
+  })
+  return m
 }
