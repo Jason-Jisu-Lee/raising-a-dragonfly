@@ -1,5 +1,6 @@
 import { cattail } from './cattail'
 import type { Base } from './kit'
+import { flat, LILY2, PADKEY } from './padlook'
 import { BUD, LILY, pad } from './pads'
 import { blades, heads, pool, STAND } from './reeds'
 
@@ -13,16 +14,22 @@ export function water({ R, b, k, S, sprite, queue, wet, sites, rafts, perches, f
         const rx = Math.max(4, S(r)), rows = pad(rx, (turn + i * 3) % 8), cx = Math.round(x + dx * flip * scale), cy = Math.round(y + dy * scale), px = cx - rx, py = cy - rows.length / 2
         const bloom = lily && rx > 12 && (i === 0 || R() < .5)
         if (!wet(cx, cy, rx)) return
-        sprite(rows, px, py, false, k, rx > 10 ? 3 : 2)
+        const pm = (globalThis as { padmode?: number }).padmode, pk = { ...k, ...PADKEY }
+        sprite(pm ? flat(rows, pm) : rows, px, py, false, pm ? pk : k, pm ? pm === 3 ? 0 : 1 : rx > 10 ? 3 : 2)
         if (rx > 7) sites.push([cx, cy]), rafts.push([cx, cy])
         if (bloom) flowers.push([cx + (i ? 0 : 5 * flip), cy - 3])
-        if (bloom) queue(py + rows.length + 1, () => {
+        if (bloom && pm) queue(py + rows.length + 1, () => {
+          const [lx, ly] = [cx - 4 + (i ? 0 : 5 * flip), cy - 5]
+          if (pm < 3) b.cast(LILY2, lx, ly, 1, 1)
+          b.art(LILY2, lx, ly, k)
+        })
+        else if (bloom) queue(py + rows.length + 1, () => {
           const [lx, ly] = [cx - 7 + (i ? 0 : 5 * flip), cy - 9]
           b.cast(LILY, lx, ly, 2, 3)
           b.art(LILY, lx, ly, k)
         })
         else if (rx > 7) perches.push({ x: cx, y: cy + 1, h: 1 })
-        if (!bloom && lily && rx > 7 && rx < 13 && R() < .5) sprite(BUD, cx + rx - 5, cy - rows.length / 2 - 1, false, k, 1)
+        if (!bloom && lily && rx > 7 && rx < 13 && R() < .5) sprite(BUD, cx + rx - 5, cy - rows.length / 2 - 1, false, k, pm === 3 ? 0 : 1)
       })
       zone('pads', x, y + S(2), S(46), S(34))
     },
