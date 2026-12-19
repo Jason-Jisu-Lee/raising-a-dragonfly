@@ -4,7 +4,7 @@ import { u32 } from '../../../core/screen/canvas'
 import { DF } from '../../../data/dragonfly/body'
 import { WING, type Color } from '../../../data/dragonfly/colors'
 import { REST, VARY } from '../../../data/dragonfly/flight'
-import { look, mode, type Look } from './look'
+import { look, type Look } from './look'
 import { size, sprite } from './sprite'
 
 const n = DF.flapFrames, HELD = [0, REST.tilt, -REST.tilt, VARY.dihedral]
@@ -28,7 +28,7 @@ function sheet(col: Look, K: number) {
 const made = new Map<string, ReturnType<typeof sheet>>()
 
 export function wear(color: Color, K = DF.scale) {
-  const key = color + K + '.' + mode()
+  const key = color + K
   if (!made.has(key) && made.size > 4) made.clear()
   return made.get(key) ?? made.set(key, sheet(look(color), K)).get(key)!
 }
