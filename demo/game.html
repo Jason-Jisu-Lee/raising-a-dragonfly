@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raising a Dragonfly demo</title>
+<link rel="icon" href="data:,">
+<script>
+const BASE = {
+  started: true, quest: 6, count: 2, blood: 46, earned: 180, far: 1, got: 1, most: 1, runs: 3, time: 420, fed: true, tired: true, told: true, bird: false, mourned: false, looked: true, marked: false, rare: false,
+  tips: ['train', 'aviator'],
+  caught: { fruitfly: 34, moth: 1 },
+  levels: { 'Sharp Jaws': 1, 'Long Wings': 1, Dart: 1, Dragonfly: 1 },
+}
+const game = JSON.stringify(BASE)
+Storage.prototype.setItem = () => {}
+Storage.prototype.getItem = key => key === 'raising-a-dragonfly' ? game : key === 'raising-a-dragonfly-console' ? '{"x":8,"y":150,"small":true}' : null
+</script>
+<canvas aria-label="Raising a Dragonfly"></canvas>
+<script type="module" src="../core/boot/main.ts"></script>

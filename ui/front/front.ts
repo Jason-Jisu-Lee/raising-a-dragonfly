@@ -9,13 +9,13 @@ import { soundBox } from '../nav/sound'
 import { menu } from '../parts/menu'
 import { now } from '../track/track'
 import { hues } from './hues'
-import { logo } from './logo'
+import { logo, spot } from './logo'
 
 const BW = 96, BH = 78, RIGHT = W - 22, BOTTOM = H - 16, GROW = 4 / 3
 
 export function front(start: () => void, options: () => void, busy: () => boolean) {
   const layer = ctx(mk(W, H)), plate = ctx(mk(BW, BH)), sharp = ctx(mk(1, 1)), go = { run: start, get label() { return save.started ? 'Continue' : 'Start' } }
-  const buttons = menu([go, { label: 'Settings', run: options }, ...DEMO.web ? [] : [{ label: 'Exit', run: () => close() }]], 0, BH), sound = nav([toggle]), levels = soundBox((x, y) => !sound.at(x, y)), colors = hues()
+  const buttons = menu([go, { label: 'Settings', run: options }, ...DEMO.web ? [] : [{ label: 'Exit', run: () => close() }]], 0, BH, 96, 22, 28, () => ['', '#100d0b99', '#100d0b59', '#0f2c40', '#235239'][(globalThis as { menumode?: number }).menumode ?? 0]), sound = nav([toggle]), levels = soundBox((x, y) => !sound.at(x, y)), colors = hues()
   let s = GROW
   const local = (x: number, y: number): [number, number] => [(x - RIGHT) / s + BW, (y - BOTTOM) / s + BH]
   return {
@@ -24,7 +24,7 @@ export function front(start: () => void, options: () => void, busy: () => boolea
     click: (x: number, y: number) => levels.click(x, y) || sound.click(x, y) || colors.click(x, y) || buttons.click(...local(x, y)),
     draw(g: Ctx, level: number) {
       layer.clearRect(0, 0, W, H)
-      layer.drawImage(logo(), 20, 18)
+      layer.drawImage(logo(), ...spot())
       sound.draw(layer, false, silent())
       now(layer, W - 31)
       levels.draw(layer)
