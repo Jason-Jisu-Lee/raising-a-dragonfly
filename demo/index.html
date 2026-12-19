@@ -5,39 +5,53 @@
 <title>Raising a Dragonfly Demos</title>
 <link rel="icon" href="data:,">
 <style>
-html,body{height:100%;margin:0;background:#0a1312;color:#e9e2d4;font:16px/1.4 ui-monospace,Consolas,monospace}
+html,body{height:100%;margin:0;background:#0a1312;color:#e9e2d4;font:14px/1.3 ui-monospace,Consolas,monospace}
 body{display:flex;flex-direction:column}
-nav{padding:8px 0 0;text-align:center;border-bottom:2px solid #33403c}
-nav+nav{padding-top:6px}
-b{color:#8f877b;font-weight:normal;margin-right:8px}
-button{border:2px solid #c9c0b2;border-bottom:0;background:#100d0b;color:#8f877b;font:inherit;padding:6px 16px;margin:0 3px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 8px;border-bottom:2px solid #33403c}
+b{color:#8f877b;font-weight:normal;width:120px}
+button{border:2px solid #c9c0b2;background:#100d0b;color:#8f877b;font:inherit;padding:4px 10px;cursor:pointer}
 button:hover{color:#e9e2d4}
 button.on{border-color:#c9a45c;color:#c9a45c}
 iframe{flex:1;border:0}
 </style>
-<nav><b>Logo</b></nav>
-<nav><b>Menu colors</b></nav>
-<iframe src="game.html" allow="autoplay"></iframe>
+<iframe allow="autoplay"></iframe>
 <script>
 const ROWS = [
-  ['logomode', ['Now', '1. Pixel letters with a perched dragonfly', '2. Dragonfly emblem behind the words', '3. Wing letters with wings on the Y']],
-  ['menumode', ['Now', '1. See-through dark, 60%', '2. See-through dark, 35%', '3. Dark blue', '4. Dark green']],
+  ['Logo', '', 'logomode', ['Now', '1. Y arms are two plain wings', '2. Y wings with a faint vein line', '3. Y wings in the dragonfly\'s wing colors', '4. One small line, wing Y', '5. Rounded letters, wing Y', '6. Larger, centered at the top, wing Y', '7. Rounded letters with a perched dragonfly', '8. Dragonfly emblem behind the words']],
+  ['Menu', '', 'menumode', ['Now', '1. Text list, arrow on the hovered item', '2. Large text, underline on the hovered item', '3. One dark panel, hovered row filled', '4. One line of text']],
+  ['Dragonfly body', 'hunt', 'bodymode', ['Now', '1. No outline, same shading (8 tones)', '2. No outline, flat parts with thin dark bands (3 tones)', '3. No outline, one body color with dark eyes and tail tip (2 tones)']],
+  ['Molt', 'lair', '', ['Play the molt cutscene']],
 ]
-const frame = document.querySelector('iframe'), bars = document.querySelectorAll('nav'), pick = location.hash.slice(1).split('-').map(Number)
-const set = () => {
-  for (const [i, [key]] of ROWS.entries()) frame.contentWindow[key] = pick[i] || 0
+const frame = document.querySelector('iframe'), pick = location.hash.slice(1).split('-').map(Number)
+let scene = null, play = false
+const apply = () => {
+  const w = frame.contentWindow
+  for (const [i, [, , key]] of ROWS.entries()) if (key) w[key] = pick[i] || 0
   history.replaceState(0, '', '#' + ROWS.map((_, i) => pick[i] || 0).join('-'))
+  if (play) w.molt()
+  play = false
+  w.focus()
 }
-frame.onload = set
-ROWS.forEach(([, labels], i) => labels.forEach((label, j) => {
-  const b = bars[i].appendChild(document.createElement('button'))
-  b.textContent = label
-  b.classList.toggle('on', (pick[i] || 0) === j)
-  b.onclick = () => {
-    for (const t of bars[i].querySelectorAll('button')) t.classList.toggle('on', t === b)
-    pick[i] = j
-    set()
-    frame.contentWindow.focus()
-  }
-}))
+const go = to => {
+  if (to === scene) return apply()
+  scene = to
+  frame.src = 'game.html' + (to ? '?scene=' + to : '')
+}
+frame.onload = apply
+ROWS.forEach(([name, to, key, labels], i) => {
+  const bar = document.body.insertBefore(document.createElement('nav'), frame)
+  bar.appendChild(document.createElement('b')).textContent = name
+  labels.forEach((label, j) => {
+    const b = bar.appendChild(document.createElement('button'))
+    b.textContent = label
+    b.classList.toggle('on', !!key && (pick[i] || 0) === j)
+    b.onclick = () => {
+      if (key) for (const t of bar.querySelectorAll('button')) t.classList.toggle('on', t === b)
+      pick[i] = j
+      play = !key
+      go(to)
+    }
+  })
+})
+go('')
 </script>

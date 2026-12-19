@@ -29,11 +29,11 @@ export function menu(sorts: () => boolean) {
       pick.flip(knob)
       return true
     },
-    keys(g: Ctx, z: Zones, hot: string, up: boolean) {
+    keys(g: Ctx, z: Zones, hot: string, up: boolean, shut: boolean) {
       const at = KX + B - wide()
       if (px !== at) [px, pick] = [at, sorter(at + E, at + MW - E, T + 4)]
-      key(g, z, up ? 'fold' : 'show', KX, hot)
-      tri(g, KX + 5, KY + 4, up ? 1 : -1)
+      key(g, z, shut ? 'show' : 'fold', KX, hot)
+      tri(g, KX + 5, KY + 4, shut ? -1 : 1)
       if (!up) return [KX, KY, B, B]
       key(g, z, 'menu', KX - B - 2, hot, open)
       g.fillStyle = open ? UI.gold : UI.text

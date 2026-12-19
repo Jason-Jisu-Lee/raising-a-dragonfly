@@ -28,10 +28,10 @@ export const input: Pick<Scene, 'hover' | 'click' | 'lift' | 'key' | 'unkey' | '
     G.hot = null
     if (G.spot && G.spun >= 0) return false
     if (G.train >= 0) return !!(G.hot = run.sim.prey.at(x, y, was))
-    if (ui.hover(x, y)) return true
-    G.hot = run.sim.prey.at(x, y, was)
-    G.me = G.hot ? null : onFly(x, y)
-    return !!G.hot || !!G.me
+    const on = ui.hover(x, y)
+    G.hot = ui.wall() ? null : run.sim.prey.at(x, y, was)
+    G.me = on || G.hot ? null : onFly(x, y)
+    return on || !!G.hot || !!G.me
   },
   click(x, y, b) {
     if (story.on()) return void (DEV && story.next())

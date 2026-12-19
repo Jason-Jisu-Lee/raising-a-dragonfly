@@ -19,7 +19,7 @@ const plain = once(() => {
   return c
 })
 
-function baked([keys, rows]: [string[], string[]]) {
+function baked([keys, rows]: typeof LOGOS[number]) {
   const c = mk(Math.max(...rows.map(r => r.length)), rows.length), g = ctx(c)
   rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch === '.') return
@@ -33,4 +33,4 @@ const made: HTMLCanvasElement[] = [], mode = () => (globalThis as { logomode?: n
 
 export const logo = () => mode() ? made[mode()] ??= baked(LOGOS[mode() - 1]) : plain()
 
-export const spot = (): [number, number] => mode() ? [17, 10] : [20, 18]
+export const spot = (): [number, number] => mode() ? [LOGOS[mode() - 1][2], LOGOS[mode() - 1][3]] : [20, 18]

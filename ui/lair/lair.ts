@@ -4,7 +4,7 @@ import { afford, buy, level, price, progress, save, store } from '../../core/sav
 import type { Ctx } from '../../core/screen/canvas'
 import { FOREST, UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
-import { FIRST, GOALS, LESSON, SLIDE, SPECIAL } from '../../data/lair/open'
+import { FIRST, GOALS, LESSON, SLIDE } from '../../data/lair/open'
 import { brackets, pulse } from '../parts/brackets'
 import { dot } from '../parts/dot'
 import { frame } from '../parts/frame'
@@ -17,7 +17,6 @@ import { about, words, type Word } from './about'
 import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
-import { rite } from './molting/moment'
 import { CH, CW, NAME, row } from './row'
 import { early as fresh, freeze, full, listed, needs, seen, short, veiled as hid } from './rules'
 import { moves, skill } from './skill'
@@ -112,7 +111,6 @@ export function lairScreen(peek = import.meta.env.DEV) {
       else if (hot >= 0 && !held) {
         const name = items()[hot].name
         buy(name), side || (noted(name), spot()), sound('buy'), progress(GOALS[name] ?? '', true), store()
-        if (SPECIAL.includes(name)) rite.start(cell(hot)[0] + 11, cell(hot)[1] + 8), hot = -1
         if (!save.all && full(name)) arrange(), [top, hot, read, slid] = [Math.min(top, room()), -1, -1, clock()]
       } else if (go) shut()
       else if (must()) miss = clock()

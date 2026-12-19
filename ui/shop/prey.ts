@@ -22,7 +22,7 @@ import { jig, now } from './plan'
 import { TALL, type Look } from './row'
 
 const BAR = 'Requires a second Dragonfly', STAY = 1.5, FADE = 3
-const quota = (w: Wild, k = owed(w)) => k && `Requires ${QUOTA} ${PREY[k].name} kills`
+const quota = (w: Wild, k = owed(w), gap = ' ') => k && `${PREY[k].name} kills${gap}${save.caught[k] ?? 0} / ${QUOTA}`
 const lacking = (w: Wild) => early(w) ? NO[0] : quota(w) || `Requires ${need(w)![0]}${need(w)![1] > 1 ? ' level ' + need(w)![1] : ''}`
 
 export function coming() {
@@ -64,7 +64,7 @@ export function preyCards(buy: () => void) {
       if (open) lane = [x, at(seen), TALL, IN + 2], veil(g, to => {
         pane = details(to, { ...foe(w.kind!), harm: w.kind === HARM.kind ? HARM.row : '' }, (t, wide) => [x - wide, clamp(at(seen) - 2, 4, H - t - 4)], mx, my, 1)
         if (!seen && barred(w)) demand(to, BAR, pane[0], pane[1] - 21)
-        if (k) demand(to, `${quota(w, k)}\n${save.caught[k] ?? 0} / ${QUOTA}`, pane[0], pane[1] - 32)
+        if (k) demand(to, quota(w, k, '\n') || '', pane[0], pane[1] - 32)
       })
       if (since >= FADE || !first || !lacks(first) || !afford(fee(first)) || open && !seen && k) return
       g.globalAlpha = Math.min(1, (FADE - since) / (FADE - STAY))

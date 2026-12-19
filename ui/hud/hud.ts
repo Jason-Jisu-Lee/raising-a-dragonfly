@@ -34,7 +34,7 @@ const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () 
 
 export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, about: () => void, reading: () => boolean, evolve: () => boolean) {
   const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), evo = evolveButton(evolve), parts = [levels, songs, bar, home, evo, cd], change = gain()
-  let exact = false, out = false
+  let exact = false, out = false, wall = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p !== evo || evo.on()
   return {
     balk: shop.balk,
@@ -42,6 +42,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
     cast: shop.cast,
     spot: shop.spot,
     icon: bar.at,
+    wall: () => wall,
     cancel: shop.cancel,
     drop: shop.drop,
     hover(x: number, y: number) {
@@ -50,6 +51,7 @@ export function hud(pause: () => void, options: () => void, recall: () => void, 
       molts.hover(x, y)
       const all = parts.map(p => live(p) && p.hover(x, y)), lid = levels.open() || all[1], on = [...all, lid ? shop.hover(-9, -9) : shop.hover(x, y)].some(Boolean)
       exact = !kills.hover(x, y) && !held && !cd.on() && x >= 0 && x < 72 && y < 28
+      wall = held || !!lid || shop.wall()
       if (levels.open()) songs.shut()
       return on || held
     },
