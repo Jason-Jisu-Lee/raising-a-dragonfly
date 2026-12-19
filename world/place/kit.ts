@@ -4,7 +4,6 @@ import { H, W } from '../../data/look/screen'
 import { key, ramps, type Look } from '../../data/place/looks'
 import { board, type Key } from './board'
 import { ground } from './ground'
-import { inked } from './inked'
 import type { Field } from './meadow'
 import type { Mask } from './land'
 import { props } from './props'
@@ -27,8 +26,7 @@ function base(seed: number, L: Look, scale: number, more: string[][]) {
   const pick = <T>(list: T[]) => list[R() * list.length | 0]
   const zone = (kind: Zone['kind'], x: number, y: number, rx: number, ry = rx) => zones.push({ kind, x, y, rx, ry })
   const queue = (y: number, draw: () => void) => later.push([y, draw])
-  const sprite = (rows: string[], x: number, y: number, flip = false, keys: Key = k, drop = 2, line = false) => queue(y + rows.length, () => {
-    if (line) return inked(b, L.ink, c => c.art(rows, x, y, keys, flip))
+  const sprite = (rows: string[], x: number, y: number, flip = false, keys: Key = k, drop = 2) => queue(y + rows.length, () => {
     if (drop) b.cast(rows, x, y, drop, drop + 1, flip)
     b.art(rows, x, y, keys, flip)
   })

@@ -35,7 +35,7 @@ export function props({ R, b, k, L, pick, sprite, queue, dry, wet, cover, flower
       })
       flora(x, y, n, old, dry).forEach(([, bx, by, fl, art]) => {
         const w = art[0].length, foot = art[art.length - 1].indexOf('6'), c = foot < 0 ? w >> 1 : foot
-        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 0, true)
+        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1)
         flowers.push([bx, by - art.length + 3])
       })
       zone('flowers', x, y - 8, n > 5 ? 40 : 26, n > 3 ? 22 : 16)
