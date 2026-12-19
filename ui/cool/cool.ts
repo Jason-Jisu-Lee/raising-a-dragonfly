@@ -1,7 +1,7 @@
 import { clamp } from '../../core/math/clamp'
 import { own } from '../../core/save/save'
 import { blend, type Ctx } from '../../core/screen/canvas'
-import { AUTO, DART, WIND } from '../../data/dragonfly/fight'
+import { AUTO, CLAMP, DART, WIND } from '../../data/dragonfly/fight'
 import type { Stat } from '../../data/dragonfly/stats'
 import { UI } from '../../data/look/palette'
 import { FIRED } from '../../world/hunt/fired'
@@ -13,9 +13,9 @@ import { box } from '../parts/panel'
 import { width } from '../text/text'
 
 const Y = 7, SIZE = 17, STEP = 19, ROOM = width('+99') + 10, GLOW = .3, PEAK = .8, FLASH = .35
-const LIST: [name: string, stat: Stat, key?: 'cool' | 'wind' | 'lull', total?: number][] = [
+const LIST: [name: string, stat: Stat, key?: 'cool' | 'wind' | 'lull' | 'nip', total?: number][] = [
   ['Dart', 'dart', 'cool', DART.cool], ['Auto Target', 'auto', 'lull', AUTO.lull], ['Auto Dart', 'autodart'], ['Chain Dart', 'again'], ['Second Wind', 'wind', 'wind', WIND.cool], ['Wing Clip', 'clip'], ['Double Bite', 'twice'],
-  ['Perch Hunter', 'perch'], ['Refuel', 'fuel'], ['Ambush', 'ambush'], ['Bleed', 'bleed'], ['Sixth Sense', 'sixth'], ['Counter', 'counter'], ['Blood Rush', 'rush'], ['Death Grip', 'grip'],
+  ['Perch Hunter', 'perch'], ['Refuel', 'fuel'], ['Ambush', 'ambush'], ['Bleed', 'bleed'], ['Sixth Sense', 'sixth'], ['Counter', 'counter'], ['Blood Rush', 'rush'], ['Death Grip', 'grip'], ['Clamp', 'autoclamp', 'nip', CLAMP.cool],
 ]
 
 export function cools() {

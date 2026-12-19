@@ -19,6 +19,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Quick Target': ['quick', 1],
   'Auto Dart': ['autodart', 1],
   'Clamp': ['clamp', 1],
+  'Auto Clamp': ['autoclamp', 1],
   'Compound Eyes': ['eyes', 1],
   'Perch Hunter': ['perch', 2],
   'Chain Dart': ['again', 1],
@@ -56,7 +57,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Greed': ['greed', .25],
   'First Blood': ['power', .05],
   'Marked Bounty': ['wanted', 1],
-  'Golden Luck': ['gold', .02],
+  'Golden Luck': ['gold', .025],
   'Golden Blood': ['rich', .2],
 }
 const ITEMS = TABS.flatMap(t => t.items), COST: Record<string, number[]> = Object.fromEntries(ITEMS.filter(i => i.cost.length).map(i => [i.name, i.cost]))

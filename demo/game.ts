@@ -13,4 +13,4 @@ if (scene) {
 }
 if (scene === 'lair') lair.open(0)
 
-Object.assign(globalThis, { molt: () => rite.start() })
+Object.assign(globalThis, { molt: () => rite.start(), gold: () => run.sim.prey.list.forEach(p => p.gold = true) })

@@ -27,7 +27,7 @@ const NAMES = ['Clamp', 'Nectar Mist', 'Standby', 'Retreat'], HOME = [0, 1, 1, 4
 const SAYS = [[NAMES[0], 'Inflicts x2 damage', `${CLAMP.cool}s cooldown`], [NAMES[1], 'A prey with mist gives x2 LB', `${MIST.cool}s cooldown`], [NAMES[2], 'Dragonflies pick no new prey', 'Press again to end']]
 const K = [22 / 13, 2, 2], ends = (a: number[], k: number) => Math.round(SIZE / 2 - k * (Math.min(...a) + Math.max(...a) + 1) / 2), MID = NAMES.slice(0, R).map((n, i) => [ends(BADGES[n].flatMap(r => [...r].flatMap((c, i) => c === '.' ? [] : [i])), K[i]), ends(BADGES[n].flatMap((r, j) => /[^.]/.test(r) ? [j] : []), K[i])])
 const left = (i: number) => X + PAD + i * STEP, slot = (hot: string) => hot.startsWith('slot:') ? +hot.slice(5) : -1
-const HAS = [() => own('clamp') > 0, () => own('mist') > 0 && !own('spray'), () => own('standby') > 0, () => save.tips.includes('being') || G.eye >= U.card]
+const HAS = [() => own('clamp') > 0 && !own('autoclamp'), () => own('mist') > 0 && !own('spray'), () => own('standby') > 0, () => save.tips.includes('being') || G.eye >= U.card]
 
 function seats() {
   const at: number[] = Array(N).fill(-1), live = HAS.flatMap((has, id) => has() ? [id] : [])

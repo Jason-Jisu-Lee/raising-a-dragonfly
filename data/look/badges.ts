@@ -13,6 +13,7 @@ const SMALL = ['', '', '', '.....rrr.....', '....rprrr....', '...rprrrrr...', '.
 const LARGE = ['', '....rrrrr....', '..rrrrrrrrr..', '.rrrpprrrrrr.', '.rrpprrrrrrr.', 'rrrprrrrrrrrr', 'rrrrrrrrrrrrr', 'rrrrrrrrrrrrr', '.rrrrrrrrddr.', '.rrrrrrrddrr.', '..rrrrrrrrr..', '....rrrrr....']
 const BEAD = ['', '', '....rrrrr....', '...rrrrrrr...', '..rrprrrrrr..', '..rprrrrrrr..', '..rrrrrrrrr..', '..rrrrrrdrr..', '..rrrrrddrr..', '...rrrrrrr...', '....rrrrr....']
 const DART = ['', '', '', '....####..#..', '..........##.', '.#######..###', '..........##.', '....####..#..']
+const CLAMP = ['', '', '..###...###..', '.##.......##.', '##.........##', '##...rrr...##', '.##..rrr..##.', '..###rrr###..', '....#...#....']
 const MARKS = ['###.......###', '#...........#', '#...........#', '', '.....ooo.....', '.....o#o.....', '.....ooo.....', '', '#...........#', '#...........#', '###.......###']
 const tint = (art: string[], to: string) => art.map(r => r.replaceAll('#', to))
 const gold = (art: string[]) => art.map(r => r.replace(/[#orpd]/g, c => ({ '#': 'g', o: 'k', r: 'g', p: '#', d: 'k' })[c]!))
@@ -40,7 +41,7 @@ export const BADGES: Record<string, string[]> = {
   'Auto Target': tint(MARKS, 'b'),
   'Quick Target': gold(MARKS),
   'Auto Dart': tint(DART, 'b'),
-  Clamp: ['', '', '..###...###..', '.##.......##.', '##.........##', '##...rrr...##', '.##..rrr..##.', '..###rrr###..', '....#...#....'],
+  Clamp: CLAMP, 'Auto Clamp': tint(CLAMP, 'b'),
   'Compound Eyes': ['', '', '', '....ooooo....', '..oo#o#o#oo..', '.o#o#o#o#o#o.', '.oo#o#o#o#oo.', '.o#o#o#o#o#o.', '..oo#o#o#oo..', '....ooooo....'],
   'Second Wind': ['', '.......###...', '......#...#..', '..........#..', '.#########...', '', '.#######.....', '........#....', '....#...#....', '.....###.....'],
   'Double Bite': ['', '.#####.#####.', '.#####.#####.', '.#####.#####.', '..###...###..', '..###...###..', '...#.....#...', '...#.....#...', '', '...r.....r...'],

@@ -98,7 +98,7 @@ export const stage1: Scene = {
       if (TIPS.list.some(h => h.at && save.quest >= h.at && !save.tips.includes(h.kind))) G.late += dt
       const due = G.tip < 0 && G.news < 0 && G.bird <= -9 && since() >= 0 && TIPS.list.find(h => (h.at ? save.quest >= h.at && G.late >= h.wait! : (save.caught[h.kind] ?? 0) >= (h.n ?? 1)) && !save.tips.includes(h.kind))
       if (due) save.tips.push(due.kind), [G.tip, G.say, G.span, G.late] = [0, due.say, due.hold ?? TIPS.hold, due.at ? 0 : G.late]
-      const ripe = !G.spot && own('clamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
+      const ripe = !G.spot && own('clamp') && !own('autoclamp') && !save.tips.includes('clamp') && sim.ripe().find(m => G.clock - m.took >= SPOT.wait)
       if (ripe) [G.spot, G.spun] = [ripe.held, 0]
       if (G.tip >= 0 && (G.tip += dt) > G.span) G.tip = -1
       if (since() > LINGER && (want.startsWith('buy ') ? owns(want.slice(4)) : want === 'marsh' ? where.stage > 1 : Object.entries(GOALS).some(([name, kind]) => kind === want && level(name)))) progress(want)

@@ -47,13 +47,15 @@ export function hunt(lead?: Sim) {
     s.cool -= dt
     s.wind -= dt
     s.lull -= dt
+    s.nip -= dt
     const robot = own('auto') || s.mate, wait = robot && !own('quick')
     if (wait && s.had && !s.held && !s.mine) [s.lull, s.mark] = [AUTO.lull, s.hand ? s.mark : null]
     if (s.had && !s.held) s.side = -1
     s.had = s.held
     const open = s.jaw < CLAMP.shut
     s.jaw += dt
-    if (open && s.jaw >= CLAMP.shut && s.held) [s.snap, s.herd.crunch] = [true, true]
+    if (own('autoclamp') && s.held && s.nip <= 0 && !open) [s.jaw, s.nip] = [0, CLAMP.cool], fire('autoclamp')
+    if (open && s.jaw >= CLAMP.shut && s.held) [s.snap, s.herd.crunch] = [true, s.herd.crunch || !own('autoclamp')]
     s.snap &&= !!s.held
     if (s.boost <= 0 && s.primed) [s.primed, s.used] = [false, false]
     if (s.used && !s.primed && s.miss >= DART.lock) s.used = false

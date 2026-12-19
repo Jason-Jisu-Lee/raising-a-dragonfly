@@ -7,7 +7,7 @@ export const AFTER: Record<string, string> = {
 export const BEFORE: Record<string, string[]> = { Instinct: ['Dart', 'Clamp', 'Ambush'] }
 export const REQUIRES: Record<string, string[]> = {
   Dragonfly: ['Auto Target', 'Auto Dart'],
-  Drain: ['Siphon'], 'Golden Luck': ['Drain'], 'Golden Blood': ['Drain'], 'Second Helping': ['Siphon'], 'Strong Heart': ['Sharp Jaws'], 'Slow Mend': ['Strong Heart'], 'Marked Prey': ['Auto Target'], 'Quick Target': ['Auto Target'], 'Chain Dart': ['Quick Target'],'Nectar Mist Spray': ['Nectar Mist'], Surround: ['Pack Hunt'], Scavenger: ['Bleed'], 'Marked Bounty': ['Auto Target'], 'Compound Eyes': ['Ambush'], Adaptation: ['Molts'],
+  Drain: ['Siphon'], 'Golden Luck': ['Drain'], 'Golden Blood': ['Drain'], 'Second Helping': ['Siphon'], 'Strong Heart': ['Sharp Jaws'], 'Slow Mend': ['Strong Heart'], 'Marked Prey': ['Auto Target'], 'Quick Target': ['Auto Target'], 'Chain Dart': ['Quick Target'],'Nectar Mist Spray': ['Nectar Mist'], Surround: ['Pack Hunt'], Scavenger: ['Bleed'], 'Marked Bounty': ['Auto Target'], 'Compound Eyes': ['Ambush'], Adaptation: ['Molts'], 'Auto Clamp': ['Clamp'],
 }, DEEP: Record<string, number> = { 'Strong Heart': 6, 'Slow Mend': 3, 'Second Helping': 2 }
 export const GOALS: Record<string, string> = { 'Auto Target': 'auto', Clamp: 'clamp', Dragonfly: 'hatch', Molts: 'molts' }, BARRED: Record<string, string> = { bumblebee: 'Dragonfly' }
 export const NEEDS: Record<string, [name: string, level: number]> = { junebeetle: ['Wing Clip', 1], bumblebee: ['Strong Heart', 1], Marsh: ['Slow Mend', 1] }
