@@ -1,4 +1,4 @@
-export const STONE = [[
+const STONE = [[
   '........bbbbbbbbb.........',
   '.....bbbccccccccbbb.......',
   '...bbccccddddcccccbbb.....',
@@ -31,3 +31,8 @@ export const STONE = [[
   '.bbbbaa',
   '..aaa..',
 ]]
+
+export const FLAT = STONE.map(rows => {
+  const top = rows.findIndex(r => /[b-d]/.test(r)), h = rows.length - top
+  return rows.map((r, j) => r.replace(/[a-d]/g, c => c === 'a' ? '.' : c === 'd' ? c : j - top >= h * .55 ? 'b' : 'c'))
+})

@@ -1,16 +1,16 @@
-import { hash, vnoise } from '../../core/math/noise'
+import { hash } from '../../core/math/noise'
 import { rng } from '../../core/math/rng'
 import { HUD } from '../../data/game/map'
 import { H, W } from '../../data/look/screen'
 import { MARSH } from '../../data/place/looks'
 import { mud, pebble, pools } from './cover'
 import { grove, TOPS } from './grove'
-import { afloat, CH, CW, edge, fine, mats, ovals, tufts } from './isles'
+import { afloat, edge, mats, soft, tufts } from './isles'
 import { kit } from './kit'
-import { shape, tidy } from './land'
+import { meadow } from './meadow'
 import { patch } from './patch'
-import { blades, RUSH } from './reeds'
-import { STONE } from './rocks'
+import { blades, RUSH, shade } from './reeds'
+import { FLAT } from './rocks'
 
 const BEDS = 5
 const LAND = [{ x: 120, y: 170, rx: 200, ry: 190 }, { x: 580, y: 200, rx: 130, ry: 160 }, { x: 380, y: 40, rx: 70, ry: 40 }]
@@ -20,15 +20,15 @@ const WEEDS = [{ x: 400, y: 230, rx: 40, ry: 40 }]
 
 export function marsh(seed: number) {
   const K = kit(seed, MARSH, .55), { R } = K, Q = rng(seed + 77), s = seed % 997
-  const cell = ovals(LAND, s), land = fine(cell)
-  K.lay(land, fine(tidy((i, j) => vnoise(i / 5, j / 5, s + 9) > .66 && !cell(i, j), CW, CH)), fine(tidy((i, j) => vnoise(i / 9, j / 7, s + 4) > .56, CW, CH)), 1, 4)
+  const land = soft(LAND, s)
+  K.lay(land, meadow(s + 11, MARSH.meadow, 2.5))
   const lobes: number[][] = [], rocks: number[][] = [], green = { ...K.k, 5: K.L.pad[0], 6: K.L.pad[1], 7: K.L.pad[2], 8: K.L.pad[2] }
   const rush = (x: number, y: number, kind: number, flip: boolean) => K.queue(y, () => {
-    for (let r = 0; r < 3; r++) for (let i = r - 3; i < 4 - r; i++) K.b.dim(x + i, y + 1 + r)
+    shade(K.b, RUSH[kind % RUSH.length], x, y, flip, 1, () => true)
     blades(K.b, RUSH[kind % RUSH.length], x, y, green, flip)
   })
   K.queue(-2, () => {
-    const flat = fine(ovals(FLATS.filter(m => m.rx > 26), s + 6, 3)), splat = shape(ovals(SPLAT, s + 6, 5, .75, .6, 4), 4, 2)
+    const flat = soft(FLATS.filter(m => m.rx > 26), s + 6, 3, .8, .35), splat = soft(SPLAT, s + 6, 5, .75, .6, 4)
     mud(K.b, flat.map((v, i) => v | splat[i]), K.L)
   })
   K.queue(-1.5, () => pools(K.b, lobes, K.L))
@@ -52,7 +52,7 @@ export function marsh(seed: number) {
       }
       if (!i && !m.plain) rush(Math.round(x + side * (a * 1.15 + 2)), Math.round(y + c * .45 + 2), FLATS.indexOf(m), side < 0)
       const kind = Q() < .4 && a > 11 || a > 16 ? 1 : 2, sy = Math.round(y - c * .5) + (Q() * c * .5 | 0), flip = Q() < .5
-      if (!m.bare) K.sprite(STONE[kind], Math.round(x - side * a) - (STONE[kind][0].length >> 1), sy, flip, K.k, 1)
+      if (!m.bare) K.stone(kind, Math.round(x - side * a) - (FLAT[kind][0].length >> 1), sy, flip)
     })
     for (let j = 0; j < (m.more ?? 0); j++) {
       const [px, py] = wet[0] ?? [m.x, m.y], sx = px < m.x ? 1 : -1, sy = py < m.y ? 1 : -1
@@ -75,7 +75,7 @@ export function marsh(seed: number) {
     if (i < 2) K.stones(x, y + Math.round(o.ry * .3), 3)
     for (const dx of [0, -19, 23, -41].slice(0, i < 2 ? 4 : 3)) if (K.dry(x + dx, y, 4)) {
       const shore = edge(K, x + dx, y)
-      if (shore < H - 12) K.reeds(x + dx, shore - 4 - (Q() * 3 | 0), 1)
+      if (shore < H - 12) K.reeds(x + dx, shore + 8 - (Q() * 3 | 0), 1)
     }
   })
   afloat(K, 4, 40).forEach(([x, y], i) => K.pads(x, y, 5 + (R() * 3 | 0), i % 2 === 0))

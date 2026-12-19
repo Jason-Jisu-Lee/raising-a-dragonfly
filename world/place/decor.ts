@@ -10,6 +10,7 @@ export function decor(g: Ctx, L: Look, wet: (x: number, y: number) => boolean) {
   const DARK = L.shade[0]
   const dry = (x: number, y: number, r: number) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dy]) => x + dx > 2 && x + dx < W - 2 && y + dy > 2 && y + dy < H - 2 && !wet(x + dx, y + dy))
   const spot = (x: number, y: number, r: number) => {
+    r += 10
     for (let d = 0; d < 60; d += 4) for (let a = 0; a < 6.3; a += .8) {
       const px = Math.round(x + Math.cos(a) * d), py = Math.round(y + Math.sin(a) * d)
       if (dry(px, py, r)) return [px, py]
@@ -23,8 +24,9 @@ export function decor(g: Ctx, L: Look, wet: (x: number, y: number) => boolean) {
     g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2))
   }
   return {
+    spot,
     bush(x: number, y: number, size: number, seed: number, flowers = false) {
-      const [px, py] = spot(x, y, size * .3), c = leafy(size, BUSH[seed % BUSH.length], size > 44 ? 7 : 5, seed, L.leaf)
+      const [px, py] = spot(x, y, size * .4), c = leafy(size, BUSH[seed % BUSH.length], size > 44 ? 7 : 5, seed, L.leaf)
       if (flowers) {
         const b = ctx(c), data = b.getImageData(0, 0, size, size).data
         for (let i = 0, n = 0; i < 400 && n < size / 5; i++) {
@@ -44,11 +46,19 @@ export function decor(g: Ctx, L: Look, wet: (x: number, y: number) => boolean) {
       for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) {
         const dx = i / rx, dy = j / ry, d = dx * dx + dy * dy + (hash(Math.round(Math.atan2(j, i) * 3), seed, 3) - .5) * .16
         if (d > 1) continue
-        b.fillStyle = L.stone[Math.min(3, Math.max(0, Math.round(2.4 - 1.5 * (dx * .5 + dy * .9) - 1.2 * Math.max(0, d - .6) / .4 + (hash(i >> 1, j >> 1, seed) - .5) * .5)))]
+        const lip = dx * .5 + dy, rough = (hash(i >> 2, 0, seed) - .5) * .14
+        b.fillStyle = moss && lip < -1.05 + moss * 1.1 + rough ? L.moss : lip < -.8 + rough && d < .7 ? L.rock[2] : dy + rough < .25 ? L.rock[1] : L.rock[0]
         b.fillRect(i + rx + 1, j + ry + 1, 1, 1)
       }
-      put(c, px, py)
-      if (moss) put(leafy(rx * 2 + 2, [[.5, .5, .62]], 4, seed, L.leaf, (dx, dy) => dx * .8 + dy * 1.4 < -.3 + moss * .5 + (hash(Math.round(dx * 9), Math.round(dy * 9), seed) - .5) * .25 && Math.abs(dy) < ry / rx * .5), px, py - 1, 0)
+      const left = Math.round(px - c.width / 2), top = Math.round(py - c.height / 2)
+      g.drawImage(c, left, top)
+      const px8 = b.getImageData(0, 0, c.width, c.height).data
+      g.fillStyle = L.meadow[5]
+      for (let i = 3; rx > 12 && i < c.width - 3; i++) {
+        let j = c.height - 1
+        while (j > 0 && !px8[(j * c.width + i) * 4 + 3]) j--
+        if (j > 0 && hash(i, seed, 7) < .3) g.fillRect(left + i, top + j - 1, 1, 2)
+      }
       return [px, py]
     },
     fern(x: number, y: number, seed: number, big = 1) {

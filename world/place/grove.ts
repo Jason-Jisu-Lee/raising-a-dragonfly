@@ -12,10 +12,11 @@ const FERNS = [[176, 214, 1.2], [188, 226, .9], [166, 228, 1], [200, 212, .7], [
 
 export function grove(p: Place): Place {
   const g = ctx(p.art), d = decor(g, p.look, (x, y) => p.wet(x, y))
-  const a = d.boulder(292, 246, 21, 13, 50, .6)
+  const a = d.spot(292, 246, 21 * .7)
+  d.bush(a[0] - 12, a[1] - 26, 40, 7)
+  d.boulder(a[0], a[1], 21, 13, 50, .6)
   d.boulder(a[0] + 24, a[1] + 9, 8, 5, 51, .3)
   d.boulder(a[0] - 20, a[1] + 12, 5, 3, 52, 0)
-  d.bush(a[0] - 12, a[1] - 26, 40, 7)
   ;[[-22, 2, 1.2], [-12, 15, .9], [16, 18, 1], [30, -4, .7]].forEach(([dx, dy, k], i) => d.fern(a[0] + dx, a[1] + dy, 70 + i, k))
   d.caps(a[0] - 6, a[1] + 17, [[0, 0, 3], [7, 2, 2], [-5, 3, 1.5]])
   const b = d.boulder(520, 150, 15, 9, 53, .45)

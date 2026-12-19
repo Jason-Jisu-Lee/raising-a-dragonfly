@@ -19,8 +19,8 @@ export function weed(b: Board, m: Mask, land: Mask, L: Look, seed: number) {
 }
 
 export function mud(b: Board, m: Mask, L: Look) {
-  const soil = [...L.grass.slice(1), ...L.earth.slice(1)], on = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && !!m[y * W + x] && b.is(x, y, soil)
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) b.set(x, y, L.earth[!on(x, y - 1) || !on(x - 1, y) ? 1 : 2])
+  const soil = [...L.meadow, ...L.grass.slice(1), ...L.earth.slice(1)], on = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && !!m[y * W + x] && b.is(x, y, soil)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) b.set(x, y, L.earth[2])
 }
 
 export function pools(b: Board, lobes: number[][], L: Look) {
@@ -64,8 +64,7 @@ export function pools(b: Board, lobes: number[][], L: Look) {
 export function pebble(b: Board, x: number, y: number, w: number, h: number, L: Look) {
   const ground = [...L.earth.slice(1), L.silt]
   if (!b.is(x - 2, y - 2, ground) || !b.is(x + w + 2, y + h + 2, ground)) return
-  for (let i = 1; i <= w; i++) b.dim(x + i, y + h)
-  for (let j = 1; j < h; j++) b.dim(x + w, y + j)
+  for (let i = w < 3 ? 0 : 1; i < (w < 3 ? w : w - 1); i++) b.dim(x + i, y + h)
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++)
-    if (w < 3 || i > 0 && i < w - 1 || j > 0 && (j < h - 1 || h < 3)) b.set(x + i, y + j, L.stone[j === h - 1 ? 0 : j || i >= w / 2 ? 1 : i === 1 && w > 4 ? 3 : 2])
+    if (w < 3 || i > 0 && i < w - 1 || j > 0 && (j < h - 1 || h < 3)) b.set(x + i, y + j, L.rock[j === h - 1 ? 0 : !j && i === 1 && w > 4 ? 2 : 1])
 }

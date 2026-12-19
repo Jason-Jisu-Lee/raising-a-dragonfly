@@ -24,6 +24,18 @@ export function tidy(cell: (i: number, j: number) => boolean, cw: number, ch: nu
   return (i: number, j: number) => !!at(i, j)
 }
 
+export function spread(m: Mask) {
+  const d = new Float32Array(W * H).map((_, i) => m[i] ? 0 : 1e4)
+  for (let pass = 0; pass < 2; pass++) for (let k = 0; k < W * H; k++) {
+    const i = pass ? W * H - 1 - k : k, x = i % W, y = (i - x) / W, s = pass ? 1 : -1
+    for (const [dx, dy, c] of [[s, 0, 1], [0, s, 1], [s, s, 1.414], [-s, s, 1.414]]) {
+      const nx = x + dx, ny = y + dy
+      if (nx >= 0 && ny >= 0 && nx < W && ny < H) d[i] = Math.min(d[i], d[ny * W + nx] + c)
+    }
+  }
+  return d
+}
+
 export const reach = (m: Mask, far: number) => {
   const d = new Uint8Array(W * H).fill(far)
   for (let i = 0; i < W * H; i++) if (m[i]) d[i] = 0

@@ -21,7 +21,7 @@ export const RUSH: Blade[][] = [
 ]
 
 const fat = (set: Blade[], scale: number) => scale > .8 && set[0][2] > 12
-const base = (set: Blade[], dx: number, x: number, flip: boolean, scale: number) => x + Math.round((flip ? -dx : dx) * (fat(set, scale) ? 1 : Math.max(.7, scale)))
+export const base = (set: Blade[], dx: number, x: number, flip: boolean, scale: number) => x + Math.round((flip ? -dx : dx) * (fat(set, scale) ? 1 : Math.max(.7, scale)))
 
 export const heads = (set: Blade[], x: number, y: number, flip: boolean, scale: number) =>
   set.filter(b => b[5]).map(([dx, dy, t]) => ({ x: base(set, dx, x, flip, scale), y: y + dy, h: (Math.round(t * scale) - 5) / .7 }))
@@ -39,6 +39,9 @@ export function blades(b: Board, set: Blade[], x: number, y: number, k: Key, fli
   }
 }
 
-export function pool(b: Board, x: number, y: number, rx: number) {
-  for (let j = -2; j <= 3; j++) for (let i = -rx + Math.abs(j - .5 | 0); i <= rx - Math.abs(j - .5 | 0); i++) b.dim(x + i + 2, y + j + 2)
+export function shade(b: Board, set: Blade[], x: number, y: number, flip: boolean, scale: number, ok: (x: number, y: number) => boolean) {
+  for (const [dx, dy, t] of set) for (let i = 1; i < 4 + t * scale / 9; i++) for (const j of [1, 2]) {
+    const sx = base(set, dx, x, flip, scale) + i + j, sy = y + dy + j
+    if (ok(sx, sy)) b.dim(sx, sy)
+  }
 }
