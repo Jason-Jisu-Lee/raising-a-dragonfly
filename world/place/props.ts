@@ -9,13 +9,12 @@ import { STONE } from './rocks'
 const PATCH = [[0, 0], [15, -6], [-14, -4], [8, 9], [-9, 11], [25, 5], [-26, 7], [3, -15], [31, -10], [-31, -8]]
 const ROCKS = [[0, 0, 0], [22, 8, 1], [-18, 10, 1], [10, 16, 2], [-8, -9, 2], [30, -2, 2]]
 
-export function props({ R, b, k, L, mode, detail, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
+export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
   return {
     tuft(x: number, y: number, flip = R() < .5) {
       cover.push([x, y - 3])
       queue(y, () => {
-        if (detail > 2) for (let i = -3; i < 5; i++) b.dim(x + i, y + 2)
-        if (mode) return inked(b, L.stalk, c => blades(c, pick(TUFT), x, y, { ...k, 5: k[6], 6: k[7], 8: k[detail > 1 ? 8 : 7] }, flip))
+        if (mode) return inked(b, L.stalk, c => blades(c, pick(TUFT), x, y, { ...k, 5: k[6], 6: k[7] }, flip))
         for (let i = -4; i < 6; i++) b.dim(x + i, y + 1)
         blades(b, pick(TUFT), x, y, k, flip)
       })
@@ -45,10 +44,14 @@ export function props({ R, b, k, L, mode, detail, pick, sprite, queue, dry, cove
     },
     rock(x: number, y: number, rows: string[], perch: number, key: Key) {
       const w = rows[0].length, cx = x + (w >> 1), top = y + rows.findIndex(r => /[0-7m-q]/.test(r))
-      queue(y + rows.length, () => mode ? inked(b, L.ink, c => c.art(plain(rows, detail > 1 ? 3 : 2), x, y, { ...key, p: '#5e9047' }), detail > 2 ? 1 : 0) : rows.forEach((r, j) => [...r].forEach((ch, i) => {
-        if (ch === 'a' || ch === 'b') b.dim(x + i, y + j, ch === 'a' ? 1 : 2)
-        else if (key[ch]) b.set(x + i, y + j, key[ch])
-      })))
+      queue(y + rows.length, () => {
+        const [body, over] = mode ? plain(rows) : []
+        if (mode) return inked(b, L.ink, c => c.art(body, x, y, key)), b.art(over, x, y, key)
+        rows.forEach((r, j) => [...r].forEach((ch, i) => {
+          if (ch === 'a' || ch === 'b') b.dim(x + i, y + j, ch === 'a' ? 1 : 2)
+          else if (key[ch]) b.set(x + i, y + j, key[ch])
+        }))
+      })
       if (!perch) return
       zone('stones', cx, y + (rows.length >> 1), (w >> 1) + 2, (rows.length >> 1) + 2)
       sites.push([cx, top + 4])

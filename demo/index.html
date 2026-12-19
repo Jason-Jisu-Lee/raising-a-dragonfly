@@ -20,7 +20,7 @@ iframe{flex:1;border:0}
 <script>
 const game = set => 'game.html?set=' + encodeURIComponent(JSON.stringify(set))
 const GROUPS = [
-  ['Whole pond', game({}), ['Now', 'Flat with outline', '1. Darker lower edge', '2. Darker lower edge, light top edge, thin veins', '3. Same as 2 with a small shadow']],
+  ['Whole pond', game({}), ['Now', '1. Old cattails with a dark outline, set along the shore', '2. Old cattails without an outline, set along the shore', '3. Old cattails with a soft green outline, set along the shore']],
 ]
 const frame = document.querySelector('iframe'), [high, low] = document.querySelectorAll('nav')
 let ready = false, name = ''

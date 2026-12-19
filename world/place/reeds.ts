@@ -1,6 +1,6 @@
 import type { Board, Key } from './board'
 
-type Blade = [dx: number, dy: number, tall: number, lean: number, droop: number, head?: number]
+export type Blade = [dx: number, dy: number, tall: number, lean: number, droop: number, head?: number]
 
 const HEAD = ['.jih', 'jiih', 'jiih', 'jiih', 'jiih', 'jiih', 'jiih', 'jiih', 'jiih', 'jiih', 'jihh', '.ih.'], SMALL = ['jih', 'jih', 'jih', 'jih', 'jih', 'jih', '.h.']
 

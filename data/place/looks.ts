@@ -16,7 +16,7 @@ export const POND = {
   cap: ['#e8a078', '#c4532f', '#8a3420'],
   ink: '#0e2622',
   stalk: '#0e2623',
-  float: '#3d7457',
+  float: ['#2f5f48', '#3d7457', '#548e68'],
   tints,
 }
 
