@@ -1,5 +1,4 @@
 import { FIGHT } from '../../data/dragonfly/fight'
-import { COLOR, type Color } from '../../data/dragonfly/colors'
 import { BASE, CAP, SHARE, STAT, type Stat } from '../../data/dragonfly/stats'
 import { ALSO, AREAS, cost, FLAT, KINDS, UPGRADES } from '../../data/lair/upgrades'
 import { MOLT } from '../../data/game/molt'
@@ -7,7 +6,7 @@ import { QUESTS } from '../../data/game/quests'
 
 const KEY = 'raising-a-dragonfly'
 const fresh = () => ({
-  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, color: COLOR as Color, vol: 5, fx: 5, mute: false, cheap: false, thrift: false, all: false, keep: true,
+  blood: 0, quest: 0, count: 0, started: false, fed: false, tired: false, told: false, bird: false, points: 0, far: 1, vol: 5, fx: 5, mute: false, cheap: false, thrift: false, all: false, keep: true,
   time: 0, earned: 0, got: 0, evolved: 0, caught: {} as Record<string, number>, tally: {} as Record<string, number>, levels: {} as Record<string, number>,
   known: [] as string[], fresh: [] as string[], runs: 0, haul: 0, best: 0, lap: 0, deep: 0, mourned: false, looked: false, marked: false, rare: false, slot: 0, slain: [] as number[], luck: [] as number[], seat: {} as Record<string, number>, tips: [] as string[], most: 0, molts: 0, bulk: 0,
 })

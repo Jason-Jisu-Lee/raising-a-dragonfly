@@ -1,7 +1,7 @@
 import { white } from '../../core/draw/white'
 import { shake } from '../../core/math/shake'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
-import { own, save } from '../../core/save/save'
+import { own } from '../../core/save/save'
 import { AMBUSH, FIGHT, DART } from '../../data/dragonfly/fight'
 import { STAMINA } from '../../data/dragonfly/flight'
 import { MIST } from '../../data/game/mist'
@@ -37,7 +37,7 @@ function near(hid: (x: number, y: number) => boolean, x: number, y: number) {
 }
 
 function pose(m: Member) {
-  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear(save.color)(fly.heading, fly.frame, chew, fly.lean), half = spr.width >> 1
+  const { fly } = m, chew = m.held ? 1 + +(m.bite > FIGHT.bite * .55) : 0, [spr, sh] = wear()(fly.heading, fly.frame, chew, fly.lean), half = spr.width >> 1
   return { m, spr: m.hurt > 0 ? white(spr, C.white) : spr, sh, half, x: Math.round(fly.x), y: Math.round(fly.y - fly.h * .7), sx: Math.round(fly.x + fly.h * .45) - half, sy: Math.round(fly.y) - half }
 }
 

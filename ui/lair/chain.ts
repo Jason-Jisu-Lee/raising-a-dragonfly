@@ -1,6 +1,6 @@
 import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
-import { own, save } from '../../core/save/save'
+import { own } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { DF } from '../../data/dragonfly/body'
 import { DART } from '../../data/dragonfly/fight'
@@ -36,7 +36,7 @@ export function chain(g: Ctx, t: number) {
   const p = t < GO ? 0 : after ? 1 + pull(t - HIT2) / GAP : (t - GO) / (HIT2 - GO)
   const mx = first ? START + (END - START) * pace + MOUTH : A[0] + pull(t - HIT) + (B[0] - A[0] - SLIDE) * p, my = A[1] + (B[1] - A[1]) * p, fx = mx - MOUTH * Math.cos(a), fy = my - MOUTH * Math.sin(a)
   const n = DF.flapFrames, head = (Math.round((a / (Math.PI * 2) + .25) * DF.headings) + DF.headings) % DF.headings, held = grip(t - HIT) || grip(t - HIT2)
-  const [sprite, shade] = wear(save.color)(head, Math.floor(t * FLY.beat * n * 1.3) % n, held ? 1 + +(t * 3 % 1 > .5) : 0), half = sprite.width >> 1
+  const [sprite, shade] = wear()(head, Math.floor(t * FLY.beat * n * 1.3) % n, held ? 1 + +(t * 3 % 1 > .5) : 0), half = sprite.width >> 1
   const one = t < HIT ? fly(A[0], A[1] + Math.sin(t * 3) * 2, -1.2, 0) : fly(mx, my, a + Math.PI, +(t < HIT + .1))
   const two = t < HIT2 ? fly(B[0], B[1] + Math.sin(t * 3 + 1) * 2, -2, 0) : fly(mx, my, a + Math.PI, +(t < HIT2 + .1))
   const live = [t < DROP && one, t < HIT2 + HOLD && two].filter(Boolean) as Prey[]

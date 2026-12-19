@@ -1,5 +1,4 @@
 import { short } from '../../core/math/num'
-import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { FIGHT, LIFE } from '../../data/dragonfly/fight'
 import { CM, DEG, FLY, STAMINA } from '../../data/dragonfly/flight'
@@ -35,8 +34,8 @@ export function back(g: Ctx, s: State) {
 }
 
 function fly(g: Ctx, tr: { body: boolean; wings: number; fangs: boolean }, t: number) {
-  const key = [save.color, tr.wings, tr.fangs].join(), z = Z * (tr.body ? ZOOM : 1)
-  if (!made.has(key)) made.set(key, dragon(save.color, { wings: tr.wings, fangs: tr.fangs }))
+  const key = [tr.wings, tr.fangs].join(), z = Z * (tr.body ? ZOOM : 1)
+  if (!made.has(key)) made.set(key, dragon({ wings: tr.wings, fangs: tr.fangs }))
   const { f, cam } = (roam ??= pet())(Math.min(.05, t - was), t), ox = X + PW / 2 - cam.x * Z, oy = TOP + VH / 2 - cam.y * Z
   const [spr, sh] = made.get(key)!(f.heading, f.frame), S = Math.round(spr.width * z), x = Math.round(ox + f.x * Z - S / 2), y = Math.round(oy + (f.y - f.h * .7) * Z - S / 2)
   was = t

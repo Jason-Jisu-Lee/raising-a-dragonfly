@@ -1,5 +1,4 @@
 import { clamp } from '../../core/math/clamp'
-import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { UNKNOWN as U } from '../../data/game/unknown'
 import { H, W } from '../../data/look/screen'
@@ -45,7 +44,7 @@ export function unknown() {
         const p = clamp(u / each), [tx, ty] = spot(prey), last = crew.length < 2
         ;[x, y, ang] = [ox + (tx - ox) * p * p, oy + (ty - oy) * p * p, Math.atan2(ty - oy, tx - ox)]
         if (p < 1) return
-        fx.cut(tx, ty, ang, wear(save.color)(prey.fly.heading, prey.fly.frame)[0])
+        fx.cut(tx, ty, ang, wear()(prey.fly.heading, prey.fly.frame)[0])
         prey.die()
         if (t - lit >= U.blink) lit = t
         ;[u, prey] = [u - each, undefined]

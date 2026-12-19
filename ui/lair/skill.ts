@@ -3,7 +3,7 @@ import { clamp } from '../../core/math/clamp'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { dissolve } from '../../core/draw/dissolve'
 import { white } from '../../core/draw/white'
-import { own, save } from '../../core/save/save'
+import { own } from '../../core/save/save'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED, CLAMP, DART, EXTRA, FIGHT } from '../../data/dragonfly/fight'
 import { FLY, STAMINA } from '../../data/dragonfly/flight'
@@ -91,7 +91,7 @@ function frame(act: Act, t: number) {
   const [ex, ang] = bit ? [fx + mouth, act.foe(act.hit)[1]] : act.foe(t), ey = bit ? MID : MID + Math.sin(t * 3) * 2, swing = t - (act.sting ?? 99)
   const foe = { kind, x: ex, y: ey + (bit ? FLY.height : k.h) * .7, h: bit ? FLY.height : k.h, ang, hp: k.hp, wings: true, flash: bit && t < act.hit + .1 ? 1 : 0, seed: .3, swing: swing >= 0 ? swing / SWING.time : 1 } as Prey
   const dead = !!act.gone && t >= act.hit + .12, hurt = swing - SWING.hit * SWING.time, lost = Math.max(0, k.power - own('armor')), hit = hurt >= 0 && hurt < FIGHT.flash && lost > 0
-  const [fly, shade] = wear(save.color)(DF.headings / 4, still ? n : Math.floor(t * FLY.beat * n * (bit ? 1.3 : 1)) % n, bit && !dead ? 1 + +(t * 3 % 1 > .5) : 0), half = fly.width >> 1, far = ex - fx - mouth
+  const [fly, shade] = wear()(DF.headings / 4, still ? n : Math.floor(t * FLY.beat * n * (bit ? 1.3 : 1)) % n, bit && !dead ? 1 + +(t * 3 % 1 > .5) : 0), half = fly.width >> 1, far = ex - fx - mouth
   stage.drawImage(place().art, sit ? Math.round(sit.x) - SIT : W / 2 - BW / 2, sit ? Math.round(sit.y) - LOW : H / 2 - BH / 2, BW, BH, 0, 0, BW, BH)
   if (act.scene) return act.scene(stage, t), stage.canvas
   if (!dead) drawPrey(stage, foe, t, true)

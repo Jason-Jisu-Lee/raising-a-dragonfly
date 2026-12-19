@@ -1,5 +1,4 @@
 import { clamp } from '../../core/math/clamp'
-import { save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { DF } from '../../data/dragonfly/body'
 import { BLEED } from '../../data/dragonfly/fight'
@@ -21,7 +20,7 @@ export function bled(g: Ctx, t: number) {
   const out = (u: number) => AT + mouth + FLEE * (1 - Math.exp(-Math.max(0, u) * 1.4)), high = (u: number) => u < 0 ? FLY.height : k.h + (FLY.height - k.h) * Math.exp(-u * 6)
   const ex = Math.round(out(s)), eh = high(s) + (held ? 0 : Math.sin(t * 3) * 2 * (1 - Math.exp(-s * 6))), ey = Math.round(LOW - eh * .7), lost = BLEED.share * clamp(s, 0, BLEED.time)
   const foe = { kind, x: ex, y: LOW, h: eh, ang: 0, hp: k.hp * (LEFT - lost), wings: true, flash: 0, seed: .3 } as Prey
-  const [fly, shade] = wear(save.color)(DF.headings / 4, Math.floor(t * FLY.beat * n * (held ? 1.3 : 1)) % n, held ? 1 + +(t * 3 % 1 > .5) : 0), half = fly.width >> 1, fx = Math.round(AT - (held ? 0 : 6 * (1 - Math.exp(-s))))
+  const [fly, shade] = wear()(DF.headings / 4, Math.floor(t * FLY.beat * n * (held ? 1.3 : 1)) % n, held ? 1 + +(t * 3 % 1 > .5) : 0), half = fly.width >> 1, fx = Math.round(AT - (held ? 0 : 6 * (1 - Math.exp(-s))))
   drawPrey(g, foe, t, true)
   g.drawImage(shade, Math.round(fx + FLY.height * .45) - half, LOW - half)
   for (let i = 0; i * BLEED.drip < Math.min(s, BLEED.time); i++) {

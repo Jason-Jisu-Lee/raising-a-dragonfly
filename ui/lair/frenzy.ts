@@ -1,6 +1,6 @@
 import { clamp } from '../../core/math/clamp'
 import { num } from '../../core/math/num'
-import { own, save } from '../../core/save/save'
+import { own } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
 import { DF } from '../../data/dragonfly/body'
 import { FIGHT, FRENZY } from '../../data/dragonfly/fight'
@@ -28,7 +28,7 @@ export function frenzy(g: Ctx, t: number) {
     return { kind, x: held ? fx + mouth : x, y: held ? MID + FLY.height * .7 : MID + Math.sin(t * 3 + i) * 2 + k.h * .7, h: held ? FLY.height : k.h, ang: i ? -.4 : .4, hp: k.hp * (1 - done / hits.length), wings: t < end, flash: hits.some(b => t >= b && t < b + .1) ? 1 : 0, seed: .3 + i } as Prey
   }).filter(Boolean) as Prey[]
   const hits = BITES.find(h => t >= h[0] && t < h.at(-1)! + GONE), last = hits?.filter(b => t >= b).at(-1) ?? 0, rate = t >= KILL && t < KILL + FRENZY.time ? FRENZY.speed : 1
-  const [fly, shade] = wear(save.color)(DF.headings / 4, Math.floor(t * FLY.beat * n * (hits ? 1.3 : 1)) % n, hits ? 1 + +(FIGHT.bite - (t - last) * rate > FIGHT.bite * CHEW) : 0), half = fly.width >> 1
+  const [fly, shade] = wear()(DF.headings / 4, Math.floor(t * FLY.beat * n * (hits ? 1.3 : 1)) % n, hits ? 1 + +(FIGHT.bite - (t - last) * rate > FIGHT.bite * CHEW) : 0), half = fly.width >> 1
   for (const p of bugs) drawPrey(g, p, t, true)
   g.drawImage(shade, Math.round(fx + FLY.height * .45) - half, LOW - half)
   for (const p of bugs) drawPrey(g, p, t)

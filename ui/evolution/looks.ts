@@ -2,10 +2,10 @@ import { dither } from '../../core/draw/dither'
 import { pixels } from '../../core/draw/pixels'
 import { u32 } from '../../core/screen/canvas'
 import { DF } from '../../data/dragonfly/body'
-import { WING, type Color } from '../../data/dragonfly/colors'
+import { WING } from '../../data/dragonfly/colors'
 import { REST, VARY } from '../../data/dragonfly/flight'
 import { body } from '../../world/dragonfly/sprite/body'
-import { look, type Look } from '../../world/dragonfly/sprite/look'
+import { LOOK, type Look } from '../../world/dragonfly/sprite/look'
 import { raster, type Place } from '../../world/dragonfly/sprite/raster'
 import { size } from '../../world/dragonfly/sprite/sprite'
 import { wings } from '../../world/dragonfly/sprite/wings'
@@ -27,8 +27,8 @@ function draw(tr: Traits, col: Look, a: number, pf: number, ph: number, lift: nu
   return r
 }
 
-export function dragon(color: Color, tr: Traits) {
-  const col = look(color), cache = new Map<number, HTMLCanvasElement[]>()
+export function dragon(tr: Traits) {
+  const col = LOOK, cache = new Map<number, HTMLCanvasElement[]>()
   return (heading: number, frame: number) => {
     const key = heading * 16 + frame, hit = cache.get(key)
     if (hit) return hit
