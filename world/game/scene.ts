@@ -73,7 +73,7 @@ export const stage1: Scene = {
     if (!run.sim.crew.includes(run.sim)) [run.sim, G.hale] = [run.sim.crew[0] as typeof run.sim, run.sim.crew[0].health]
     const { sim } = run, peek = lair.viewing(), still = sim.away || rise.on() || indoors() && !peek
     if (still !== G.calm) hush(G.calm = still, rise.on() ? (EVOLVE.gone + EVOLVE.fade) * 1000 : undefined)
-    if (G.fade > 0) return sim.hover(dt, G.clock += dt)
+    if (G.fade > 0) return sim.hover(dt, G.clock += dt, title.perch())
     if (advance(dt)) return
     if (fate.on() || omen.on() || rise.dark() || bound() && fresh()) return save.time += dt, thing.idle(dt), sim.idle(dt, G.clock += dt)
     if (run.paused) return

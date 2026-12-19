@@ -4,8 +4,8 @@ import { hear } from './hear'
 import { FRONT, GAME, STORY } from './tracks'
 
 export const FADE = 1500
-const bins = new Uint8Array(512), GAP = 2600, LOUD = .6, OPEN = 20000, SHUT = 450, DIP = .55
-let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, low: BiquadFilterNode, dip: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = [], quiet = false, turn = 0, nap = 0, gone = false
+const bins = new Uint8Array(512), GAP = 2600, LOUD = .6
+let ac: AudioContext | undefined, el: HTMLAudioElement, out: GainNode, scope: AnalyserNode, list = FRONT, at = 0, bag: number[] = [], quiet = false, turn = 0, nap = 0, gone = false
 
 const level = () => save.mute ? 0 : (save.vol / 5) ** 2 * LOUD
 const go = () => void (save.vol && !quiet && !turn && !gone && list.length && el.play().catch(() => {}))
@@ -47,11 +47,8 @@ export function wake() {
   el = new Audio()
   out = ac.createGain()
   scope = Object.assign(ac.createAnalyser(), { fftSize: 1024, smoothingTimeConstant: .5, maxDecibels: -10 })
-  low = Object.assign(ac.createBiquadFilter(), { type: 'lowpass' })
-  low.frequency.value = OPEN
-  dip = ac.createGain()
   out.gain.value = level()
-  ac.createMediaElementSource(el).connect(scope).connect(low).connect(dip).connect(out).connect(ac.destination)
+  ac.createMediaElementSource(el).connect(scope).connect(out).connect(ac.destination)
   el.onended = () => list === STORY || play(after())
   play(at)
 }
@@ -108,16 +105,6 @@ function apply() {
   if (was) play(at)
   else if (save.vol) go()
   else el.pause()
-}
-
-export function muffle(on: boolean, s: number) {
-  if (!ac) return
-  const t = ac.currentTime
-  for (const [p, v] of [[low.frequency, on ? SHUT : OPEN], [dip.gain, on ? DIP : 1]] as const) {
-    p.cancelScheduledValues(t)
-    p.setValueAtTime(p.value, t)
-    p.exponentialRampToValueAtTime(v, t + s)
-  }
 }
 
 export function listen(dt: number) {

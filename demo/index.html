@@ -17,20 +17,14 @@ iframe{flex:1;border:0}
 <iframe allow="autoplay"></iframe>
 <script>
 const ROWS = [
-  ['Logo', '', 'logomode', ['Now', '1. Y arms are two plain wings', '2. Y wings with a faint vein line', '3. Y wings in the dragonfly\'s wing colors', '4. One small line, wing Y', '5. Rounded letters, wing Y', '6. Larger, centered at the top, wing Y', '7. Rounded letters with a perched dragonfly', '8. Dragonfly emblem behind the words']],
-  ['Menu', '', 'menumode', ['Now', '1. Text list, arrow on the hovered item', '2. Large text, underline on the hovered item', '3. One dark panel, hovered row filled', '4. One line of text']],
   ['Dragonfly body', 'hunt', 'bodymode', ['Now', '1. No outline, same shading (8 tones)', '2. No outline, flat parts with thin dark bands (3 tones)', '3. No outline, one body color with dark eyes and tail tip (2 tones)']],
-  ['Molt', 'lair', 'molt', ['Play the molt cutscene']],
-  ['Golden prey', 'hunt', 'gold', ['Make every prey golden']],
 ]
 const frame = document.querySelector('iframe'), pick = location.hash.slice(1).split('-').map(Number)
-let scene = null, play = ''
+let scene = null
 const apply = () => {
   const w = frame.contentWindow
-  for (const [i, [, , key, labels]] of ROWS.entries()) if (labels.length > 1) w[key] = pick[i] || 0
+  for (const [i, [, , key]] of ROWS.entries()) w[key] = pick[i] || 0
   history.replaceState(0, '', '#' + ROWS.map((_, i) => pick[i] || 0).join('-'))
-  if (play) w[play]()
-  play = ''
   w.focus()
 }
 const go = to => {
@@ -39,20 +33,19 @@ const go = to => {
   frame.src = 'game.html' + (to ? '?scene=' + to : '')
 }
 frame.onload = apply
-ROWS.forEach(([name, to, key, labels], i) => {
+ROWS.forEach(([name, to, , labels], i) => {
   const bar = document.body.insertBefore(document.createElement('nav'), frame)
   bar.appendChild(document.createElement('b')).textContent = name
   labels.forEach((label, j) => {
     const b = bar.appendChild(document.createElement('button'))
     b.textContent = label
-    b.classList.toggle('on', labels.length > 1 && (pick[i] || 0) === j)
+    b.classList.toggle('on', (pick[i] || 0) === j)
     b.onclick = () => {
-      if (labels.length > 1) for (const t of bar.querySelectorAll('button')) t.classList.toggle('on', t === b)
+      for (const t of bar.querySelectorAll('button')) t.classList.toggle('on', t === b)
       pick[i] = j
-      play = labels.length > 1 ? '' : key
       go(to)
     }
   })
 })
-go('')
+go(ROWS[0][1])
 </script>

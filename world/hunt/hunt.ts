@@ -109,8 +109,8 @@ export function hunt(lead?: Sim) {
       })
       fx.step(dt)
     },
-    hover(dt: number, t: number) {
-      Object.assign(fly, { ...HOME, speed: 0, perched: false })
+    hover(dt: number, t: number, y: number) {
+      Object.assign(fly, { x: HOME.x, y: y + fly.base * .7, speed: 0, perched: false })
       fly.step(dt, t)
     },
     step(dt: number, t: number) {
