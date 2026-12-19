@@ -5,6 +5,7 @@ import { key, ramps, type Look } from '../../data/place/looks'
 import { board, type Key } from './board'
 import { ground } from './ground'
 import { inked } from './inked'
+import type { Field } from './meadow'
 import type { Mask } from './land'
 import { props } from './props'
 import { sparks } from './sparks'
@@ -26,7 +27,7 @@ function base(seed: number, L: Look, scale: number, more: string[][]) {
   const pick = <T>(list: T[]) => list[R() * list.length | 0]
   const zone = (kind: Zone['kind'], x: number, y: number, rx: number, ry = rx) => zones.push({ kind, x, y, rx, ry })
   const queue = (y: number, draw: () => void) => later.push([y, draw])
-  const mode = L.ink ? (globalThis as { pondmode?: number }).pondmode ?? 0 : 0
+  const demo = globalThis as { pondmode?: number; bare?: string }, mode = L.ink ? demo.pondmode ?? 0 : 0, bare = L.ink ? demo.bare ?? '' : ''
   const sprite = (rows: string[], x: number, y: number, flip = false, keys: Key = k, drop = 2, line = false) => queue(y + rows.length, () => {
     if (line) return inked(b, L.ink, c => c.art(rows, x, y, keys, flip))
     if (drop) b.cast(rows, x, y, drop, drop + 1, flip)
@@ -36,9 +37,9 @@ function base(seed: number, L: Look, scale: number, more: string[][]) {
   const all = (v: number) => (x: number, y: number, far = 0) => at(x, y) === v && at(x + far, y) === v && at(x - far, y) === v && at(x, y + far) === v && at(x, y - far) === v
   const wet = all(0), dry = all(1)
   return {
-    R, b, k, L, S, mode, zones, perches, flowers, sites, swarms, cover, rafts, pick, zone, queue, sprite, wet, dry,
-    lay(soil: Mask, deep: Mask | null, sun: Mask | null, calm = 1, rim = 7) {
-      ground(b, land = soil, L, deep, sun, seed % 991, calm, rim)
+    R, b, k, L, S, mode, bare, zones, perches, flowers, sites, swarms, cover, rafts, pick, zone, queue, sprite, wet, dry,
+    lay(soil: Mask, deep: Mask | null, sun: Mask | null, calm = 1, rim = 7, field?: Field) {
+      ground(b, land = soil, L, deep, sun, seed % 991, calm, rim, field)
     },
     done(): Place {
       later.sort((p, q) => p[0] - q[0]).forEach(([, draw]) => draw())

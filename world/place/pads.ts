@@ -38,12 +38,12 @@ export function pad(rx: number, notch: number) {
   return rows
 }
 
-export function flat(rows: string[], notch: number) {
+export function flat(rows: string[], notch: number, line: boolean) {
   const rx = rows[0].length / 2, ry = rows.length / 2, off = (x: number, y: number) => (rows[y]?.[x] ?? '.') === '.'
   const veins = rx < 10 ? [] : [3, 4, 5].map(t => DIRS[(notch + t) % 8])
   return rows.map((row, y) => [...row].map((c, x) => {
     if (c === '.') return c
-    if (off(x - 1, y) || off(x + 1, y) || off(x, y - 1) || off(x, y + 1)) return 'O'
+    if (off(x - 1, y) || off(x + 1, y) || off(x, y - 1) || off(x, y + 1)) return line ? 'O' : off(x + 1, y) || off(x, y + 1) ? 'N' : 'H'
     if (rx > 5 && (off(x + 2, y + 2) || rx > 11 && off(x + 3, y + 3))) return 'N'
     if (rx > 9 && off(x - 2, y - 2)) return 'H'
     const dx = x - rx + 1, dy = y - ry + 1

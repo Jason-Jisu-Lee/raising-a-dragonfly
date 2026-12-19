@@ -8,14 +8,13 @@ import { STONE } from './rocks'
 const PATCH = [[0, 0], [15, -6], [-14, -4], [8, 9], [-9, 11], [25, 5], [-26, 7], [3, -15], [31, -10], [-31, -8]]
 const ROCKS = [[0, 0, 0], [22, 8, 1], [-18, 10, 1], [10, 16, 2], [-8, -9, 2], [30, -2, 2]]
 
-export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
+export function props({ R, b, k, L, bare, pick, sprite, queue, dry, cover, flowers, sites, perches, zone }: Base) {
   return {
     tuft(x: number, y: number, flip = R() < .5) {
       cover.push([x, y - 3])
       queue(y, () => {
         const set = pick(TUFT), light = { ...k, 5: k[6], 6: k[7] }
-        if (mode === 1) return blades(b, set, x, y, light, flip)
-        if (L.ink) return inked(b, mode === 2 ? L.reed[0] : L.stalk, c => blades(c, set, x, y, light, flip), mode === 3 ? y - 1 : undefined)
+        if (L.ink) return blades(b, set, x, y, light, flip)
         for (let i = -4; i < 6; i++) b.dim(x + i, y + 1)
         blades(b, set, x, y, k, flip)
       })
@@ -28,7 +27,7 @@ export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowe
       })
       flora(x, y, n, old, dry).forEach(([, bx, by, fl, art]) => {
         const w = art[0].length, foot = art[art.length - 1].indexOf('6'), c = foot < 0 ? w >> 1 : foot
-        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1, !!L.ink)
+        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1, !!L.ink && !bare.includes('f'))
         flowers.push([bx, by - art.length + 3])
       })
       zone('flowers', x, y - 8, n > 5 ? 40 : 26, n > 3 ? 22 : 16)
@@ -46,7 +45,8 @@ export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowe
     rock(x: number, y: number, rows: string[], over: string[], perch: number, key: Key) {
       const w = rows[0].length, cx = x + (w >> 1), top = y + rows.findIndex(r => /[^.]/.test(r))
       queue(y + rows.length, () => {
-        inked(b, L.ink, c => c.art(rows, x, y, key))
+        if (bare.includes('r')) b.art(rows, x, y, key)
+        else inked(b, L.ink, c => c.art(rows, x, y, key))
         b.art(over, x, y, key)
       })
       if (!perch) return

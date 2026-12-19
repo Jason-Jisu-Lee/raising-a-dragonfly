@@ -5,6 +5,7 @@ import { POND } from '../../data/place/looks'
 import { LAND, ROWS, SHADES, TONES } from '../../data/place/pondart'
 import { baked, shore } from './baked'
 import { kit } from './kit'
+import { meadow } from './meadow'
 import { shape, tidy } from './land'
 import { KEY, STONES } from '../../data/place/stones'
 
@@ -18,8 +19,9 @@ export function pond(seed: number) {
     while (k < 1.3 && K.wet(...rim(a, k + .02), 4)) k += .02
     return rim(a, k - back)
   }
-  K.lay(shore(LAND), null, shape(tidy((i, j) => vnoise(i / 9, j / 7, s + 4) > .56, CW * 2, 45), 8, 3))
-  baked(K.b, ROWS, TONES)
+  const field = K.mode ? meadow(s + 11, K.mode > 1 ? 5 : 3, K.mode > 2 ? 2.5 : .5) : undefined
+  K.lay(shore(LAND), null, shape(tidy((i, j) => vnoise(i / 9, j / 7, s + 4) > .56, CW * 2, 45), 8, 3), 1, 7, field)
+  baked(K.b, ROWS, TONES, field && ((x, y, t) => t === 13 || t === 14 ? field.ramp[field.tone(x, y)] : undefined))
   ;[[2.95, 3], [1.78, 2], [.62, 3], [-.42, 2]].forEach(([a, n]) => {
     const [x, y] = coast(a, .07)
     K.reeds(x, y + 8, n)

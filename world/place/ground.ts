@@ -3,12 +3,13 @@ import { H, W } from '../../data/look/screen'
 import type { Look } from '../../data/place/looks'
 import type { Board } from './board'
 import { reach, type Mask } from './land'
+import type { Field } from './meadow'
 
 const FACE = 5, FOAM = '#####..###.#######...####.##...######.#..', FRINGE = '#..##.#...#.##..#.#....##.#..#.', GRIT = '....#.......#....#.........#...'
 const RIPPLE = [['######', '..###'], ['####'], ['###.....', '....####'], ['#####', '.##'], ['###']]
 const BLADE = [['#.#', '.#.'], ['#.#.#', '.#.#.'], ['#', '#'], ['.#', '#.'], ['#.', '.#']]
 
-export function ground(b: Board, land: Mask, L: Look, deep: Mask | null, sun: Mask | null, seed: number, calm: number, rim: number) {
+export function ground(b: Board, land: Mask, L: Look, deep: Mask | null, sun: Mask | null, seed: number, calm: number, rim: number, field?: Field) {
   const far = reach(land, 14), dry = reach(land.map(v => 1 - v), 14), { water: w, grass: g, earth: e } = L
   const is = (m: Mask | null, x: number, y: number) => !!m?.[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))]
   const soil = (x: number, y: number) => is(land, x, y)
@@ -18,7 +19,7 @@ export function ground(b: Board, land: Mask, L: Look, deep: Mask | null, sun: Ma
       let s = 0
       while (s <= FACE && soil(x, y + s + 1)) s++
       const hang = s === FACE - 1 && FRINGE[x * 3 % FRINGE.length] === '#', grit = s > 0 && s < 4 && GRIT[(x * 5 + s * 11) % GRIT.length] === '#'
-      b.set(x, y, s < FACE ? hang ? g[1] : grit ? e[3] : e[s ? s < 3 ? 1 : 2 : 0] : s === FACE ? g[3] : !soil(x, y - 1) || !soil(x - 1, y) || !soil(x + 1, y) ? g[0] : sun?.[i] ? g[2] : g[1])
+      b.set(x, y, s < FACE ? hang ? g[1] : grit ? e[3] : e[s ? s < 3 ? 1 : 2 : 0] : s === FACE ? g[3] : !soil(x, y - 1) || !soil(x - 1, y) || !soil(x + 1, y) ? g[0] : field ? field.ramp[field.tone(x, y)] : sun?.[i] ? g[2] : g[1])
       continue
     }
     let n = 0
@@ -34,5 +35,5 @@ export function ground(b: Board, land: Mask, L: Look, deep: Mask | null, sun: Ma
     }
   }
   marks(RIPPLE, 44, 22, .5 * calm, (x, y) => !soil(x, y) && far[y * W + x] > rim + 5 && (is(deep, x, y) ? w[2] : w[3]))
-  marks(BLADE, 18, 12, .5, (x, y) => soil(x, y) && dry[y * W + x] > 9 && (is(sun, x, y) ? g[3] : g[2]))
+  marks(BLADE, 18, 12, field?.marks ?? .5, (x, y) => soil(x, y) && dry[y * W + x] > 9 && (field ? field.ramp[Math.min(field.ramp.length - 1, field.tone(x, y) + (field.marks > 1 ? 3 : 2))] : is(sun, x, y) ? g[3] : g[2]))
 }

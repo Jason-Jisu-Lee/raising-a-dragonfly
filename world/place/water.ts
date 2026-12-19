@@ -6,7 +6,7 @@ import { blades, heads, pool, STAND } from './reeds'
 
 const COLONY = [[0, 0, 22], [31, -7, 14], [-28, 9, 14], [9, 23, 12], [-16, -19, 8], [36, 11, 7], [-7, 27, 6], [-40, -4, 6]]
 
-export function water({ R, b, k, L, S, sprite, queue, wet, sites, rafts, perches, flowers, swarms, zone }: Base, scale: number) {
+export function water({ R, b, k, L, S, bare, sprite, queue, wet, sites, rafts, perches, flowers, swarms, zone }: Base, scale: number) {
   return {
     pads(x: number, y: number, n: number, lily = true) {
       const flip = R() < .5 ? -1 : 1, turn = R() * 8 | 0
@@ -14,18 +14,19 @@ export function water({ R, b, k, L, S, sprite, queue, wet, sites, rafts, perches
         const rx = Math.max(4, S(r)), rows = pad(rx, (turn + i * 3) % 8), cx = Math.round(x + dx * flip * scale), cy = Math.round(y + dy * scale), px = cx - rx, py = cy - rows.length / 2
         const bloom = lily && rx > 12 && (i === 0 || R() < .5)
         if (!wet(cx, cy, rx)) return
-        if (L.ink) queue(py + rows.length, () => b.art(flat(rows, (turn + i * 3) % 8), px, py, { N: L.float[0], M: L.float[1], H: L.float[2], O: L.ink }))
+        if (L.ink) queue(py + rows.length, () => b.art(flat(rows, (turn + i * 3) % 8, !bare.includes('p')), px, py, { N: L.float[0], M: L.float[1], H: L.float[2], O: L.ink }))
         else sprite(rows, px, py, false, k, rx > 10 ? 3 : 2)
         if (rx > 7) sites.push([cx, cy]), rafts.push([cx, cy])
         if (bloom) flowers.push([cx + (i ? 0 : 5 * flip), cy - 3])
         if (bloom) queue(py + rows.length + 1, () => {
           const [lx, ly] = [cx - 7 + (i ? 0 : 5 * flip), cy - 9]
+          if (bare.includes('p')) return b.art(LILY, lx, ly, k)
           if (L.ink) return inked(b, L.ink, c => c.art(LILY, lx, ly, k))
           b.cast(LILY, lx, ly, 2, 3)
           b.art(LILY, lx, ly, k)
         })
         else if (rx > 7) perches.push({ x: cx, y: cy + 1, h: 1 })
-        if (!bloom && lily && rx > 7 && rx < 13 && R() < .5) sprite(BUD, cx + rx - 5, cy - rows.length / 2 - 1, false, k, 1, !!L.ink)
+        if (!bloom && lily && rx > 7 && rx < 13 && R() < .5) sprite(BUD, cx + rx - 5, cy - rows.length / 2 - 1, false, k, bare.includes('p') ? 0 : 1, !!L.ink && !bare.includes('p'))
       })
       zone('pads', x, y + S(2), S(46), S(34))
     },

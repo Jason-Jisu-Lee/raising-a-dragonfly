@@ -1,12 +1,12 @@
 import { H, W } from '../../data/look/screen'
 import type { Board } from './board'
 
-export function baked(b: Board, rows: string[], tones: string[]) {
+export function baked(b: Board, rows: string[], tones: string[], swap?: (x: number, y: number, t: number) => string | undefined) {
   rows.forEach((row, y) => {
     let x = 0
     for (const run of row.split(' ')) {
       const n = +run.slice(1)
-      if (run[0] !== 'z') for (let k = 0; k < n; k++) b.set(x + k, y, tones[parseInt(run[0], 36)])
+      if (run[0] !== 'z') for (let k = 0, t = parseInt(run[0], 36); k < n; k++) b.set(x + k, y, swap?.(x + k, y, t) ?? tones[t])
       x += n
     }
   })
