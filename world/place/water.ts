@@ -6,7 +6,7 @@ import { blades, heads, pool, STAND } from './reeds'
 
 const COLONY = [[0, 0, 22], [31, -7, 14], [-28, 9, 14], [9, 23, 12], [-16, -19, 8], [36, 11, 7], [-7, 27, 6], [-40, -4, 6]]
 
-export function water({ R, b, k, L, S, mode, sprite, queue, wet, sites, rafts, perches, flowers, swarms, zone }: Base, scale: number) {
+export function water({ R, b, k, L, S, sprite, queue, wet, sites, rafts, perches, flowers, swarms, zone }: Base, scale: number) {
   return {
     pads(x: number, y: number, n: number, lily = true) {
       const flip = R() < .5 ? -1 : 1, turn = R() * 8 | 0
@@ -30,15 +30,19 @@ export function water({ R, b, k, L, S, mode, sprite, queue, wet, sites, rafts, p
       zone('pads', x, y + S(2), S(46), S(34))
     },
     reeds(x: number, y: number, n: number) {
-      const clumps = mode ? stand(x, y, n, scale, wet) : null, tall = clumps?.flatMap(([bx, by, set, flip]) => heads(set, bx, by, flip, scale))
+      const clumps = L.ink ? stand(x, y, n, scale, wet) : null, tall = clumps?.flatMap(([bx, by, set, flip]) => heads(set, bx, by, flip, scale))
       if (tall?.length) perches.push(tall.reduce((p, q) => q.h > p.h ? q : p))
-      clumps?.forEach(([bx, by, set, flip], i) => queue(by + 4, () => {
-        if (mode !== 2) return inked(b, mode > 2 ? L.reed[0] : L.stalk, c => blades(c, set, bx, by, k, flip, scale))
-        pool(b, bx, by, S(i ? 10 : 15))
-        blades(b, set, bx, by, k, flip, scale)
-      }))
+      clumps?.forEach(([bx, by, set, flip]) => {
+        queue(-1, () => set.forEach(([dx, dy, t]) => {
+          for (let i = 1; i < 4 + t / 9; i++) for (const j of [1, 2]) {
+            const sx = bx + (flip ? -dx : dx) + i + j, sy = by + dy + j
+            if (wet(sx, sy, 1) && wet(sx, sy, 2)) b.dim(sx, sy)
+          }
+        }))
+        queue(by + 4, () => blades(b, set, bx, by, k, flip, scale))
+      })
       ;[0, -22, 20, -40, 38, -58, 56].slice(0, n).forEach((dx, i) => {
-        const set = STAND[i ? 1 + (i + (R() * 2 | 0)) % 2 : 0], flip = R() < .5, bx = x + S(dx), by = y + (i % 2 ? 3 : 0), tops = heads(set, bx, by, flip, scale)
+        const set = STAND[i ? 1 + (i + (R() * 2 | 0)) % 2 : 0], flip = R() < .5, bx = x + S(dx), by = y + (i % 2 ? 3 : 0), tops = clumps ? [] : heads(set, bx, by, flip, scale)
         if (clumps) return
         if (i % 3 === 0 && tops.length) perches.push(tops.reduce((p, q) => q.h > p.h ? q : p))
         queue(by + 4, () => {

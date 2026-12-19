@@ -5,7 +5,7 @@ import { remake } from '../world/place/place'
 
 G.fade = 0
 
-const SHOWS = ['Now', '1. Old cattails with a dark outline, set along the shore', '2. Old cattails without an outline, set along the shore', '3. Old cattails with a soft green outline, set along the shore']
+const SHOWS = ['Now', '1. No outline', '2. Soft green outline', '3. Dark outline, open at the bottom']
 
 Object.assign(globalThis, {
   show(name: string) {

@@ -2,7 +2,6 @@ import type { Key } from './board'
 import { flora, type Bloom } from './flora'
 import { inked } from './inked'
 import type { Base } from './kit'
-import { plain } from './plain'
 import { blades, TUFT } from './reeds'
 import { STONE } from './rocks'
 
@@ -14,9 +13,11 @@ export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowe
     tuft(x: number, y: number, flip = R() < .5) {
       cover.push([x, y - 3])
       queue(y, () => {
-        if (mode) return inked(b, L.stalk, c => blades(c, pick(TUFT), x, y, { ...k, 5: k[6], 6: k[7] }, flip))
+        const set = pick(TUFT), light = { ...k, 5: k[6], 6: k[7] }
+        if (mode === 1) return blades(b, set, x, y, light, flip)
+        if (L.ink) return inked(b, mode === 2 ? L.reed[0] : L.stalk, c => blades(c, set, x, y, light, flip), mode === 3 ? y - 1 : undefined)
         for (let i = -4; i < 6; i++) b.dim(x + i, y + 1)
-        blades(b, pick(TUFT), x, y, k, flip)
+        blades(b, set, x, y, k, flip)
       })
     },
     blooms(x: number, y: number, n: number, kinds: number[]) {
@@ -27,7 +28,7 @@ export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowe
       })
       flora(x, y, n, old, dry).forEach(([, bx, by, fl, art]) => {
         const w = art[0].length, foot = art[art.length - 1].indexOf('6'), c = foot < 0 ? w >> 1 : foot
-        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1, !!mode)
+        sprite(art, bx - (fl ? w - 1 - c : c), by - art.length, fl, k, 1, !!L.ink)
         flowers.push([bx, by - art.length + 3])
       })
       zone('flowers', x, y - 8, n > 5 ? 40 : 26, n > 3 ? 22 : 16)
@@ -42,15 +43,11 @@ export function props({ R, b, k, L, mode, pick, sprite, queue, dry, cover, flowe
       })
       zone('stones', x + 4, y - 2, 30, 20)
     },
-    rock(x: number, y: number, rows: string[], perch: number, key: Key) {
-      const w = rows[0].length, cx = x + (w >> 1), top = y + rows.findIndex(r => /[0-7m-q]/.test(r))
+    rock(x: number, y: number, rows: string[], over: string[], perch: number, key: Key) {
+      const w = rows[0].length, cx = x + (w >> 1), top = y + rows.findIndex(r => /[^.]/.test(r))
       queue(y + rows.length, () => {
-        const [body, over] = mode ? plain(rows) : []
-        if (mode) return inked(b, L.ink, c => c.art(body, x, y, key)), b.art(over, x, y, key)
-        rows.forEach((r, j) => [...r].forEach((ch, i) => {
-          if (ch === 'a' || ch === 'b') b.dim(x + i, y + j, ch === 'a' ? 1 : 2)
-          else if (key[ch]) b.set(x + i, y + j, key[ch])
-        }))
+        inked(b, L.ink, c => c.art(rows, x, y, key))
+        b.art(over, x, y, key)
       })
       if (!perch) return
       zone('stones', cx, y + (rows.length >> 1), (w >> 1) + 2, (rows.length >> 1) + 2)
