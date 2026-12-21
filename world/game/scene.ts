@@ -139,7 +139,7 @@ export const stage1: Scene = {
     save.time += dt
     save.lap += dt
     if (molt(dt)) for (const { fly } of sim.crew) sim.fx.hit(fly.x, fly.y - fly.h * .7 - 16, 'Molt', UI.gold)
-    if (where.stage > 1) save.deep += dt
+    if (where.stage > 1 && !rise.on()) save.deep += dt
     if ((G.kept += dt) < 5) return
     G.kept = 0
     store()

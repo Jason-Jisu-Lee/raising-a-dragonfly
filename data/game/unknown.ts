@@ -7,6 +7,7 @@ export const UNKNOWN = {
   lines: ['Something feels your growing presence', 'You have a bad feeling about this...', 'You have anywhere between 30 to 120 seconds to retreat'],
   how: ['Hold 5 or the Retreat icon', 'to retreat to the Lair'],
   ok: 'Got it',
+  bar: 'You must retreat first!',
   press: 'Hold',
   tip: ['Retreat', 'Hold to call your Dragonflies home'],
 }

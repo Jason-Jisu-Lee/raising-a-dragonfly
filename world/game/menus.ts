@@ -51,7 +51,7 @@ export const ui = hud(() => void (run.paused = !run.paused), () => opts.open(tru
 }, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), info.open, info.shown, evolve)
 
 function evolve() {
-  if (run.sim.away) return false
+  if (run.sim.away || G.eye >= 0) return false
   sure.open()
   return true
 }

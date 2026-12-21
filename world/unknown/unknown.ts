@@ -30,13 +30,14 @@ export function unknown() {
       if (!gap || now < was) [gap, phase] = [U.gap[0] + Math.random() * (U.gap[1] - U.gap[0]), 0]
       was = lap = now
       if (U.off) return void (phase = 0)
+      if (safe) return
       if (!phase && lap >= U.at) [phase, seen, come] = [1, lap, lap + gap]
       if (phase === 1 && lap >= come) {
         const left = Math.random() < .5
         ;[phase, x, y, ang, u, prey] = [2, left ? -R : W + R, U.edge + Math.random() * (H - U.edge * 2), left ? 0 : Math.PI, 0, undefined]
         each = U.kill / Math.max(1, crew.filter(m => !m.away).length)
       }
-      if (phase !== 2 || safe) return
+      if (phase !== 2) return
       u += dt
       for (;;) {
         if (!prey || prey.away || !crew.includes(prey)) [prey, ox, oy] = [crew.filter(m => !m.away).sort((a, b) => far(a) - far(b))[0], x, y]
