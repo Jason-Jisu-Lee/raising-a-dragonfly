@@ -14,5 +14,7 @@ export function perch(s: Sim, r: Perch, dt: number) {
     return
   }
   s.stamina = Math.min(100, s.stamina + STAMINA.regen * own('rest') * dt)
-  if (s.stamina >= STAMINA.wake) s.leave()
+  if (s.stamina < STAMINA.wake) return
+  if (s.herd.idle) s.still = true
+  else s.leave()
 }

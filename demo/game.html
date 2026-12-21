@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Standby Demo</title>
+<link rel="icon" href="data:,">
+<script>
+const game = JSON.stringify({
+  started: true, quest: 17, blood: 4210, earned: 60000, far: 2, got: 9, most: 9, runs: 12, time: 5400, fed: true, tired: true, told: true, mourned: true, looked: true, marked: true, rare: true,
+  tips: ['train', 'aviator', 'clamp', 'hatch', 'being', 'cicada', 'wasp', 'ghost', 'retreat'],
+  caught: { fruitfly: 40, moth: 40, mayfly: 40, ladybug: 20, butterfly: 20, junebeetle: 20, bumblebee: 20, cicada: 20, locust: 20 },
+  levels: { 'Sharp Jaws': 7, 'Strong Heart': 7, 'Thick Skin': 3, 'Hard Shell': 5, Dart: 1, 'Auto Target': 1, 'Auto Dart': 1, 'Quick Target': 1, Dragonfly: 3, Clamp: 1, 'Nectar Mist': 1, Standby: 1, 'Slow Mend': 1 },
+})
+Storage.prototype.setItem = () => {}
+Storage.prototype.getItem = key => key === 'raising-a-dragonfly' ? game : key === 'raising-a-dragonfly-console' ? '{"x":8,"y":150,"small":true}' : null
+</script>
+<canvas aria-label="Raising a Dragonfly"></canvas>
+<script type="module" src="./game.ts"></script>

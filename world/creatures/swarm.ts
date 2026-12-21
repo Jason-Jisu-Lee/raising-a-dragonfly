@@ -1,6 +1,7 @@
 import { own, save } from '../../core/save/save'
 import { PREY, type Kind } from '../../data/enemies/enemies'
-import { CARRY } from '../../data/game/map'
+import { between } from '../../core/math/between'
+import { CARRY, RETURN } from '../../data/game/map'
 import { GHOST } from '../../data/game/ghost'
 import { MIST } from '../../data/game/mist'
 import { RARE, type Rare } from '../../data/game/rare'
@@ -34,7 +35,7 @@ export function swarm(kinds: Kind[]) {
   }
   const drop = (p: Prey, t: number) => {
     list.splice(list.indexOf(p), 1)
-    if (!p.ghost) due.push({ kind: p.kind, at: t + PREY[p.kind].back * (.7 + R() * .6) })
+    if (!p.ghost) due.push({ kind: p.kind, at: t + (where.stage > 1 ? between(RETURN) : PREY[p.kind].back * (.7 + R() * .6)) })
   }
   const bring = (kind: Kind, edge: boolean) => {
     have.add(kind)

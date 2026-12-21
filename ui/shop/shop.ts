@@ -125,6 +125,7 @@ export function shopRail(buy: (all?: boolean) => void, learned: (name: string) =
         }
         lit.push(box.keys(to, z, hot, up, shut), acts.draw(to, z, hot))
       })
+      acts.shine(g)
     },
     tips(g: Ctx) {
       const p = now() - fresh, u = Math.min(age(), p), dim = DIM + +(u === p) * NEWS.dark, [k, v] = hot.split(':'), it = rows[+v], c = it && bill(it.name)

@@ -69,6 +69,8 @@ export function hunt(lead?: Sim) {
     if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]
     if (s.mark && (!prey.list.includes(s.mark) || !s.hand && s.gripped(s.mark))) s.mark = null
     if (!s.mark) s.hand = false
+    if (s.still && (s.hand || !s.herd.idle)) s.leave()
+    if (s.herd.idle && !s.held && !s.hand && !s.away && !s.rest) [s.mark, s.rest, s.still] = [null, s.near(), true]
     const auto = robot && !s.herd.idle && !s.hand && !s.away && !s.rest && (!wait || !s.held && s.lull <= 0)
     if (auto && !s.primed) s.mark = scout(s)
     if (s.mark !== s.aim) [s.aim, s.used, s.primed, s.ready, s.side] = [s.mark, false, false, false, s.held ? s.side : -1]
