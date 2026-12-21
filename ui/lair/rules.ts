@@ -6,7 +6,6 @@ import TABS from '../../data/lair/list.json'
 import { said } from '../quest/quest'
 
 let cap = Infinity
-const SIDES = ['Lair', 'Evolution'].map(n => TABS.filter(t => t.side === n))
 const gate = (tab: string, name: string) => AFTER[name] ?? (BEFORE[tab]?.includes(name) === false ? GROWN : '')
 export const before = (kind = '') => {
   const i = QUESTS.findIndex(q => kind === ARMED ? q.arms : q.kind === kind)
@@ -16,10 +15,10 @@ const held = (tier: number) => tier > 1 && (!WAVE[tier] || before(WAVE[tier]))
 
 export const freeze = (on: boolean) => void (cap = on ? said() : Infinity)
 export const tied = () => save.fed && save.quest < QUESTS.findIndex(q => q.kind === 'auto')
-export const early = (side: number) => !side && !save.fed
-export const veiled = (side: number, name: string) => early(side) && !FIRST[name] || !side && before(AFTER[name])
-export const listed = (side: number, peek: boolean) => [...SIDES[side].filter(t => !veiled(side, t.name)), ...SIDES[side].filter(t => peek && veiled(side, t.name))]
-export const seen = (side: number, tab: string, it?: { name: string; tier: number }) => !!it && !veiled(side, tab) && !held(it.tier) && (!early(side) || !!FIRST[tab]?.includes(it.name)) && !before(gate(tab, it.name))
+export const early = () => !save.fed
+export const veiled = (name: string) => early() && !FIRST[name] || before(AFTER[name])
+export const listed = (peek: boolean) => [...TABS.filter(t => !veiled(t.name)), ...TABS.filter(t => peek && veiled(t.name))]
+export const seen = (tab: string, it?: { name: string; tier: number }) => !!it && !veiled(tab) && !held(it.tier) && (!early() || !!FIRST[tab]?.includes(it.name)) && !before(gate(tab, it.name))
 const far = (name: string) => !!ONCE[name] && before(ONCE[name][0])
 export const short = (name = '') => [...(REQUIRES[name] ?? []).filter(n => level(n) < (DEEP[name] ?? 1)), ...far(name) ? [ONCE[name][1]] : []]
 export const needs = (name: string) => far(name) ? ONCE[name][1] : `Requires ${REQUIRES[name].join(' and ')}${DEEP[name] ? ' level ' + DEEP[name] : ''}`

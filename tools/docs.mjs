@@ -42,7 +42,7 @@ function enemies(file, root) {
 
 function lair(file) {
   const tabs = [], none = /^\(?placeholder\)?$/, bad = (line, why) => Error(`docs/Lair.md: "${line}" ${why}`)
-  let side = '', tab = null, tier = 0, rows = 0
+  let on = false, tab = null, tier = 0, rows = 0
   const add = (line, name, text = '', price = '') => {
     if (!tab || !name) throw bad(line, 'must sit under a category and start with the name of the upgrade')
     const more = price.match(/^(\d+) x([\d.]+)$/), cost = more ? [+more[1]] : price && !none.test(price) ? price.split(',').map(n => +n) : []
@@ -53,14 +53,14 @@ function lair(file) {
     const line = raw.replace(/^[#>-]+ +/, '').trim(), cells = line.split('|').slice(1, -1).map(c => c.trim())
     rows = line[0] === '|' ? rows + 1 : 0
     if (!line || /^\(.*\)$/.test(line)) continue
-    if (/^(Lair|Evolution)$/.test(line)) [side, tab] = [line, null]
-    else if (line === 'Notes') side = ''
-    else if (!side) continue
+    if (line === 'Lair') [on, tab] = [true, null]
+    else if (line === 'Notes') on = false
+    else if (!on) continue
     else if (rows) rows > 1 && cells.some(c => /[^-: ]/.test(c)) && add(line, ...cells)
     else if (tab && /^Tier \d$/.test(line)) tier = +line.slice(5)
-    else tabs.push(tab = { side, name: line, items: [] }), tier = 0
+    else tabs.push(tab = { name: line, items: [] }), tier = 0
   }
-  if (!tabs.length) throw Error('docs/Lair.md: nothing found. The upgrades start under a line reading "Lair" or "Evolution"')
+  if (!tabs.length) throw Error('docs/Lair.md: nothing found. The upgrades start under a line reading "Lair"')
   return tabs
 }
 

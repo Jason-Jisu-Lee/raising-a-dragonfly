@@ -18,23 +18,23 @@ import { emblem } from './emblem'
 import { noted, novel, spot } from './fresh'
 import { head, RULES } from './head'
 import { CH, CW, NAME, row } from './row'
-import { early as fresh, freeze, full, listed, needs, seen, short, veiled as hid } from './rules'
+import { early, freeze, full, listed, needs, seen, short, veiled } from './rules'
 import { moves, skill } from './skill'
 import { sorter } from './sort'
 import { stats, sways, WIDE } from './stats'
 
 const L = 32, R = W - L, LX = RULES[0] + 16, PY = 24, TOP = 64, ROWS = 11, SIDE = RULES[1] + 16, TX = 42, TY = 86, TP = 24, BW = 96, BH = 20, BY = H - 48, SEE = .84
-const SECRET = 'Pink: hidden from players', TITLES = ['Lair', 'Evolution'], LOOK = .1, SPAN = ROWS * PY - PY + CH, SY = 14
+const SECRET = 'Pink: hidden from players', LOOK = .1, SPAN = ROWS * PY - PY + CH, SY = 14
 const WARN = ['You must fully return to the Lair to buy', 'Please return to the game and hold the Lair button to fully return to the Lair'], STAY = 1.5, FADE = 3, PATIENCE = 2, DWELL = .25, TRAIL = .06, LEAN = .5
 
 export function lairScreen(peek = import.meta.env.DEV) {
-  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, slid = -9, side = 0, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, knob = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
+  let shown = false, look = false, tries = 0, warned = -9, held = false, pin = false, eyed = 0, nudged = -1, nudge = -9, slid = -9, tab = 0, top = 0, hot = -1, read = -1, px = -1, py = -1, trail = [-1, -1, -1, -1, -9], aim = false, tip: Word | undefined, over = -1, knob = -1, go = false, led = false, freed = -9, miss = -9, pass = 0, then: (() => void) | undefined
   const kept = <T>(make: (i: number) => T) => {
     let at = -1, of = 0, v: T
     return (i = 0) => at === pass && of === i ? v : (at = pass, of = i, v = make(i))
   }
   const table = stats(SIDE + (R - SIDE - WIDE >> 1), 44), shelf = sorter(LX, LX + CW, SY, 'thrift'), body = () => tabs()[tab].name === 'Anatomy' && sways(items()[read]?.name), born = () => tabs()[tab].name === 'Instinct'
-  const early = () => fresh(side), veiled = (name: string) => hid(side, name), tabs = kept(() => listed(side, peek)), known = (it?: { name: string; tier: number }) => seen(side, tabs()[tab].name, it)
+  const tabs = kept(() => listed(peek)), known = (it?: { name: string; tier: number }) => seen(tabs()[tab].name, it)
   const bill = (it?: { name: string; tier: number }) => it && known(it) && !short(it.name).length ? price(it.name) : undefined
   const rank = () => [true, false].flatMap(k => tabs()[tab].items.filter(it => known(it) === k && (k || peek) && (save.all || !full(it.name)))
     .sort((a, b) => save.thrift && (bill(a) ?? Infinity) - (bill(b) ?? Infinity) || 0))
@@ -45,7 +45,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
   const cost = (i: number) => bill(items()[i]), can = (i: number) => afford(cost(i))
   const inside = (x: number, y: number, bx: number, by: number, w: number, h: number) => x >= bx && x < bx + w && y >= by && y < by + h
   const clock = () => performance.now() / 1000, jig = (at: number) => shake(clock() - at, .24), slot = (i: number) => [L - 2, TY + i * TP - 13, RULES[0] - L - 2, 20]
-  const skim = () => side || tabs()[tab].items.forEach(it => noted(it.name))
+  const skim = () => tabs()[tab].items.forEach(it => noted(it.name))
   const pick = (t: number) => (t === tab || skim(), [tab, top, hot, read] = [t, 0, -1, -1], arrange())
   const keyword = kept(i => words(items()[i], SIDE, R - SIDE))
   const settle = () => {
@@ -60,19 +60,19 @@ export function lairScreen(peek = import.meta.env.DEV) {
   const shut = () => {
     skim()
     shown = false
-    if (!side) spot()
+    spot()
     freeze(false)
     then?.()
   }
   return {
     shown: () => shown,
     viewing: () => shown && look,
-    open(s: number, done?: () => void, view = false) {
+    open(done?: () => void, view = false) {
       if (shown) skim()
-      ;[shown, look, tries, warned, side, tab, top, hot, read, led, freed, miss, then] = [true, view, 0, -9, s, 0, 0, -1, -1, false, -9, -9, done]
+      ;[shown, look, tries, warned, tab, top, hot, read, led, freed, miss, then] = [true, view, 0, -9, 0, 0, -1, -1, false, -9, -9, done]
       freeze(view)
       arrange()
-      if (!s) spot()
+      spot()
     },
     roll(d: number) {
       pass++
@@ -90,7 +90,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (hot !== was) [eyed, aim] = [clock(), px - trail[0] > Math.abs(py - trail[1]) * LEAN]
       settle()
       if (hot >= 0 && hot !== was) sound('tap')
-      if (hot >= 0 && !side && clock() - eyed >= LOOK) noted(items()[hot].name)
+      if (hot >= 0 && clock() - eyed >= LOOK) noted(items()[hot].name)
       pin = hot >= 0 && inside(x, y, cell(hot)[0] + CW - 15, cell(hot)[1] + 3, 11, 11)
       const [tabbed, gone, turned] = [over, go, knob]
       over = tabs().findIndex((_, i) => inside(x, y, ...slot(i) as [number, number, number, number]))
@@ -110,7 +110,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       else if (hot >= 0 && !held && !can(hot)) (items()[hot].off || cost(hot) !== undefined) && ([nudged, nudge] = [hot, clock()], sound('tired'))
       else if (hot >= 0 && !held) {
         const name = items()[hot].name
-        buy(name), side || (noted(name), spot()), sound('buy'), progress(GOALS[name] ?? '', true), store()
+        buy(name), noted(name), spot(), sound('buy'), progress(GOALS[name] ?? '', true), store()
         if (!save.all && full(name)) arrange(), [top, hot, read, slid] = [Math.min(top, room()), -1, -1, clock()]
       } else if (go) shut()
       else if (must()) miss = clock()
@@ -135,21 +135,21 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (born() || moves(it?.name)) skill(g, it?.name)
       else if (body()) table.draw(g, it?.name)
       else g.drawImage(mark, SIDE + (R - SIDE - mark.width >> 1), -20)
-      head(g, TITLES[side], side)
+      head(g, 'Lair')
       tabs().forEach((c, i) => {
         const y = TY + i * TP
         text(g, c.name, TX, y, veiled(c.name) ? FOREST.pink : i === tab ? UI.text : i === over ? UI.border : UI.dim)
         g.fillStyle = UI.gold
         if (i === tab) g.fillRect(L, y - 10, 2, 14)
-        if (!side && i !== tab && c.items.some(it => novel(it.name))) dot(g, TX + width(c.name) + 2, y - 10)
+        if (i !== tab && c.items.some(it => novel(it.name))) dot(g, TX + width(c.name) + 2, y - 10)
       })
-      for (let j = listed(side, true).length - tabs().length; j--;) icon(g, 'lock', TX, TY + (tabs().length + j) * TP - 8, UI.faint)
+      for (let j = listed(true).length - tabs().length; j--;) icon(g, 'lock', TX, TY + (tabs().length + j) * TP - 8, UI.faint)
       shelf.draw(g, knob)
       items().forEach((it, i) => {
         if (!shows(i)) return
         const shut = known(it) && short(it.name).length > 0
         row(g, it, ...cell(i) as [number, number], i === hot && !held && !shut, known(it), cost(i), can(i), shut, i === nudged ? jig(nudge) : 0)
-        if (!side && novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
+        if (novel(it.name)) text(g, 'New', cell(i)[0] + NAME + 5 + width(it.name), cell(i)[1] + 12, UI.gold)
       })
       if (room()) caps(g, LX, TOP, CW + 8, SPAN, top * PY, SPAN + room() * PY)
       if (it) about(g, it, SIDE, R - SIDE, born() && level(it.name) > 0, short(it.name).length ? needs(it.name) : '', px, py)
@@ -164,7 +164,7 @@ export function lairScreen(peek = import.meta.env.DEV) {
       if (spent()) brackets(g, back, near)
       else if (t - freed < .9 && (t - freed) % .3 < .18) for (const r of [slot(tabs().findIndex((c, i) => i !== tab && !veiled(c.name))), back]) brackets(g, r, 2)
       frame(g, R - BW, BY, BW, BH, go)
-      text(g, side ? 'Start' : look ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
+      text(g, look ? 'Continue' : 'Return', R - BW / 2, BY + 14, go ? UI.gold : UI.text, 'c')
       const fade = 1 - Math.max(0, t - warned - STAY) / (FADE - STAY)
       if (fade <= 0) return
       g.globalAlpha = fade

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reverse Flight Demo</title>
+<link rel="icon" href="data:,">
+<script>
+const game = JSON.stringify({
+  started: true, quest: 15, blood: 1840, earned: 21000, far: 1, got: 6, most: 6, runs: 9, time: 3900, fed: true, tired: true, told: true, mourned: true, looked: true, marked: true, rare: true,
+  tips: ['train', 'aviator', 'clamp', 'hatch', 'being', 'cicada', 'wasp', 'ghost', 'retreat'],
+  caught: { fruitfly: 40, moth: 40, mayfly: 40, ladybug: 20, butterfly: 20, junebeetle: 20, bumblebee: 20 },
+  levels: { 'Sharp Jaws': 6, 'Strong Heart': 5, 'Long Wings': 4, 'Efficient Lungs': 9, 'Auto Target': 1, 'Quick Target': 1, 'Slow Mend': 1 },
+})
+Storage.prototype.setItem = () => {}
+Storage.prototype.getItem = key => key === 'raising-a-dragonfly' ? game : key === 'raising-a-dragonfly-console' ? '{"x":8,"y":150,"small":true}' : null
+</script>
+<canvas aria-label="Raising a Dragonfly"></canvas>
+<script type="module" src="./game.ts"></script>

@@ -131,7 +131,7 @@ export const stage1: Scene = {
     if (sim.herd.fell) mourn()
     sim.herd.fell = sim.herd.lost = false
     if (!sim.away || !sim.gone()) G.dusk = Math.max(0, G.dusk - dt / DUSK)
-    else if ((G.dusk += dt / DUSK) >= 1) sim.herd.onward ? onward() : (shed(), lair.open(0, () => (save.fed = true, herald(() => {
+    else if ((G.dusk += dt / DUSK) >= 1) sim.herd.onward ? onward() : (shed(), lair.open(() => (save.fed = true, herald(() => {
       restart(true, false, undefined, gate(where.stage))
       if (!save.told) [save.told, G.news] = [true, 0]
       if (darting()) G.back = -DUSK

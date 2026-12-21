@@ -31,13 +31,13 @@ type Entry = [string, Look, number]
 export function shopRail(buy: (all?: boolean) => void, learned: (name: string) => void) {
   const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair), flow = glide(PITCH)
   let slid = -9, on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = save.keep, been = false, gone = 0, came = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, known = last, open = ['', 0] as [string, number], born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, shut = false, sim: Sim | null = null, lit: number[][] = []
-  const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
+  const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(false).map(t => t.name) : []]
   const tab = (n = names()) => n.includes(on) ? on : n[0]
-  const rank = () => wares(tab()).filter(it => !it.off && seen(0, tab(), it) && (save.all || !full(it.name)))
+  const rank = () => wares(tab()).filter(it => !it.off && seen(tab(), it) && (save.all || !full(it.name)))
     .sort((a, b) => save.cheap && (bill(a.name) ?? Infinity) - (bill(b.name) ?? Infinity) || 0)
   let rows: ReturnType<typeof rank> = []
   const arrange = () => void (rows = rank()), reopen = () => void (up || (up = true, arrange())), show = (n: string) => ([on, top, up] = [n, 0, true], arrange())
-  const wares = (n: string) => listed(0, false).find(t => t.name === n)?.items ?? []
+  const wares = (n: string) => listed(false).find(t => t.name === n)?.items ?? []
   const late = (i: number) => (i - +(names()[0] === PREY)) * POP, age = () => now() - born
   const rowY = (i: number) => Math.max(Y + IN, Y + IN + i * PITCH - top), stuck = () => !!sim?.away && !sim.herd.onward
   const purchase = (i: number) => {

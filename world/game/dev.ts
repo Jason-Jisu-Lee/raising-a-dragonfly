@@ -14,7 +14,7 @@ export const tools: (Tool | null)[] = import.meta.env.DEV ? [
   [() => '+50k', () => void (save.blood += 50000)],
   [() => '+5k EP', () => void (save.points += 5000)],
   [() => 'Refill', () => Object.assign(run.sim, { stamina: 100, health: own('health') })],
-  [() => 'Shop', () => lair.open(0)],
+  [() => 'Shop', () => lair.open()],
   [() => 'Evo', () => evo.open(() => {})],
   [() => 'Die', () => run.sim.die()],
   [() => PLACES[where.stage - 1], () => (where.stage = where.stage % PLACES.length + 1, restart(false, true))],
