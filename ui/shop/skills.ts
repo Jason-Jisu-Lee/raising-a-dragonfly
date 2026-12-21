@@ -19,9 +19,9 @@ import { box, panel } from '../parts/panel'
 import { text, width } from '../text/text'
 import { tiny } from '../text/tiny'
 import { SPOT } from '../recall/button'
-import { banner, lit, SHOW } from './active'
 import { jig, now, PAD } from './plan'
 import { retreat } from './retreat'
+import { RUN, runner } from './runner'
 import type { Zones } from './zones'
 
 const NAMES = ['Clamp', 'Nectar Mist', 'Standby', 'Retreat'], HOME = [0, 1, 1, 4], R = 3, IDLE = 2, N = 5, SIZE = 30, STEP = SIZE + 2, TALL = PAD * 2 + SIZE, X = SPOT[0] + SPOT[2] + 4, TOP = SPOT[1] + SPOT[3] - 2 - SIZE - PAD, Y = TOP + PAD, WIDE = PAD * 2 + N * STEP - 2, BUDGE = 3
@@ -59,12 +59,11 @@ export function skills() {
     if (id < 0) return void (any() && balk(i))
     if (id === R) return void (G.here ? balk(i) : G.flee < 0 && ([G.flee, mouse] = [0, m], sound('tap')))
     if (!id) return void (sim.chomp() ? save.tips.includes('clamp') || (save.tips.push('clamp'), store()) : balk(i))
-    if (id === IDLE) return void (sim.herd.idle = !sim.herd.idle, SHOW.from = now(), sound('tap'))
+    if (id === IDLE) return void (sim.herd.idle = !sim.herd.idle, sound('tap'))
     if (cool[1]()) return balk(i)
     aim = !aim
     sound('tap')
   }
-  const glow = (id: number) => id === IDLE && !!SHOW.slot && SHOW.on && sim!.herd.idle
   const lift = (m: boolean) => void (G.flee >= 0 && mouse === m && (G.flee = -1))
   return {
     cast,
@@ -114,10 +113,10 @@ export function skills() {
       z.add('slots', X, TOP, WIDE, TALL)
       panel(g, X, TOP, WIDE, TALL, UI.border, UI.night)
       for (let i = 0; i < N; i++) {
-        const x = left(i) + jig(no[i]), y = Y, id = at[i], five = id === R, on = five ? !G.here && !sim!.away : id >= 0, part = on && !five ? cool[id]() : 0
+        const x = left(i) + jig(no[i]), y = Y, id = at[i], five = id === R, live = id === IDLE && sim!.herd.idle, on = five ? !G.here && !sim!.away : id >= 0, part = on && !five ? cool[id]() : 0
         z.add('slot:' + i, left(i), y, SIZE, SIZE)
-        if (glow(id) && i !== lift) continue
-        box(g, x, y, SIZE, SIZE, id === 1 && aim || five && G.flee >= 0 || id === IDLE && sim!.herd.idle && SHOW.on ? UI.gold : !on ? UI.line : hot === 'slot:' + i ? UI.text : UI.border, UI.panel)
+        box(g, x, y, SIZE, SIZE, id === 1 && aim || five && G.flee >= 0 ? UI.gold : live ? RUN.base : !on ? UI.line : hot === 'slot:' + i ? UI.text : UI.border, UI.panel)
+        if (live) runner(g, x, y, SIZE)
         if (id >= 0 && i !== lift) {
           g.globalAlpha = part ? .45 : 1
           art(g, id, x, y, on)
@@ -129,12 +128,6 @@ export function skills() {
         tiny(g, String(i + 1), x + 2, y + 2, on && !part ? UI.text : UI.dim)
       }
       return [X, TOP, WIDE, TALL]
-    },
-    shine(g: Ctx) {
-      const i = any() ? seats().findIndex(glow) : -1
-      if (sim?.herd.idle && SHOW.on && SHOW.crew === 3) banner(g, X, TOP)
-      if (i < 0 || drag?.moved && drag.i === i) return
-      tiny(g, String(i + 1), left(i) + 2, lit(g, left(i), Y, SIZE) + 2, UI.text)
     },
     over(g: Ctx, hot: string, mx: number, my: number) {
       const i = slot(hot), id = i >= 0 ? seats()[i] : -1, r = seats().indexOf(R)

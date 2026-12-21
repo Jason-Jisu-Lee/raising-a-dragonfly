@@ -15,7 +15,6 @@ import { key } from '../../ui/parts/key'
 import { rear } from '../../ui/parts/rear'
 import { lock, marks } from '../../ui/parts/marks'
 import { squeeze } from '../../ui/parts/squeeze'
-import { SHOW, snooze } from '../../ui/shop/active'
 import { drawPrey, under } from '../creatures/draw'
 import { top } from '../creatures/ghost'
 import { specks } from '../creatures/mist'
@@ -100,7 +99,6 @@ export function render(g: Ctx, sim: ReturnType<typeof hunt>, clock: number, live
   if (live) fx.numbers(g)
   if (live && hot) tag(g, hot, span(hot), sim.crew.some(c => c.held === hot && c.fly.y < hot.y), teach && !sim.mark && hot.kind === 'fruitfly' && clock % .7 < .16, sim.crew.some(c => c.held === hot))
   if (!live) return
-  if (SHOW.on) crew.forEach((c, i) => c.m.still && c.m.fly.perched && snooze(g, c.x, c.y, i))
   for (const c of crew) {
     if (c.m.health < c.m.cap) bar(g, c.x, c.y - 26, Math.max(0, c.m.health / c.m.cap), LIFE, UI.life)
     bar(g, c.x, c.y - 23, c.m.stamina / 100, 18, c.m.stamina < STAMINA.tired ? C.pink : UI.vigor)
