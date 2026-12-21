@@ -28,7 +28,7 @@ import { zones } from './zones'
 const PREY = 'Prey', OPEN = QUESTS.findIndex(q => q.gives && q.kind === 'ladybug'), POP = .22, GLOW = 1.9, DIM = 3.4, SEE = .6, HIDE = .15, AIM = .08, LOOK = .1, READ = 1, SWAP = /^(fold|show)$/
 type Entry = [string, Look, number]
 
-export function shopRail(buy: () => void, learned: (name: string) => void) {
+export function shopRail(buy: (all?: boolean) => void, learned: (name: string) => void) {
   const z = zones(), prey = preyCards(buy), acts = skills(), box = menu(() => lair), flow = glide(PITCH)
   let slid = -9, on = PREY, top = 0, view = [0, 0], hot = '', held = false, up = save.keep, been = false, gone = 0, came = 0, mx = -1, my = -1, lair = save.quest > OPEN, last = save.quest, known = last, open = ['', 0] as [string, number], born = -9, popped = 0, fresh = -9, heard = false, spied = false, bx = DX, nudged = '', nudge = -9, shut = false, sim: Sim | null = null, lit: number[][] = []
   const names = () => [...save.fed && !(G.news >= 0 && G.news < NEWS.wait) ? [PREY] : [], ...lair ? listed(0, false).map(t => t.name) : []]
@@ -57,7 +57,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
     lift: () => acts.up(hot),
     drop: () => acts.lift(false),
     roll(d: number) {
-      if (!/^(list|more|up|prey|lock)/.test(hot) || view[1] <= view[0]) return false
+      if (!/^(list|more|up|prey|lock|all)/.test(hot) || view[1] <= view[0]) return false
       top = clamp(top + d * PITCH, 0, view[1] - view[0])
       return true
     },
@@ -66,7 +66,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       ;[mx, my, hot] = [x, y, z.at(x, y)]
       acts.move(hot, x, y)
       const [k, v] = hot.split(':'), moved = hot !== was && !(SWAP.test(hot) && SWAP.test(was))
-      if (moved && (k === 'up' || k === 'prey' || k === 'slot' && acts.owns(+v))) sound('tap')
+      if (moved && (k === 'up' || k === 'prey' || k === 'all' || k === 'slot' && acts.owns(+v))) sound('tap')
       if (moved && /^(tab|menu|fold|show)$/.test(k)) sound('hover')
       if (moved) came = now()
       if (k === 'tab' && !save.keep && (up ? v !== tab() && now() - came > AIM : moved)) show(v)
@@ -90,7 +90,8 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
       else if (k === 'tab') show(v)
       else if (k === 'slot') acts.press(+v, x, y)
       else if (k === 'prey') prey.click(+v)
-      else if (k === 'lock') prey.click(+v + 2)
+      else if (k === 'lock') prey.click(+v + prey.cards())
+      else if (k === 'all') prey.every()
       else if (k === 'up') purchase(+v)
       return true
     },
@@ -116,9 +117,9 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
         if (up) z.add('rail', DX, KY, SW + 2, Y - KY)
         if (!shut) lit.push(tabs(to, z, all.filter((n, i) => n === PREY || u >= late(i)).map((n, i) => [n, n === PREY ? p : u - late(i), n === tab() && up || (n === PREY ? p : u) < GLOW ? UI.gold : hot === 'tab:' + n ? UI.border : UI.line, wares(n).some(it => novel(it.name))])))
         if (up) {
-          const looks = fed ? coming().slice(0, 2).map((_, i): Entry => ['prey:' + i, prey.look(i, hot === 'prey:' + i), prey.jig(i)])
+          const looks = fed ? [...prey.whole() ? [['all', prey.all(hot === 'all'), 0] as Entry] : [], ...coming().slice(0, prey.cards()).map((_, i): Entry => ['prey:' + i, prey.look(i, hot === 'prey:' + i), prey.jig(i)])]
             : rows.map((it, i): Entry => ['up:' + i, upgrade(it.name, hot === 'up:' + i), it.name === nudged ? jig(nudge) : 0])
-          const [t, h, f, w] = drawer(to, z, looks, fed ? coming().slice(2).map((_, i) => prey.jig(i + 2)) : [], top)
+          const [t, h, f, w] = drawer(to, z, looks, fed ? coming().slice(prey.cards()).map((_, i) => prey.jig(i + prey.cards())) : [], top)
           ;[top, view, bx] = [t, [h, f], DX - w]
           lit.push([bx, Y, w, h + IN * 2])
         }
@@ -141,7 +142,7 @@ export function shopRail(buy: () => void, learned: (name: string) => void) {
         g.restore()
       }
       if (k === 'tab') tabName(g, v, names().indexOf(v))
-      if (up && tab() === PREY) prey.over(g, bx - 2, rowY, mx, my)
+      if (up && tab() === PREY) prey.over(g, bx - 2, i => rowY(i + +prey.whole()), mx, my)
       else if (up && k === 'up' && it) veil(g, to => upgradeCard(to, it, tab() === 'Anatomy', bx - 2, rowY(+v) - 2, c, afford(c), short(it.name).length ? needs(it.name) : ''))
       box.draw(g, z)
     },

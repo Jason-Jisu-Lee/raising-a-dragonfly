@@ -32,7 +32,7 @@ import { now } from '../track/track'
 
 const TRACK = W - 94, GATE = QUESTS.findIndex(q => q.kind === 'lair'), age = () => save.quest > GATE ? 9 : save.quest === GATE ? since() - REVEAL : -1
 
-export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: () => void, tools: (Tool | null)[], learned: (name: string) => void, about: () => void, reading: () => boolean, evolve: () => boolean) {
+export function hud(pause: () => void, options: () => void, recall: () => void, stay: () => void, buy: (all?: boolean) => void, tools: (Tool | null)[], learned: (name: string) => void, about: () => void, reading: () => boolean, evolve: () => boolean) {
   const bar = nav([toggle, about, pause, options]), levels = soundBox((x, y) => !bar.at(x, y)), songs = picker(TRACK), home = recallButton(recall, stay), dev = devConsole(tools), shop = shopRail(buy, learned), cd = cools(), kills = bonus(), evo = evolveButton(evolve), parts = [levels, songs, bar, home, evo, cd], change = gain()
   let exact = false, out = false, wall = false
   const live = (p: typeof parts[number]) => p === home ? age() >= 0 && !instore() : p !== evo || evo.on()

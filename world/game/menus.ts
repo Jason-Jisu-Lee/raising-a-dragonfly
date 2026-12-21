@@ -44,10 +44,10 @@ export const sure = evolveBox(() => {
 export const layers = [ask, dread, sure, rare, saves, stash, lair, evo, card, self, info, opts], top = () => layers.find(l => l.shown())
 export const halt = () => layers.some(l => l !== card && l !== self && l !== info && l.shown() && !(l === lair && lair.viewing()))
 export const depart = () => run.sim.away || (sound('flight'), progress('lair'), run.sim.flock())
-export const ui = hud(() => void (run.paused = !run.paused), () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), () => {
+export const ui = hud(() => void (run.paused = !run.paused), () => opts.open(true), () => void (run.sim.away || (G.cast = 0)), () => void (G.cast = -1), all => {
   const w = WILD[save.got]
   if (barred(w) || lacks(w) || !afford(fee(w))) return void (sound('tired'), ui.balk())
-  grow()
+  grow(all)
 }, tools, name => void (name === 'Dragonfly' && run.sim.herd.eggs.push(0)), info.open, info.shown, evolve)
 
 function evolve() {
@@ -56,10 +56,12 @@ function evolve() {
   return true
 }
 
-function grow() {
-  const w = run.sim.away ? undefined : unlock()
+function grow(all = false) {
+  let w = run.sim.away ? undefined : unlock()
   if (w) sound('buy')
-  if (w?.kind) progress('buy ' + w.kind)
-  if (w?.kind && PREY[w.kind].stage === where.stage) run.sim.prey.join(w.kind)
-  else if (w && !w.kind) progress('marsh'), run.sim.herd.onward = true, depart()
+  for (; w; w = all && WILD[save.got]?.kind ? unlock() : undefined) {
+    if (w.kind) progress('buy ' + w.kind)
+    if (w.kind && PREY[w.kind].stage === where.stage) run.sim.prey.join(w.kind)
+    else if (!w.kind) progress('marsh'), run.sim.herd.onward = true, depart()
+  }
 }
