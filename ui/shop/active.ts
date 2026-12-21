@@ -1,38 +1,26 @@
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
 import { BADGES, INK } from '../../data/look/badges'
-import { FOREST, UI } from '../../data/look/palette'
+import { UI } from '../../data/look/palette'
 import { text, width } from '../text/text'
 import { now } from './plan'
 
-export const SHOW = { icon: 0, slot: 0, crew: 0, on: true, from: 0 }
+export const SHOW = { slot: 0, crew: 0, on: true, from: 0 }
 
 const RAMP = ['', '#8f7642', UI.gold, '#e3c88a', '#f4e6b8'], POP = .16, LIFT = 6, RUN = 60, TAIL = 30, BEAT = 1.6, GLOW = [0, 1, 2, 3, 3, 2, 1, 0]
-const DARK: Record<string, string> = { f: '#a5823f' }
-const ART = [
-  [],
-  ['....ccc....', '....ccc....', '.....c.....', '###..c..###', '.####c####.', '...##t##...', '.####c####.', '###fftff###', '.ffffcffff.', 'ffffftfffff', '.fffffffff.', '...fffff...'],
-  ['...###.....', '..###......', '..##.......', '.###.......', '.###.......', '.####.....#', '.#####...##', '..#########', '..########.', '...######..', '.....##....'],
-  ['.......####', '.........#.', '........#..', 'bbbbbb.####', 'bbbbbb.....', '...bbb.....', '..bbb......', '.bbb.......', 'bbbbbb.....', 'bbbbbb.....'],
-  ['.....#.#...', '...#.#.#.#.', '...#.#.#.#.', '...#.#.#.#.', '...#######.', '.#.#######.', '.#########.', '..########.', '...#######.', '....#####..', '....#####..'],
-]
 const Z = [['###', '..#', '.#.', '#..', '###'], ['####', '...#', '..#.', '.#..', '####'], ['#####', '...#.', '..#..', '.#...', '#####']], RISE = 8
 const made = new Map<string, HTMLCanvasElement>(), age = () => now() - SHOW.from
 
 function sheet(dark: boolean) {
-  const key = SHOW.icon + ' ' + dark, hit = made.get(key)
+  const col = dark ? UI.panel : INK['#'], hit = made.get(col)
   if (hit) return hit
-  const art = SHOW.icon ? ART[SHOW.icon] : BADGES.Standby, c = mk(Math.max(...art.map(r => r.length)), art.length), g = ctx(c)
-  art.forEach((row, j) => [...row].forEach((ch, i) => {
-    const col = ch === 'f' ? FOREST.cLight : INK[ch]
-    if (!col) return
-    g.fillStyle = dark ? DARK[ch] ?? UI.panel : col
-    g.fillRect(i, j, 1, 1)
-  }))
-  made.set(key, c)
+  const c = mk(13, 13), g = ctx(c)
+  g.fillStyle = col
+  BADGES.Standby.forEach((row, j) => [...row].forEach((ch, i) => ch === '#' && g.fillRect(i, j, 1, 1)))
+  made.set(col, c)
   return c
 }
 
-export function emblem(g: Ctx, x: number, y: number, size: number, k = 2, dark = false) {
+function emblem(g: Ctx, x: number, y: number, size: number, k = 2, dark = false) {
   const c = sheet(dark)
   g.imageSmoothingEnabled = false
   g.drawImage(c, x + Math.round((size - c.width * k) / 2), y + Math.round((size - c.height * k) / 2), c.width * k, c.height * k)

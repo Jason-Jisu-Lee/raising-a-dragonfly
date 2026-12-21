@@ -18,9 +18,9 @@ run.sim.crew.forEach((m, i) => {
   if (r) Object.assign(m, { rest: r, still: true }), Object.assign(m.fly, { x: r.x + 6, y: r.y + 6 })
 })
 Object.assign(window, {
-  show(icon: number, slot: number, crew: number) {
+  show(slot: number, crew: number) {
     clearTimeout(wait)
-    Object.assign(SHOW, { icon, slot, crew, on: false })
+    Object.assign(SHOW, { slot, crew, on: false })
     wait = window.setTimeout(() => Object.assign(SHOW, { on: true, from: performance.now() / 1000 }), OFF)
   },
 })

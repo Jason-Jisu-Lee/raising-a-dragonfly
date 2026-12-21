@@ -19,7 +19,7 @@ import { box, panel } from '../parts/panel'
 import { text, width } from '../text/text'
 import { tiny } from '../text/tiny'
 import { SPOT } from '../recall/button'
-import { banner, emblem, lit, SHOW } from './active'
+import { banner, lit, SHOW } from './active'
 import { jig, now, PAD } from './plan'
 import { retreat } from './retreat'
 import type { Zones } from './zones'
@@ -45,7 +45,6 @@ export const FIVE = () => [left(seats().indexOf(R)), Y, SIZE, SIZE]
 
 function art(g: Ctx, id: number, x: number, y: number, on: boolean) {
   if (id === R) retreat(g, x + SIZE / 2, y + SIZE / 2, on)
-  else if (id === IDLE && SHOW.icon) emblem(g, x, y, SIZE)
   else badge(g, NAMES[id], x + MID[id][0], y + MID[id][1], K[id])
 }
 

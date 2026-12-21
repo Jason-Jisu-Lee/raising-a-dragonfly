@@ -17,11 +17,10 @@ iframe{flex:1;border:0}
 <iframe src="game.html" allow="autoplay"></iframe>
 <script>
 const ROWS = [
-  ['Icon', 'icon', ['Now', '1. Dragonfly on a lily pad', '2. Crescent moon', '3. Zz', '4. Stop hand']],
   ['Active slot', 'slot', ['Now', '1. Solid gold', '2. Light running round the edge', '3. Pulsing glow', '4. Raised with an On tab']],
   ['Outside the slot', 'crew', ['Nothing', '1. Zz over resting Dragonflies', '2. Icon over resting Dragonflies', '3. Standby label over the slots']],
 ]
-const frame = document.querySelector('iframe'), pick = (location.hash.slice(1) || '2-1-1').split('-').map(Number)
+const frame = document.querySelector('iframe'), pick = (location.hash.slice(1) || '1-1').split('-').map(Number)
 const show = () => {
   history.replaceState(0, '', '#' + pick.join('-'))
   frame.contentWindow.show?.(...pick)
