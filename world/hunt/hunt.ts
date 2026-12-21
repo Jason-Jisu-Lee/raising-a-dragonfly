@@ -63,7 +63,7 @@ export function hunt(lead?: Sim) {
     s.miss += dt
     if (cap !== s.cap) [s.health, s.cap] = [+(s.health + cap - s.cap).toFixed(2), cap]
     s.heal = s.health < cap ? s.heal + dt : 0
-    if (s.heal >= LIFE.mend) [s.heal, s.health] = [0, Math.min(cap, s.health + own('mend'))]
+    if (s.heal >= LIFE.mend - own('haste')) [s.heal, s.health] = [0, Math.min(cap, s.health + own('mend'))]
     if (s.herd.mark && !prey.list.includes(s.herd.mark)) s.herd.mark = null
     if (s.led && s.mark !== s.herd.mark) [s.mark, s.hand, s.led] = [null, false, false]
     if (!s.held && s.sent()) [s.mark, s.hand, s.led] = [s.herd.mark, true, true]

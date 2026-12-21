@@ -3,6 +3,7 @@ import { sound } from '../../audio/player/sound'
 import { shade, veil } from '../../core/draw/dissolve'
 import type { Scene } from '../../core/loop/scene'
 import { ctx, mk, type Ctx } from '../../core/screen/canvas'
+import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { molt } from '../../core/save/molt'
 import { shed } from '../../core/save/shed'
@@ -137,7 +138,7 @@ export const stage1: Scene = {
     }))))
     save.time += dt
     save.lap += dt
-    molt(dt)
+    if (molt(dt)) for (const { fly } of sim.crew) sim.fx.hit(fly.x, fly.y - fly.h * .7 - 16, 'Molt', UI.gold)
     if (where.stage > 1) save.deep += dt
     if ((G.kept += dt) < 5) return
     G.kept = 0

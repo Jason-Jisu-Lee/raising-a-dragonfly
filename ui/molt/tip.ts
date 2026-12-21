@@ -8,7 +8,7 @@ import { panel } from '../parts/panel'
 import { sum, type Part } from '../text/sum'
 import { text, width } from '../text/text'
 
-const pct = (v: number) => `${num(+(v * 100).toFixed(1))}%`, EACH = 'Molt Bonus: '
+export const pct = (v: number) => `${num(+(v * 100).toFixed(1))}%`, EACH = 'Molt Bonus: '
 
 export function tip(g: Ctx, x: number, low: number) {
   const more = each() - MOLT.add, math: Part[] = [['(' + pct(MOLT.add), UI.text], ...more > 0 ? [['+' + pct(more), UI.accent] as Part] : [], [')', UI.text]]

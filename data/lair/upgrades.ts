@@ -11,6 +11,7 @@ const GIVES: Record<string, [stat: Stat, each: number]> = {
   'Efficient Lungs': ['stamina', .12],
   'Fast Recovery': ['rest', .1],
   'Slow Mend': ['mend', 1],
+  'Fast Mend': ['haste', 1],
   'Molts': ['molt', 1],
   'Dart': ['dart', 1],
   'Ambush': ['ambush', 1],

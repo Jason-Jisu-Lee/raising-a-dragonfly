@@ -25,6 +25,7 @@ export const BADGES: Record<string, string[]> = {
   'Long Wings': WINGS, 'Longer Wings': gold(WINGS),
   'Efficient Lungs': LUNGS,
   'Fast Recovery': ['', '.......yyy...', '......yyy....', '.....yyy.....', '....yyyyyyy..', '.......yyy...', '......yyy....', '.....yyy.....', '....yyy......', '....y........'],
+  'Fast Mend': ['', '.......lll...', '.###...lll...', '.......lll...', '....lllllllll', '###.lllllllll', '....lllllllll', '.......lll...', '.###...lll...', '.......lll...'],
   'Slow Mend': ['', '.....lll.....', '.....lll.....', '.....lll.....', '.lllllllllll.', '.lllllllllll.', '.lllllllllll.', '.....lll.....', '.....lll.....', '.....lll.....'],
   Molts: ['', '...ooo.......', '..o...o......', '..o...o.###..', '..o...o#####.', '..o...o#####.', '..o...o#####.', '..o...o#####.', '..o...o.###..', '...ooo.......'],
   'Hard Shell': ['', '.######ooooo.', '.######ooooo.', '.######ooooo.', '.######ooooo.', '.######ooooo.', '.######ooooo.', '..#####oooo..', '..#####oooo..', '...####ooo...', '....###oo....', '.....##o.....', '......#......'],
