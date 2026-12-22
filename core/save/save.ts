@@ -35,7 +35,7 @@ const per = (name: string) => AREAS.includes(name) ? save.far : KINDS.includes(n
 export const gain = (name: string) => UPGRADES[name] ? UPGRADES[name][1] * per(name) * (SHARE.includes(UPGRADES[name][0]) && !FLAT.includes(name) ? BASE[UPGRADES[name][0]] : 1) : 0
 export const extra = (name: string) => ALSO[name][1] * per(name) * (SHARE.includes(ALSO[name][0]) ? BASE[ALSO[name][0]] : 1)
 
-export const morph = { t: 0, n: 0, bag: [] as number[], ...was }
+export const morph = { t: 0, n: 0, ...was }
 
 export function grow() {
   Object.assign(STAT, BASE)
@@ -72,7 +72,7 @@ export function store() {
 
 export function adopt(kept: Partial<typeof save> = {}, grown?: Partial<typeof morph>) {
   Object.assign(save, fresh(), { slot: save.slot }, kept, { vol: save.vol, fx: save.fx, mute: save.mute, cheap: save.cheap, thrift: save.thrift, all: save.all })
-  Object.assign(morph, { t: 0, n: 0, bag: [] }, grown)
+  Object.assign(morph, { t: 0, n: 0 }, grown)
   grow()
   store()
 }

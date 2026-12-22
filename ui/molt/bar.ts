@@ -1,8 +1,9 @@
 import { clamp } from '../../core/math/clamp'
 import { short } from '../../core/math/num'
-import { due, left } from '../../core/save/molt'
+import { full, left } from '../../core/save/molt'
 import { morph, save } from '../../core/save/save'
 import type { Ctx } from '../../core/screen/canvas'
+import { MOLT } from '../../data/game/molt'
 import { UI } from '../../data/look/palette'
 import { H, W } from '../../data/look/screen'
 import { veil } from '../parts/veil'
@@ -10,7 +11,7 @@ import { text, width } from '../text/text'
 import { icon } from './icon'
 import { pct, tip } from './tip'
 
-const BEATS = 3, FADE = .4, WIDE = 64, R = W - 4, B = H - 6, X = R - width('20s') - 7 - WIDE, Y = B - 6
+const BEATS = 3, FADE = .4, WIDE = 64, R = W - 4, B = H - 6, X = R - width('120s') - 7 - WIDE, Y = B - 6
 let seen = -1, bulk = 0, gift = 0, at = -9, hot = false, edge = W
 
 export const molts = {
@@ -25,8 +26,8 @@ export const molts = {
     veil(g, to => {
       icon(to, edge, B - 8)
       text(to, n, X - 5, B - 1, UI.text, 'r', UI.panel)
-      text(to, Math.ceil(t) + 's', R - 1, B - 1, UI.text, 'r', UI.panel)
-      for (const [col, o, w] of [[UI.panel, 1, WIDE], [UI.line, 0, WIDE], [UI.dim, 0, Math.round(WIDE * (1 - t / due()))]] as const) {
+      text(to, full() ? 'Max' : Math.ceil(t) + 's', R - 1, B - 1, UI.text, 'r', UI.panel)
+      for (const [col, o, w] of [[UI.panel, 1, WIDE], [UI.line, 0, WIDE], [UI.dim, 0, Math.round(WIDE * (1 - t / MOLT.gap))]] as const) {
         to.fillStyle = col
         to.fillRect(X - o, Y - o, w + o * 2, 3 + o * 2)
       }
